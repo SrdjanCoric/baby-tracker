@@ -8,16 +8,46 @@ export interface ForegroundRefreshCoordinator {
   refresh(isOnline: boolean): Promise<void>;
 }
 
+// Timer locks decide whether Home shows another caregiver's running timer. They
+// refresh first so a timer stopped while this app was suspended clears before the
+// activity reloads compete with the lock read for the JS thread.
+const PRIORITY_LOADER_IDS = new Set(["active_timers"]);
+// A stalled lock read must not hold the activity reloads back for long.
+const PRIORITY_HEAD_START_MS = 1500;
+
+function runLoaders(
+  entries: [string, ForegroundRefreshLoader][]
+): Promise<PromiseSettledResult<void>[]> {
+  return Promise.allSettled(
+    entries.map(([, loader]) => Promise.resolve().then(loader))
+  );
+}
+
+function headStart(priority: Promise<unknown>): Promise<void> {
+  return new Promise(resolve => {
+    const timer = setTimeout(resolve, PRIORITY_HEAD_START_MS);
+    void priority.finally(() => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
 export function createForegroundRefreshCoordinator(): ForegroundRefreshCoordinator {
   const loaders = new Map<string, ForegroundRefreshLoader>();
   let onlineSatisfied = false;
   let inFlight: { online: boolean; promise: Promise<void> } | null = null;
 
   const runPass = (online: boolean): Promise<void> => {
-    const pass = Promise.allSettled(
-      [...loaders.values()].map(loader => Promise.resolve().then(loader))
-    ).then(results => {
-      if (online && results.every(result => result.status === "fulfilled")) {
+    const entries = [...loaders.entries()];
+    const priorityEntries = entries.filter(([id]) => PRIORITY_LOADER_IDS.has(id));
+    const otherEntries = entries.filter(([id]) => !PRIORITY_LOADER_IDS.has(id));
+    const priority = runLoaders(priorityEntries);
+    const others = priorityEntries.length === 0
+      ? runLoaders(otherEntries)
+      : headStart(priority).then(() => runLoaders(otherEntries));
+    const pass = Promise.all([priority, others]).then(([first, rest]) => {
+      if (online && [...first, ...rest].every(result => result.status === "fulfilled")) {
         onlineSatisfied = true;
       }
     });

@@ -121,4 +121,74 @@ describe("foreground refresh coordinator", () => {
     expect(removed).not.toHaveBeenCalled();
     expect(retained).toHaveBeenCalledTimes(1);
   });
+
+  it("refreshes timer locks before the activity loaders start", async () => {
+    const coordinator = createForegroundRefreshCoordinator();
+    const locks = deferred();
+    const order: string[] = [];
+    const timerLocks = vi.fn(() => {
+      order.push("active_timers");
+      return locks.promise;
+    });
+    const feedings = vi.fn(async () => {
+      order.push("feedings");
+    });
+    coordinator.register("feedings", feedings);
+    coordinator.register("active_timers", timerLocks);
+    coordinator.startWakeCycle();
+
+    const pass = coordinator.trigger(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(timerLocks).toHaveBeenCalledTimes(1);
+    expect(feedings).not.toHaveBeenCalled();
+
+    locks.resolve();
+    await pass;
+    expect(order).toEqual(["active_timers", "feedings"]);
+  });
+
+  it("starts the activity loaders when the timer lock refresh stalls", async () => {
+    vi.useFakeTimers();
+    try {
+      const coordinator = createForegroundRefreshCoordinator();
+      const locks = deferred();
+      const feedings = vi.fn().mockResolvedValue(undefined);
+      coordinator.register("active_timers", () => locks.promise);
+      coordinator.register("feedings", feedings);
+      coordinator.startWakeCycle();
+
+      let settled = false;
+      const pass = coordinator.trigger(true).then(() => { settled = true; });
+      await vi.advanceTimersByTimeAsync(1499);
+      expect(feedings).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(feedings).toHaveBeenCalledTimes(1);
+      expect(settled).toBe(false);
+
+      locks.resolve();
+      await pass;
+      expect(settled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("retries the activity loaders after a failed timer lock refresh", async () => {
+    const coordinator = createForegroundRefreshCoordinator();
+    const timerLocks = vi.fn()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(undefined);
+    const feedings = vi.fn().mockResolvedValue(undefined);
+    coordinator.register("active_timers", timerLocks);
+    coordinator.register("feedings", feedings);
+    coordinator.startWakeCycle();
+
+    await coordinator.trigger(true);
+    expect(feedings).toHaveBeenCalledTimes(1);
+    await coordinator.trigger(true);
+
+    expect(timerLocks).toHaveBeenCalledTimes(2);
+    expect(feedings).toHaveBeenCalledTimes(2);
+  });
 });
