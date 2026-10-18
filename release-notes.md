@@ -1,3 +1,41 @@
+# Sofi Baby 4.11.2
+
+## English
+
+- When another caregiver stops a timer while Sofi Baby is in the background, the Home card now clears faster when you open the app.
+
+## Srpski
+
+- Kada drugi staratelj zaustavi tajmer dok je Sofi Baby u pozadini, kartica na početnom ekranu se sada brže osvežava kada otvorite aplikaciju.
+
+## Español (Latinoamérica)
+
+- Cuando otro cuidador detiene un temporizador mientras Sofi Baby está en segundo plano, la tarjeta de Inicio ahora se actualiza más rápido al abrir la app.
+
+## Español (España)
+
+- Cuando otro cuidador detiene un temporizador mientras Sofi Baby está en segundo plano, la tarjeta de Inicio ahora se actualiza más rápido al abrir la app.
+
+## Français
+
+- Quand un autre aidant arrête un minuteur pendant que Sofi Baby est en arrière-plan, la carte de l'accueil se met désormais à jour plus vite à l'ouverture de l'app.
+
+## Português (Portugal)
+
+- Quando outro cuidador para um temporizador enquanto a Sofi Baby está em segundo plano, o cartão do Início atualiza-se agora mais depressa ao abrir a app.
+
+## Português (Brasil)
+
+- Quando outro cuidador para um timer enquanto o Sofi Baby está em segundo plano, o cartão da tela inicial agora atualiza mais rápido ao abrir o app.
+
+## Deutsch
+
+- Wenn eine andere Betreuungsperson einen Timer stoppt, während Sofi Baby im Hintergrund ist, wird die Karte auf dem Startbildschirm beim Öffnen der App jetzt schneller aktualisiert.
+
+## Italiano
+
+- Quando un altro caregiver ferma un timer mentre Sofi Baby è in background, la scheda della Home ora si aggiorna più rapidamente all'apertura dell'app.
+
 # Sofi Baby 4.11.1
 
 ## English
