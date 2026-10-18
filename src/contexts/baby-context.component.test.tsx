@@ -78,6 +78,39 @@ describe("babyReducer realtime updates", () => {
     expect(next.babies).toEqual([renamed]);
   });
 
+  it("keeps the selected baby reference stable when a reload selects the same profile", () => {
+    const state = { ...initialBabyState, babies: [baby], selectedBaby: baby };
+
+    const next = babyReducer(state, { type: "SET_SELECTED_BABY", payload: { ...baby } });
+
+    expect(next).toBe(state);
+    expect(next.selectedBaby).toBe(baby);
+  });
+
+  it("treats a missing optional field and a null remote column as the same profile", () => {
+    const cached: StoredBabyProfile = { ...baby, photoUri: undefined };
+    const remote = { ...baby, photoUri: null } as unknown as StoredBabyProfile;
+    const state = { ...initialBabyState, babies: [cached], selectedBaby: cached };
+
+    const afterRemote = babyReducer(state, { type: "REMOTE_UPDATE", payload: remote });
+    const afterReload = babyReducer(afterRemote, {
+      type: "SET_SELECTED_BABY",
+      payload: { ...cached },
+    });
+
+    expect(afterRemote).toBe(state);
+    expect(afterReload).toBe(state);
+  });
+
+  it("selects a reloaded profile that changed", () => {
+    const state = { ...initialBabyState, babies: [baby], selectedBaby: baby };
+    const renamed = { ...baby, name: "Grace" };
+
+    const next = babyReducer(state, { type: "SET_SELECTED_BABY", payload: renamed });
+
+    expect(next.selectedBaby).toBe(renamed);
+  });
+
   it("repairs a selected baby that diverged from the matching list entry", () => {
     const canonical = { ...baby, name: "Emmy" };
     const staleSelected = { ...baby, name: "Emma" };

@@ -56,12 +56,18 @@ function applyBabyMutations(
   }, babies);
 }
 
+// Realtime rows carry null for empty columns while cached profiles omit them,
+// so an absent optional field and null mean the same profile.
+function sameOptional(left: unknown, right: unknown): boolean {
+  return (left ?? null) === (right ?? null);
+}
+
 function sameBabyProfile(left: StoredBabyProfile, right: StoredBabyProfile): boolean {
   return left.id === right.id &&
     left.name === right.name &&
-    left.birthDate === right.birthDate &&
-    left.gender === right.gender &&
-    left.photoUri === right.photoUri &&
+    sameOptional(left.birthDate, right.birthDate) &&
+    sameOptional(left.gender, right.gender) &&
+    sameOptional(left.photoUri, right.photoUri) &&
     left.createdAt === right.createdAt &&
     left.updatedAt === right.updatedAt;
 }
@@ -72,6 +78,15 @@ export function babyReducer(state: BabyState, action: BabyAction): BabyState {
       return { ...state, babies: action.payload };
 
     case "SET_SELECTED_BABY":
+      // Every activity provider reloads its history when the selected baby
+      // changes identity, so a reload of the same profile keeps the current one.
+      if (
+        state.selectedBaby
+        && action.payload
+        && sameBabyProfile(state.selectedBaby, action.payload)
+      ) {
+        return state;
+      }
       return { ...state, selectedBaby: action.payload };
 
     case "ADD_BABY":
