@@ -170,6 +170,28 @@ describe("BabyProvider targeted household refresh", () => {
     );
   });
 
+  it("keeps the selected baby object when a realtime echo and a resume refresh bring the same profile", async () => {
+    jest.mocked(fetchAndSyncHouseholdBabies).mockImplementation(async () => [{ ...sourceBaby }]);
+    render(<BabyProvider><Probe /></BabyProvider>);
+    await waitFor(() => expect(capturedBabyContext.selectedBaby?.id).toBe('source-baby'));
+    const selectedBeforeResume = capturedBabyContext.selectedBaby;
+
+    // Realtime rows carry null for the empty columns that the cached profile omits.
+    const receive = (mockSubscribeToRemoteChanges.mock.calls as unknown as [string, (change: unknown) => Promise<void>][]).find(call => call[0] === 'babies')![1];
+    const row = { id: 'source-baby', name: 'Source Baby', household_id: 'source-household', birth_date: null, gender: null, photo_url: null, created_at: sourceBaby.createdAt, updated_at: sourceBaby.updatedAt };
+    await act(async () => { await receive({ table: 'babies', eventType: 'UPDATE', new: row, old: row }); });
+    expect(capturedBabyContext.selectedBaby).toBe(selectedBeforeResume);
+
+    const refresh = (mockRegisterForegroundRefreshLoader.mock.calls as unknown as [string, () => Promise<void>][]).find(call => call[0] === 'babies')![1];
+    await act(async () => { await refresh(); });
+    expect(capturedBabyContext.selectedBaby).toBe(selectedBeforeResume);
+
+    const renamed = { ...sourceBaby, name: 'Renamed Baby', updatedAt: '2026-01-02T00:00:00.000Z' };
+    jest.mocked(fetchAndSyncHouseholdBabies).mockImplementation(async () => [renamed]);
+    await act(async () => { await refresh(); });
+    expect(capturedBabyContext.selectedBaby).toEqual(renamed);
+  });
+
   it("lets an in-flight join callback load and select the new household scope", async () => {
     const view = render(
       <BabyProvider>
