@@ -26,7 +26,7 @@
 
 ## Português (Brasil)
 
-- Quando outro cuidador para um timer enquanto o Sofi Baby está em segundo plano, o cartão da tela inicial agora atualiza mais rápido ao abrir o app.
+- Quando outro cuidador para um cronômetro enquanto o Sofi Baby está em segundo plano, o cartão da tela inicial agora atualiza mais rápido ao abrir o app.
 
 ## Deutsch
 
