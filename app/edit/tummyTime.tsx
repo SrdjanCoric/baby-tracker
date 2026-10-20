@@ -9,7 +9,8 @@ import { useTummyTime } from "@/contexts/tummyTime-context";
 import { useBaby, useTimeFormat } from "@/contexts";
 import { exitModal } from "@/navigation";
 import { StartEndTimeSection } from "@/components/StartEndTimeSection";
-import { validateManualTummyTimeTimes } from "@/validators/tummyTime";
+import { validateManualTummyTimeDuration, validateManualTummyTimeTimes } from "@/validators/tummyTime";
+import { parseWholeMinutes, parseWholeMinutesAsSeconds } from "@/validators/side-minutes";
 import { te } from "@/utils/translate-errors";
 import type { StoredTummyTimeEntry, UpdateTummyTimeInput } from "@/services/tummyTime-storage";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
@@ -34,8 +35,8 @@ export default function EditTummyTimeScreen() {
   }, [tummyTimes, id]);
 
   const [startTime, setStartTime] = useState<Date | null>(null);
-  const [endTime, setEndTime] = useState<Date | null>(null);
-  const [initialEndTime, setInitialEndTime] = useState<Date | null>(null);
+  const [initialDurationSeconds, setInitialDurationSeconds] = useState(0);
+  const [durationText, setDurationText] = useState("");
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -43,10 +44,17 @@ export default function EditTummyTimeScreen() {
 
   useEffect(() => {
     if (tummyTime && !isInitialized) {
-      const displayedEnd = tummyTime.endedAt ? new Date(tummyTime.endedAt) : new Date();
-      setStartTime(new Date(tummyTime.startedAt));
-      setEndTime(displayedEnd);
-      setInitialEndTime(displayedEnd);
+      const storedStart = new Date(tummyTime.startedAt);
+      const storedDuration =
+        tummyTime.durationSeconds ??
+        calculateActiveDurationSeconds(
+          storedStart,
+          tummyTime.endedAt ? new Date(tummyTime.endedAt) : new Date(),
+          getEditablePausedSeconds(tummyTime)
+        );
+      setStartTime(storedStart);
+      setInitialDurationSeconds(storedDuration);
+      setDurationText(String(Math.floor(storedDuration / 60)));
       setNotes(tummyTime.notes ?? "");
       setIsInitialized(true);
     }
@@ -58,11 +66,24 @@ export default function EditTummyTimeScreen() {
     tummyTime && startTime &&
       startTime.getTime() !== new Date(tummyTime.startedAt).getTime()
   );
-  const endChanged = Boolean(
-    tummyTime && endTime && initialEndTime &&
-      endTime.getTime() !== initialEndTime.getTime()
+  const durationChanged =
+    Boolean(tummyTime) &&
+    parseWholeMinutes(durationText) !== Math.floor(initialDurationSeconds / 60);
+  const timeChanged = startChanged || durationChanged;
+  // Untouched Duration keeps its exact stored seconds rather than the whole minutes shown.
+  const enteredDurationSeconds = durationChanged
+    ? parseWholeMinutesAsSeconds(durationText)
+    : initialDurationSeconds;
+  const durationSeconds = enteredDurationSeconds ?? 0;
+  // An unfinished session keeps no end until its Duration is edited.
+  const writesEnd = Boolean(tummyTime?.endedAt) || durationChanged;
+  const endTime = useMemo(
+    () =>
+      startTime
+        ? new Date(startTime.getTime() + (durationSeconds + pausedSeconds) * 1000)
+        : null,
+    [startTime, durationSeconds, pausedSeconds]
   );
-  const timeChanged = startChanged || endChanged;
 
   const hasChanges = useMemo(() => {
     if (!tummyTime || !isInitialized) return false;
@@ -95,7 +116,7 @@ export default function EditTummyTimeScreen() {
       const validation = validateManualTummyTimeTimes({
         babyId: tummyTime.babyId,
         startedAt: startTime,
-        endedAt: endTime,
+        endedAt: writesEnd ? endTime : new Date(),
         pausedSeconds,
       });
       if (!validation.isValid) {
@@ -108,8 +129,7 @@ export default function EditTummyTimeScreen() {
       const proposedTummyTime: StoredTummyTimeEntry = {
         ...tummyTime,
         startedAt: startTime.toISOString(),
-        endedAt:
-          tummyTime.endedAt || endChanged ? endTime.toISOString() : tummyTime.endedAt,
+        endedAt: writesEnd ? endTime.toISOString() : tummyTime.endedAt,
         notes: notes || undefined,
       };
       if (
@@ -129,13 +149,9 @@ export default function EditTummyTimeScreen() {
       };
       if (timeChanged) {
         input.startedAt = startTime;
-        if (tummyTime.endedAt || endChanged) {
+        if (writesEnd) {
           input.endedAt = endTime;
-          input.durationSeconds = calculateActiveDurationSeconds(
-            startTime,
-            endTime,
-            pausedSeconds
-          );
+          input.durationSeconds = durationSeconds;
         }
       }
       await updateTummyTime(tummyTime.id, input);
@@ -144,7 +160,7 @@ export default function EditTummyTimeScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, tummyTime, pausedSeconds, startTime, endTime, endChanged, timeChanged, notes, checkAndConfirmTummyTime, tummyTimes, updateTummyTime, router]);
+  }, [selectedBaby, tummyTime, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, notes, checkAndConfirmTummyTime, tummyTimes, updateTummyTime, router]);
 
   const handleDelete = useCallback(() => {
     if (!tummyTime) return;
@@ -167,39 +183,13 @@ export default function EditTummyTimeScreen() {
   }, [tummyTime, deleteTummyTime, router, t]);
 
   const startBounds = useCallback(() => {
-    const boundaryNow = Date.now();
+    const lengthSeconds = writesEnd
+      ? Math.max(durationSeconds, MINIMUM_TUMMY_TIME_MS / 1000)
+      : MINIMUM_TUMMY_TIME_MS / 1000;
     return {
-      maximumDate: new Date(
-        Math.min(
-          boundaryNow,
-          (endTime?.getTime() ?? boundaryNow + MINIMUM_TUMMY_TIME_MS) -
-            MINIMUM_TUMMY_TIME_MS -
-            pausedSeconds * 1000
-        )
-      ),
+      maximumDate: new Date(Date.now() - (lengthSeconds + pausedSeconds) * 1000),
     };
-  }, [endTime, pausedSeconds]);
-  const endBounds = useCallback(() => {
-    const boundaryNow = Date.now();
-    const startTimestamp = startTime?.getTime() ?? boundaryNow;
-    const maximumTimestamp = Math.min(
-      boundaryNow,
-      startTimestamp +
-        MAXIMUM_TUMMY_TIME_MS +
-        pausedSeconds * 1000
-    );
-    return {
-      minimumDate: new Date(
-        Math.min(
-          startTimestamp +
-            MINIMUM_TUMMY_TIME_MS +
-            pausedSeconds * 1000,
-          maximumTimestamp
-        )
-      ),
-      maximumDate: new Date(maximumTimestamp),
-    };
-  }, [startTime, pausedSeconds]);
+  }, [writesEnd, durationSeconds, pausedSeconds]);
 
   if (!selectedBaby || !tummyTime || !startTime || !endTime) {
     return (
@@ -212,18 +202,19 @@ export default function EditTummyTimeScreen() {
   }
 
   const now = new Date();
-  const durationMs =
-    calculateActiveDurationSeconds(
-      startTime,
-      endTime,
-      pausedSeconds
-    ) * 1000;
+  const durationMs = durationSeconds * 1000;
+  // An unfinished session that keeps no end has no Duration to check yet.
   const canSave =
     !timeChanged ||
-    (durationMs >= MINIMUM_TUMMY_TIME_MS &&
-      durationMs <= MAXIMUM_TUMMY_TIME_MS &&
-      startTime <= now &&
-      endTime <= now);
+    (startTime <= now &&
+      (!writesEnd ||
+        (durationMs >= MINIMUM_TUMMY_TIME_MS &&
+          durationMs <= MAXIMUM_TUMMY_TIME_MS &&
+          endTime <= now)));
+  const durationErrorKey = timeChanged && writesEnd
+    ? validateManualTummyTimeDuration(enteredDurationSeconds) ??
+      (writesEnd && endTime > now ? "validation.endTimeNotInFuture" : null)
+    : null;
 
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark" testID="edit-activity-screen">
@@ -276,15 +267,15 @@ export default function EditTummyTimeScreen() {
 
           <StartEndTimeSection
             startTime={startTime}
-            endTime={endTime}
-            pause={{ seconds: pausedSeconds, label: t("common.timerPaused") }}
             onStartTimeChange={setStartTime}
-            onEndTimeChange={setEndTime}
             startBounds={startBounds}
-            endBounds={endBounds}
+            durationInput={{
+              minutes: durationText,
+              onMinutesChange: setDurationText,
+              unitLabel: t("common.min"),
+            }}
             timeFormat={timeFormat}
             startLabel={t("tummyTime.startTime")}
-            endLabel={t("tummyTime.endTime")}
             durationLabel={t("tummyTime.duration")}
             doneLabel={t("common.done")}
             selectDateLabel={t("feeding.selectDate")}
@@ -293,9 +284,10 @@ export default function EditTummyTimeScreen() {
             mutedBackgroundColor={TUMMY_TIME_ORANGE_MUTED}
             textColor="#2D2A26"
             startError={errors.startedAt ? te(t, errors.startedAt) : undefined}
-            endError={errors.endedAt ? te(t, errors.endedAt) : undefined}
             durationError={
-              errors.durationSeconds ? te(t, errors.durationSeconds) : undefined
+              durationErrorKey || errors.durationSeconds || errors.endedAt
+                ? te(t, durationErrorKey ?? errors.durationSeconds ?? errors.endedAt)
+                : undefined
             }
           />
 

@@ -204,6 +204,7 @@
     "lastSide": "Last side: {{side}}",
     "duration": "Duration",
     "minutesPerSide": "Minutes per side",
+    "bothSidesAtOnce": "Both sides at once",
     "pausedAndEnds": "Paused {{paused}} · ends {{time}}",
     "pausedFor": "Paused {{paused}}",
     "endsAt": "ends {{time}}",

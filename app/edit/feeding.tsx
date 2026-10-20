@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
@@ -7,8 +7,8 @@ import { useTranslation } from "react-i18next";
 import { calculateActiveDurationSeconds, getEditablePausedSeconds } from "@/utils/timer-duration";
 import { useFeeding } from "@/contexts/feeding-context";
 import { useBaby, useTimeFormat } from "@/contexts";
-import { formatDate, formatDuration, formatTime } from "@/utils/time";
-import type { BreastSide, BottleContentType, SolidAmount, SolidReaction } from "@/constants/activities";
+import { formatDate, formatTime } from "@/utils/time";
+import type { BottleContentType, SolidAmount, SolidReaction } from "@/constants/activities";
 import { exitModal } from "@/navigation";
 import { StartEndTimeSection } from "@/components/StartEndTimeSection";
 import {
@@ -16,12 +16,11 @@ import {
   validateManualFeedingDuration,
 } from "@/validators/feeding";
 import {
-  findSidesLongerThanDuration,
-  parseWholeMinutes,
-  parseWholeMinutesAsSeconds,
-  wholeMinutes,
-  wholeMinutesText,
-} from "@/validators/side-minutes";
+  initialSideDurationForm,
+  resolveSideDurationForm,
+  toggleBothSidesAtOnce,
+  type SideDurationForm,
+} from "@/utils/side-duration-form";
 import { BreastSideMinutesFields } from "@/components/BreastSideMinutesFields";
 import { CursorAtEndTextInput } from "@/components/CursorAtEndTextInput";
 import { te } from "@/utils/translate-errors";
@@ -47,12 +46,15 @@ export default function EditFeedingScreen() {
     return feedings.find((f) => f.id === id) ?? null;
   }, [feedings, id]);
 
-  const [side, setSide] = useState<BreastSide | undefined>(undefined);
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [initialDurationSeconds, setInitialDurationSeconds] = useState(0);
-  const [durationText, setDurationText] = useState("");
-  const [leftText, setLeftText] = useState("");
-  const [rightText, setRightText] = useState("");
+  const [initialSidesForm, setInitialSidesForm] = useState<SideDurationForm | null>(null);
+  const [sidesForm, setSidesForm] = useState<SideDurationForm>({
+    bothAtOnce: false,
+    durationText: "",
+    leftText: "",
+    rightText: "",
+  });
   const [amountMl, setAmountMl] = useState("");
   const [contentType, setContentType] = useState<BottleContentType | undefined>(undefined);
   const [foodType, setFoodType] = useState("");
@@ -73,12 +75,17 @@ export default function EditFeedingScreen() {
           feeding.endedAt ? new Date(feeding.endedAt) : new Date(),
           getEditablePausedSeconds(feeding)
         );
-      setSide(feeding.side);
+      const storedSidesForm = initialSideDurationForm({
+        side: feeding.side ?? "left",
+        durationSeconds: storedDuration,
+        leftDurationSeconds: feeding.leftDurationSeconds,
+        rightDurationSeconds: feeding.rightDurationSeconds,
+        lastFinishedSide: feeding.lastFinishedSide,
+      });
       setStartTime(storedStart);
       setInitialDurationSeconds(storedDuration);
-      setDurationText(String(Math.floor(storedDuration / 60)));
-      setLeftText(wholeMinutesText(feeding.leftDurationSeconds));
-      setRightText(wholeMinutesText(feeding.rightDurationSeconds));
+      setInitialSidesForm(storedSidesForm);
+      setSidesForm(storedSidesForm);
       setAmountMl(feeding.amountMl ? String(feeding.amountMl) : "");
       setContentType(feeding.contentType);
       setFoodType(feeding.foodType ?? "");
@@ -97,28 +104,27 @@ export default function EditFeedingScreen() {
       startTime.getTime() !== new Date(feeding.startedAt).getTime()
   );
   const isBreast = feeding?.type === "breast";
-  const durationChanged =
-    isBreast &&
-    parseWholeMinutes(durationText) !== Math.floor(initialDurationSeconds / 60);
-  const leftChanged =
-    isBreast &&
-    parseWholeMinutes(leftText) !== wholeMinutes(feeding?.leftDurationSeconds);
-  const rightChanged =
-    isBreast &&
-    parseWholeMinutes(rightText) !== wholeMinutes(feeding?.rightDurationSeconds);
+  // Duration and the sides are one form: separate sides add up, and both sides at once share one Duration.
+  const sides =
+    isBreast && feeding && initialSidesForm
+      ? resolveSideDurationForm(
+          {
+            side: feeding.side ?? "left",
+            durationSeconds: initialDurationSeconds,
+            leftDurationSeconds: feeding.leftDurationSeconds,
+            rightDurationSeconds: feeding.rightDurationSeconds,
+            lastFinishedSide: feeding.lastFinishedSide,
+          },
+          initialSidesForm,
+          sidesForm
+        )
+      : null;
+  const side = sides?.side ?? feeding?.side;
+  const sidesChanged = Boolean(sides?.sidesChanged);
+  const enteredDurationSeconds = sides ? sides.durationSeconds : initialDurationSeconds;
+  const durationChanged = enteredDurationSeconds !== initialDurationSeconds;
   const timeChanged = startChanged || durationChanged;
-  const durationMinutes = parseWholeMinutes(durationText);
-  // Untouched fields keep their exact stored seconds rather than the whole minutes shown.
-  const enteredDurationSeconds = durationChanged
-    ? parseWholeMinutesAsSeconds(durationText)
-    : initialDurationSeconds;
   const durationSeconds = enteredDurationSeconds ?? 0;
-  const leftSeconds = leftChanged
-    ? parseWholeMinutesAsSeconds(leftText)
-    : feeding?.leftDurationSeconds;
-  const rightSeconds = rightChanged
-    ? parseWholeMinutesAsSeconds(rightText)
-    : feeding?.rightDurationSeconds;
   // An unfinished feed keeps no end until its Duration is edited.
   const writesEnd = Boolean(feeding?.endedAt) || durationChanged;
   const endTime = useMemo(
@@ -128,16 +134,6 @@ export default function EditFeedingScreen() {
         : null,
     [startTime, durationSeconds, pausedSeconds]
   );
-  // An imported side that already exceeds its feed blocks Save only once Duration or that side is edited.
-  const sidesTooLong = isBreast
-    ? findSidesLongerThanDuration(enteredDurationSeconds, {
-        left: leftSeconds,
-        right: rightSeconds,
-      }).filter(
-        (sideName) =>
-          durationChanged || (sideName === "left" ? leftChanged : rightChanged)
-      )
-    : [];
 
   const hasChanges = useMemo(() => {
     if (!feeding || !isInitialized || !startTime) return false;
@@ -147,11 +143,8 @@ export default function EditFeedingScreen() {
     const originalFoodType = feeding.foodType ?? "";
 
     return (
-      side !== feeding.side ||
       startChanged ||
-      durationChanged ||
-      leftChanged ||
-      rightChanged ||
+      Boolean(sides?.changed) ||
       amountMl !== originalAmount ||
       contentType !== feeding.contentType ||
       foodType !== originalFoodType ||
@@ -159,7 +152,7 @@ export default function EditFeedingScreen() {
       reaction !== feeding.reaction ||
       notes !== originalNotes
     );
-  }, [feeding, isInitialized, startTime, startChanged, durationChanged, leftChanged, rightChanged, side, amountMl, contentType, foodType, amount, reaction, notes]);
+  }, [feeding, isInitialized, startTime, startChanged, sides?.changed, amountMl, contentType, foodType, amount, reaction, notes]);
 
   usePreventRemove(hasChanges, ({ data }) => {
     Alert.alert(
@@ -221,8 +214,10 @@ export default function EditFeedingScreen() {
       const parsedAmount = amountMl ? parseInt(amountMl, 10) : undefined;
       const input: UpdateFeedingInput = {
         side,
-        ...(leftChanged && { leftDurationSeconds: leftSeconds ?? 0 }),
-        ...(rightChanged && { rightDurationSeconds: rightSeconds ?? 0 }),
+        ...(sidesChanged && {
+          leftDurationSeconds: sides?.leftSeconds ?? 0,
+          rightDurationSeconds: sides?.rightSeconds ?? 0,
+        }),
         amountMl: parsedAmount,
         contentType,
         foodType: foodType || undefined,
@@ -244,7 +239,7 @@ export default function EditFeedingScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, feeding, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, leftChanged, rightChanged, leftSeconds, rightSeconds, side, amountMl, contentType, foodType, amount, reaction, notes, checkAndConfirmFeeding, feedings, updateFeeding, router]);
+  }, [selectedBaby, feeding, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sidesChanged, sides?.leftSeconds, sides?.rightSeconds, side, amountMl, contentType, foodType, amount, reaction, notes, checkAndConfirmFeeding, feedings, updateFeeding, router]);
 
   const handleDelete = useCallback(() => {
     if (!feeding) return;
@@ -295,35 +290,17 @@ export default function EditFeedingScreen() {
   }
 
   const renderBreastfeedingForm = () => (
-    <View className="gap-4">
-      <View>
-        <Text className="text-base font-medium text-content-primary dark:text-content-dark-primary mb-2">
-          {t("feeding.side")}
-        </Text>
-        <View className="flex-row gap-2">
-          {(["left", "right", "both"] as const).map((s) => (
-            <Pressable
-              key={s}
-              onPress={() => setSide(s)}
-              className={`flex-1 py-3 rounded-button-lg items-center ${
-                side === s ? "" : "bg-surface-secondary dark:bg-surface-dark-secondary"
-              }`}
-              style={side === s ? { backgroundColor: FEEDING_GREEN } : undefined}
-            >
-              <Text
-                className={`text-base font-medium ${
-                  side === s
-                    ? "text-white"
-                    : "text-content-primary dark:text-content-dark-primary"
-                }`}
-              >
-                {t(`feeding.${s}`)}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
+    <View className="flex-row items-center justify-between gap-3">
+      <Text className="text-base font-medium text-content-primary dark:text-content-dark-primary">
+        {t("feeding.bothSidesAtOnce")}
+      </Text>
+      <Switch
+        value={sidesForm.bothAtOnce}
+        onValueChange={() => setSidesForm(toggleBothSidesAtOnce)}
+        trackColor={{ true: FEEDING_GREEN }}
+        accessibilityLabel={t("feeding.bothSidesAtOnce")}
+        testID="both-sides-at-once-switch"
+      />
     </View>
   );
 
@@ -484,28 +461,15 @@ export default function EditFeedingScreen() {
   const durationMs = durationSeconds * 1000;
   const canSave =
     feeding.type !== "breast" ||
-    (sidesTooLong.length === 0 &&
-      (!timeChanged ||
-        (durationMs >= MINIMUM_BREASTFEEDING_MS &&
-          durationMs <= MAXIMUM_BREASTFEEDING_MS &&
-          startTime <= now &&
-          (!writesEnd || Boolean(endTime && endTime <= now)))));
+    !timeChanged ||
+    (durationMs >= MINIMUM_BREASTFEEDING_MS &&
+      durationMs <= MAXIMUM_BREASTFEEDING_MS &&
+      startTime <= now &&
+      (!writesEnd || Boolean(endTime && endTime <= now)));
   const durationErrorKey = timeChanged
     ? validateManualFeedingDuration(enteredDurationSeconds) ??
       (writesEnd && endTime && endTime > now ? "validation.endTimeNotInFuture" : null)
     : null;
-  const feedLength = formatDuration((durationMinutes ?? 0) * 60, "short");
-  const endClock = endTime ? formatTime(endTime, timeFormat) : "";
-  const pausedLength = formatDuration(pausedSeconds, "short");
-  let endSummary = "";
-  if (writesEnd) {
-    endSummary =
-      pausedSeconds > 0
-        ? t("feeding.pausedAndEnds", { paused: pausedLength, time: endClock })
-        : t("feeding.endsAt", { time: endClock });
-  } else if (pausedSeconds > 0) {
-    endSummary = t("feeding.pausedFor", { paused: pausedLength });
-  }
 
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark">
@@ -562,10 +526,13 @@ export default function EditFeedingScreen() {
                 onStartTimeChange={setStartTime}
                 startBounds={startBounds}
                 durationInput={{
-                  minutes: durationText,
-                  onMinutesChange: setDurationText,
+                  minutes: sidesForm.bothAtOnce
+                    ? sidesForm.durationText
+                    : String(Math.floor(durationSeconds / 60)),
+                  onMinutesChange: (durationText) =>
+                    setSidesForm((form) => ({ ...form, durationText })),
                   unitLabel: t("common.min"),
-                  endSummary,
+                  editable: sidesForm.bothAtOnce,
                 }}
                 timeFormat={timeFormat}
                 startLabel={t("feeding.startTime")}
@@ -585,28 +552,20 @@ export default function EditFeedingScreen() {
                     : undefined
                 }
               />
-              <BreastSideMinutesFields
-                label={t("feeding.minutesPerSide")}
-                leftLabel={t("feeding.left")}
-                rightLabel={t("feeding.right")}
-                unitLabel={t("common.min")}
-                left={leftText}
-                right={rightText}
-                onLeftChange={setLeftText}
-                onRightChange={setRightText}
-                leftError={
-                  sidesTooLong.includes("left")
-                    ? t("feeding.leftLongerThanFeed", { duration: feedLength })
-                    : undefined
-                }
-                rightError={
-                  sidesTooLong.includes("right")
-                    ? t("feeding.rightLongerThanFeed", { duration: feedLength })
-                    : undefined
-                }
-                mutedBackgroundColor={FEEDING_GREEN_MUTED}
-                textColor="#2D2A26"
-              />
+              {sidesForm.bothAtOnce ? null : (
+                <BreastSideMinutesFields
+                  label={t("feeding.minutesPerSide")}
+                  leftLabel={t("feeding.left")}
+                  rightLabel={t("feeding.right")}
+                  unitLabel={t("common.min")}
+                  left={sidesForm.leftText}
+                  right={sidesForm.rightText}
+                  onLeftChange={(leftText) => setSidesForm((form) => ({ ...form, leftText }))}
+                  onRightChange={(rightText) => setSidesForm((form) => ({ ...form, rightText }))}
+                  mutedBackgroundColor={FEEDING_GREEN_MUTED}
+                  textColor="#2D2A26"
+                />
+              )}
             </>
           ) : (
             <View className="items-center mb-6">

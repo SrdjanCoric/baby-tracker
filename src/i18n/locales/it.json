@@ -208,6 +208,7 @@
     "lastSide": "Ultimo lato: {{side}}",
     "duration": "Durata",
     "minutesPerSide": "Minuti per lato",
+    "bothSidesAtOnce": "Entrambi i lati insieme",
     "pausedAndEnds": "In pausa {{paused}} · finisce alle {{time}}",
     "pausedFor": "In pausa {{paused}}",
     "endsAt": "finisce alle {{time}}",

@@ -46,7 +46,7 @@ jest.mock("@react-navigation/native", () => ({
   usePreventRemove: jest.fn(),
 }));
 
-describe("EditTummyTimeScreen clock-time editing", () => {
+describe("EditTummyTimeScreen start and duration editing", () => {
   const now = new Date("2026-08-07T12:00:00.000Z");
 
   beforeEach(() => {
@@ -72,177 +72,50 @@ describe("EditTummyTimeScreen clock-time editing", () => {
     jest.restoreAllMocks();
   });
 
-  async function renderInitialized() {
+  async function renderInitialized(expectedMinutes = "10") {
     const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByText("1h 30m")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByLabelText("tummyTime.duration").props.value).toBe(
+        expectedMinutes
+      )
+    );
     return screen;
   }
 
-  function textOrder(screen: ReturnType<typeof render>): string[] {
-    const texts: string[] = [];
-    const walk = (node: unknown) => {
-      if (typeof node === "string") texts.push(node);
-      else if (Array.isArray(node)) node.forEach(walk);
-      else if (node && typeof node === "object" && "children" in node) {
-        walk((node as { children: unknown }).children);
-      }
-    };
-    walk(screen.toJSON());
-    return texts;
+  function saveState(screen: ReturnType<typeof render>) {
+    return screen.getByRole("button", { name: "common.save" }).props
+      .accessibilityState;
   }
 
-  it("shows Duration without the pause and a quiet Paused line directly under it", async () => {
-    mockTummyTimes = [
-      {
-        ...mockTummyTimes[0],
-        startedAt: "2026-08-07T10:00:00.000Z",
-        endedAt: "2026-08-07T10:12:00.000Z",
-        durationSeconds: 600,
-        pausedSeconds: 120,
-      },
-    ];
-    const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByText("10m")).toBeTruthy());
-
-    const pausedLine = screen.getByTestId("paused-line");
-    expect(pausedLine.props.className).toEqual(
-      expect.stringContaining("justify-between"),
-    );
-    const label = screen.getByText("common.timerPaused");
-    const value = screen.getByText("2m");
-    expect(label.props.className).toEqual(
-      expect.stringContaining("text-content-tertiary"),
-    );
-    expect(value.props.className).toEqual(
-      expect.stringContaining("text-content-tertiary"),
-    );
-    const order = textOrder(screen);
-    const at = (text: string) => order.indexOf(text);
-    expect(at("tummyTime.duration")).toBeGreaterThan(-1);
-    expect(at("tummyTime.duration")).toBeLessThan(at("10m"));
-    expect(at("10m")).toBeLessThan(at("common.timerPaused"));
-    expect(at("common.timerPaused")).toBeLessThan(at("2m"));
-    expect(at("2m")).toBeLessThan(at("common.notes"));
-  });
-
-  it("omits the Paused line when the entry has no pause", async () => {
-    const screen = await renderInitialized();
-    expect(screen.queryByTestId("paused-line")).toBeNull();
-    expect(screen.queryByText("common.timerPaused")).toBeNull();
-  });
-
-  it("omits the Paused line for a legacy entry whose duration already counts the pause", async () => {
-    mockTummyTimes = [{ ...mockTummyTimes[0], pausedSeconds: 180, durationSeconds: 5400 }];
-    const screen = await renderInitialized();
-    expect(screen.queryByTestId("paused-line")).toBeNull();
-  });
-
-  it("recomputes Duration when End moves and saves start, end and duration without the pause", async () => {
-    mockTummyTimes = [
-      {
-        ...mockTummyTimes[0],
-        startedAt: "2026-08-07T10:00:00.000Z",
-        endedAt: "2026-08-07T10:12:00.000Z",
-        durationSeconds: 600,
-        pausedSeconds: 120,
-      },
-    ];
-    const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByText("10m")).toBeTruthy());
-    fireEvent.press(
-      screen.getByRole("button", { name: "tummyTime.endTime feeding.selectTime" }),
-    );
-    expect(screen.getByTestId("datetime-picker").props.minimumDate).toEqual(
-      new Date("2026-08-07T10:03:00.000Z"),
-    );
-    fireEvent(
-      screen.getByTestId("datetime-picker"),
-      "change",
-      {},
-      new Date("2026-08-07T10:08:00.000Z"),
-    );
-    expect(screen.getByText("6m")).toBeTruthy();
-    expect(screen.getByText("2m")).toBeTruthy();
-
-    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
-    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
-    expect(mockUpdateTummyTime.mock.calls[0][1]).toMatchObject({
-      startedAt: new Date("2026-08-07T10:00:00.000Z"),
-      endedAt: new Date("2026-08-07T10:08:00.000Z"),
-      durationSeconds: 360,
-    });
-    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty(
-      "pausedSeconds",
-    );
-  });
-
-  it("includes pauses in both picker bounds", async () => {
-    mockTummyTimes = [{ ...mockTummyTimes[0], pausedSeconds: 180 }];
-    const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "tummyTime.startTime feeding.selectDate" })).toBeTruthy());
-    fireEvent.press(screen.getByRole("button", { name: "tummyTime.startTime feeding.selectDate" }));
-    expect(screen.getByTestId("datetime-picker").props.maximumDate).toEqual(
-      new Date(new Date("2026-08-07T10:30:00.000Z").getTime() - 240_000)
-    );
-    fireEvent.press(screen.getByRole("button", { name: "common.done" }));
-    fireEvent.press(screen.getByRole("button", { name: "tummyTime.endTime feeding.selectDate" }));
-    expect(screen.getByTestId("datetime-picker").props.minimumDate).toEqual(
-      new Date(new Date("2026-08-07T09:00:00.000Z").getTime() + 240_000)
-    );
-  });
-
-  it("keeps stored pauses excluded after a start-time edit", async () => {
-    mockTummyTimes = [{ ...mockTummyTimes[0], pausedSeconds: 180 }];
-    const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByText("1h 27m")).toBeTruthy());
+  function openStartPicker(screen: ReturnType<typeof render>) {
     fireEvent.press(
       screen.getByRole("button", {
         name: "tummyTime.startTime feeding.selectTime",
-      }),
+      })
     );
-    fireEvent(
-      screen.getByTestId("datetime-picker"),
-      "change",
-      {},
-      new Date("2026-08-07T09:01:00.000Z"),
-    );
-    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
-    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
-    expect(mockUpdateTummyTime.mock.calls[0][1]).toMatchObject({
-      durationSeconds: 5160,
-    });
-    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty(
-      "pausedSeconds",
-    );
+    return screen.getByTestId("datetime-picker");
+  }
+
+  it("shows Start and an editable Duration with no End picker or derived duration box", async () => {
+    const screen = await renderInitialized();
+
+    expect(screen.getByTestId("duration-minutes-input").props.value).toBe("10");
+    expect(screen.queryByTestId("duration-minutes-value")).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: "tummyTime.endTime feeding.selectDate",
+      })
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: "tummyTime.endTime feeding.selectTime",
+      })
+    ).toBeNull();
+    expect(screen.queryByText("1h 30m")).toBeNull();
+    expect(screen.queryByText("10m")).toBeNull();
   });
 
-  it("preserves a legacy counted-pause duration when editing", async () => {
-    mockTummyTimes = [{ ...mockTummyTimes[0], pausedSeconds: 180, durationSeconds: 5400 }];
-    const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByText("1h 30m")).toBeTruthy());
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.startTime feeding.selectTime",
-      }),
-    );
-    fireEvent(
-      screen.getByTestId("datetime-picker"),
-      "change",
-      {},
-      new Date("2026-08-07T09:01:00.000Z"),
-    );
-    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
-    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
-    expect(mockUpdateTummyTime.mock.calls[0][1]).toMatchObject({
-      durationSeconds: 5340,
-    });
-    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty(
-      "pausedSeconds",
-    );
-  });
-
-
-  it("prefills the real interval and presents duration as read-only", async () => {
+  it("prefills the stored start and bounds Start by the duration", async () => {
     const screen = await renderInitialized();
 
     fireEvent.press(
@@ -253,32 +126,136 @@ describe("EditTummyTimeScreen clock-time editing", () => {
     expect(screen.getByTestId("datetime-picker").props).toEqual(
       expect.objectContaining({
         value: new Date("2026-08-07T09:00:00.000Z"),
-        maximumDate: new Date("2026-08-07T10:29:00.000Z"),
+        maximumDate: new Date("2026-08-07T11:50:00.000Z"),
       })
     );
-    fireEvent.press(screen.getByRole("button", { name: "common.done" }));
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.endTime feeding.selectDate",
-      })
-    );
-    expect(screen.getByTestId("datetime-picker").props).toEqual(
-      expect.objectContaining({
-        value: new Date("2026-08-07T10:30:00.000Z"),
-        minimumDate: new Date("2026-08-07T09:01:00.000Z"),
-        maximumDate: new Date("2026-08-07T11:00:00.000Z"),
-      })
-    );
-    expect(screen.queryByDisplayValue("10")).toBeNull();
   });
 
-  it("shows a counted-pause row with one matching derived length and no annotation", async () => {
-    mockTummyTimes = [{ ...mockTummyTimes[0], durationSeconds: 5400 }];
+  it("prefills the active duration when the entry stores none", async () => {
+    mockTummyTimes = [
+      { ...mockTummyTimes[0], durationSeconds: undefined, pausedSeconds: 300 },
+    ];
 
+    await renderInitialized("85");
+  });
+
+  it("shows no paused text for a paused tummy time", async () => {
+    mockTummyTimes = [
+      {
+        ...mockTummyTimes[0],
+        startedAt: "2026-08-07T10:00:00.000Z",
+        endedAt: "2026-08-07T10:12:00.000Z",
+        durationSeconds: 600,
+        pausedSeconds: 120,
+      },
+    ];
     const screen = await renderInitialized();
 
-    expect(screen.getByText("1h 30m")).toBeTruthy();
-    expect(screen.queryByText(/elapsed|not counted/i)).toBeNull();
+    expect(screen.queryByTestId("paused-line")).toBeNull();
+    expect(screen.queryByText("common.timerPaused")).toBeNull();
+    expect(screen.queryByText("2m")).toBeNull();
+  });
+
+  it("saves an edited Duration with the pause added to End but not to Duration", async () => {
+    mockTummyTimes = [
+      {
+        ...mockTummyTimes[0],
+        startedAt: "2026-08-07T10:00:00.000Z",
+        endedAt: "2026-08-07T10:12:00.000Z",
+        durationSeconds: 600,
+        pausedSeconds: 120,
+      },
+    ];
+    const screen = await renderInitialized();
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "15");
+    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
+    expect(mockUpdateTummyTime.mock.calls[0][1]).toMatchObject({
+      startedAt: new Date("2026-08-07T10:00:00.000Z"),
+      endedAt: new Date("2026-08-07T10:17:00.000Z"),
+      durationSeconds: 900,
+    });
+    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty(
+      "pausedSeconds"
+    );
+  });
+
+  it("includes the pause in the Start bound and follows an edited Duration", async () => {
+    mockTummyTimes = [{ ...mockTummyTimes[0], pausedSeconds: 180 }];
+    const screen = await renderInitialized();
+
+    expect(openStartPicker(screen).props.maximumDate).toEqual(
+      new Date("2026-08-07T11:47:00.000Z")
+    );
+    fireEvent.press(screen.getByRole("button", { name: "common.done" }));
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "30");
+    expect(openStartPicker(screen).props.maximumDate).toEqual(
+      new Date("2026-08-07T11:27:00.000Z")
+    );
+    fireEvent.press(screen.getByRole("button", { name: "common.done" }));
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "0");
+    expect(openStartPicker(screen).props.maximumDate).toEqual(
+      new Date("2026-08-07T11:56:00.000Z")
+    );
+  });
+
+  it("keeps the exact stored seconds and the pause when only Start moves", async () => {
+    mockTummyTimes = [
+      {
+        ...mockTummyTimes[0],
+        startedAt: "2026-08-07T10:00:00.000Z",
+        endedAt: "2026-08-07T10:12:05.000Z",
+        durationSeconds: 605,
+        pausedSeconds: 120,
+      },
+    ];
+    const screen = await renderInitialized();
+
+    fireEvent(
+      openStartPicker(screen),
+      "change",
+      {},
+      new Date("2026-08-07T09:58:00.000Z")
+    );
+    expect(screen.getByLabelText("tummyTime.duration").props.value).toBe("10");
+    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
+    expect(mockUpdateTummyTime.mock.calls[0][1]).toEqual({
+      notes: "legacy paused tummy time",
+      startedAt: new Date("2026-08-07T09:58:00.000Z"),
+      endedAt: new Date("2026-08-07T10:10:05.000Z"),
+      durationSeconds: 605,
+    });
+  });
+
+  it("preserves a legacy counted-pause duration when Start moves", async () => {
+    mockTummyTimes = [
+      { ...mockTummyTimes[0], pausedSeconds: 180, durationSeconds: 5400 },
+    ];
+    const screen = await renderInitialized("90");
+
+    fireEvent(
+      openStartPicker(screen),
+      "change",
+      {},
+      new Date("2026-08-07T09:01:00.000Z")
+    );
+    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
+    expect(mockUpdateTummyTime.mock.calls[0][1]).toMatchObject({
+      startedAt: new Date("2026-08-07T09:01:00.000Z"),
+      endedAt: new Date("2026-08-07T10:31:00.000Z"),
+      durationSeconds: 5400,
+    });
+    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty(
+      "pausedSeconds"
+    );
   });
 
   it("leaves stored times and duration untouched on a note-only save", async () => {
@@ -296,23 +273,17 @@ describe("EditTummyTimeScreen clock-time editing", () => {
     );
   });
 
-  it("writes both entered times and their interval after a time edit", async () => {
+  it("writes Start, the derived End and the entered Duration after a Duration edit", async () => {
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const screen = await renderInitialized();
-    const editedEnd = new Date("2026-08-07T10:00:00.000Z");
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.endTime feeding.selectTime",
-      })
-    );
-    fireEvent(screen.getByTestId("datetime-picker"), "change", {}, editedEnd);
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "60");
     fireEvent.press(screen.getByRole("button", { name: "common.save" }));
 
     await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
     expect(mockUpdateTummyTime.mock.calls[0][1]).toEqual({
       notes: "legacy paused tummy time",
       startedAt: new Date("2026-08-07T09:00:00.000Z"),
-      endedAt: editedEnd,
+      endedAt: new Date("2026-08-07T10:00:00.000Z"),
       durationSeconds: 3600,
     });
     expect(alertSpy).not.toHaveBeenCalled();
@@ -331,15 +302,7 @@ describe("EditTummyTimeScreen clock-time editing", () => {
     ];
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const screen = await renderInitialized();
-    fireEvent.press(
-      screen.getByRole("button", { name: "tummyTime.endTime feeding.selectTime" })
-    );
-    fireEvent(
-      screen.getByTestId("datetime-picker"),
-      "change",
-      {},
-      new Date("2026-08-07T10:00:00.000Z")
-    );
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "60");
     fireEvent.press(screen.getByRole("button", { name: "common.save" }));
 
     await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));
@@ -358,15 +321,7 @@ describe("EditTummyTimeScreen clock-time editing", () => {
     mockTummyTimes = [mockTummyTimes[0], overlap];
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const screen = await renderInitialized();
-    fireEvent.press(
-      screen.getByRole("button", { name: "tummyTime.endTime feeding.selectTime" })
-    );
-    fireEvent(
-      screen.getByTestId("datetime-picker"),
-      "change",
-      {},
-      new Date("2026-08-07T10:00:00.000Z")
-    );
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "60");
     fireEvent.press(screen.getByRole("button", { name: "common.save" }));
 
     await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));
@@ -382,98 +337,129 @@ describe("EditTummyTimeScreen clock-time editing", () => {
     );
   });
 
-  it("opens both End pickers for a recent row without endedAt without becoming dirty", async () => {
+  it("keeps an unfinished row clean and writes no end when only Start changes", async () => {
     mockTummyTimes = [
       {
         ...mockTummyTimes[0],
-        startedAt: new Date(now.getTime() - 30_000).toISOString(),
+        startedAt: new Date(now.getTime() - 10 * 60_000).toISOString(),
         endedAt: undefined,
-        durationSeconds: 0,
+        durationSeconds: undefined,
       },
     ];
-    const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByText("0m")).toBeTruthy());
+    const screen = await renderInitialized();
 
     const preventRemove = jest.requireMock("@react-navigation/native")
       .usePreventRemove as jest.Mock;
     const lastCall =
       preventRemove.mock.calls[preventRemove.mock.calls.length - 1];
     expect(lastCall[0]).toBe(false);
-    jest.setSystemTime(new Date(now.getTime() + 5 * 60 * 1000));
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.endTime feeding.selectDate",
-      })
-    );
-    expect(screen.getByTestId("datetime-picker").props.maximumDate).toEqual(
-      new Date(now.getTime() + 5 * 60 * 1000)
-    );
-    fireEvent.press(screen.getByRole("button", { name: "common.done" }));
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.endTime feeding.selectTime",
-      })
-    );
-    expect(screen.getByTestId("datetime-picker")).toBeTruthy();
-  });
 
-  it("does not fabricate an end time when only Start changes on an open row", async () => {
-    mockTummyTimes = [
-      {
-        ...mockTummyTimes[0],
-        startedAt: new Date(now.getTime() - 30_000).toISOString(),
-        endedAt: undefined,
-        durationSeconds: 0,
-      },
-    ];
-    const screen = render(<EditTummyTimeScreen />);
-    await waitFor(() => expect(screen.getByText("0m")).toBeTruthy());
-    const editedStart = new Date(now.getTime() - 60_000);
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.startTime feeding.selectTime",
-      })
-    );
-    fireEvent(screen.getByTestId("datetime-picker"), "change", {}, editedStart);
+    const picker = openStartPicker(screen);
+    expect(picker.props.maximumDate).toEqual(new Date(now.getTime() - 60_000));
+    const editedStart = new Date(now.getTime() - 20 * 60_000);
+    fireEvent(picker, "change", {}, editedStart);
     fireEvent.press(screen.getByRole("button", { name: "common.save" }));
 
     await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
     expect(mockUpdateTummyTime.mock.calls[0][1]).toEqual(
       expect.objectContaining({ startedAt: editedStart })
     );
-    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty(
-      "endedAt"
-    );
+    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty("endedAt");
     expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty(
       "durationSeconds"
     );
   });
 
-  it("disables Save and bounds End when an edit exceeds two hours", async () => {
+  it("lets a Start-only edit save on an unfinished row shorter than a minute", async () => {
+    mockTummyTimes = [
+      {
+        ...mockTummyTimes[0],
+        startedAt: new Date(now.getTime() - 30_000).toISOString(),
+        endedAt: undefined,
+        durationSeconds: undefined,
+      },
+    ];
+    const screen = await renderInitialized("0");
+
+    const editedStart = new Date(now.getTime() - 5 * 60_000);
+    fireEvent(openStartPicker(screen), "change", {}, editedStart);
+
+    expect(screen.queryByText("validation.durationMinimum1m")).toBeNull();
+    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
+    expect(mockUpdateTummyTime.mock.calls[0][1]).toEqual(
+      expect.objectContaining({ startedAt: editedStart })
+    );
+    expect(mockUpdateTummyTime.mock.calls[0][1]).not.toHaveProperty("endedAt");
+  });
+
+  it("writes an end for an unfinished row once Duration is edited", async () => {
+    const startedAt = new Date(now.getTime() - 10 * 60_000);
+    mockTummyTimes = [
+      {
+        ...mockTummyTimes[0],
+        startedAt: startedAt.toISOString(),
+        endedAt: undefined,
+        durationSeconds: undefined,
+      },
+    ];
     const screen = await renderInitialized();
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.startTime feeding.selectTime",
-      })
-    );
-    fireEvent(
-      screen.getByTestId("datetime-picker"),
-      "change",
-      {},
-      new Date("2026-08-07T07:00:00.000Z")
-    );
-    expect(
-      screen.getByRole("button", { name: "common.save" }).props
-        .accessibilityState
-    ).toEqual({ disabled: true });
-    fireEvent.press(screen.getByRole("button", { name: "common.done" }));
-    fireEvent.press(
-      screen.getByRole("button", {
-        name: "tummyTime.endTime feeding.selectTime",
-      })
-    );
-    expect(screen.getByTestId("datetime-picker").props.maximumDate).toEqual(
-      new Date("2026-08-07T09:00:00.000Z")
-    );
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "5");
+    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
+    expect(mockUpdateTummyTime.mock.calls[0][1]).toMatchObject({
+      startedAt,
+      endedAt: new Date(startedAt.getTime() + 5 * 60_000),
+      durationSeconds: 300,
+    });
+  });
+
+  it("allows exactly two hours and disables Save with an error above it", async () => {
+    const screen = await renderInitialized();
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "120");
+    expect(saveState(screen)).toEqual({ disabled: false });
+    expect(screen.queryByText("validation.durationTooLong2h")).toBeNull();
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "121");
+    expect(saveState(screen)).toEqual({ disabled: true });
+    expect(screen.getByText("validation.durationTooLong2h")).toBeTruthy();
+  });
+
+  it("disables Save with an error below one minute or when Duration is empty", async () => {
+    const screen = await renderInitialized();
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "0");
+    expect(saveState(screen)).toEqual({ disabled: true });
+    expect(screen.getByText("validation.durationMinimum1m")).toBeTruthy();
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "");
+    expect(saveState(screen)).toEqual({ disabled: true });
+    expect(screen.getByText("validation.durationRequired")).toBeTruthy();
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "1");
+    expect(saveState(screen)).toEqual({ disabled: false });
+    expect(screen.queryByText("validation.durationMinimum1m")).toBeNull();
+  });
+
+  it("disables Save when the entered Duration would end in the future", async () => {
+    mockTummyTimes = [
+      {
+        ...mockTummyTimes[0],
+        startedAt: "2026-08-07T11:00:00.000Z",
+        endedAt: "2026-08-07T11:10:00.000Z",
+        durationSeconds: 600,
+      },
+    ];
+    const screen = await renderInitialized();
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "60");
+    expect(saveState(screen)).toEqual({ disabled: false });
+
+    fireEvent.changeText(screen.getByLabelText("tummyTime.duration"), "61");
+    expect(saveState(screen)).toEqual({ disabled: true });
+    expect(screen.getByText("validation.endTimeNotInFuture")).toBeTruthy();
   });
 });

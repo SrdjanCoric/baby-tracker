@@ -1,8 +1,8 @@
 import React from "react";
 import { Alert } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { usePreventRemove } from "@react-navigation/native";
 import { clearStaleSidesOnTimeEdit, type StoredPumpingEntry } from "@/services/pumping-storage";
-import { formatTime } from "@/utils/time";
 import EditPumpingScreen from "./pumping";
 
 const mockUpdatePumping = jest.fn();
@@ -64,7 +64,6 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     createdAt: "2026-08-07T08:00:00.000Z",
     updatedAt: "2026-08-07T08:25:00.000Z",
   };
-  const clock = (iso: string) => formatTime(new Date(iso), "24h");
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -80,13 +79,20 @@ describe("EditPumpingScreen duration and minutes per side", () => {
 
   async function renderStory(expectedDuration = "20") {
     const screen = render(<EditPumpingScreen />);
-    await waitFor(() =>
-      expect(screen.getByLabelText("pumping.duration").props.value).toBe(expectedDuration)
-    );
+    await waitFor(() => expect(shownDuration(screen)).toBe(expectedDuration));
     return screen;
   }
 
-  type Screen = Awaited<ReturnType<typeof renderStory>>;
+  type Screen = ReturnType<typeof render>;
+
+  // Separate sides show a read-only Duration; both sides at once make it a typed field.
+  function shownDuration(screen: Screen) {
+    const typed = screen.queryByLabelText("pumping.duration");
+    if (typed) return typed.props.value;
+    const label: string = screen.getByTestId("duration-minutes-value").props.accessibilityLabel;
+    expect(label).toMatch(/^pumping\.duration: \d+ common\.min$/);
+    return label.split(" ")[1];
+  }
 
   function renderedTexts(screen: Screen) {
     const texts: string[] = [];
@@ -105,9 +111,13 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     return screen.getByRole("button", { name: "common.save" });
   }
 
-  function borderOf(screen: Screen, side: "left" | "right") {
-    const style = [screen.getByTestId(`side-minutes-${side}`).props.style].flat();
-    return Object.assign({}, ...style).borderColor;
+  function bothAtOnceSwitch(screen: Screen) {
+    return screen.getByTestId("both-sides-at-once-switch");
+  }
+
+  function flipBothAtOnce(screen: Screen) {
+    const toggle = bothAtOnceSwitch(screen);
+    fireEvent(toggle, "valueChange", !toggle.props.value);
   }
 
   function moveStart(screen: Screen, value: Date) {
@@ -124,27 +134,30 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     return mockUpdatePumping.mock.calls[0][1];
   }
 
-  it("shows Start, Duration, the paused and ends line, minutes per side, Side, Amount and Notes in order", async () => {
+  it("shows Start, a read-only Duration, minutes per side, Both sides at once, Amount and Notes in order", async () => {
     const screen = await renderStory();
 
     expect(screen.getByText("🫙")).toBeTruthy();
     expect(screen.getByLabelText("feeding.left").props.value).toBe("12");
     expect(screen.getByLabelText("feeding.right").props.value).toBe("8");
+    expect(screen.queryByLabelText("pumping.duration")).toBeNull();
+    expect(bothAtOnceSwitch(screen).props.value).toBe(false);
     expect(
       screen.queryByRole("button", { name: "pumping.endTime feeding.selectTime" })
     ).toBeNull();
     expect(screen.queryByText("pumping.endTime")).toBeNull();
+    expect(screen.queryByText("pumping.side")).toBeNull();
+    expect(screen.queryByText("feeding.both")).toBeNull();
+    expect(screen.getAllByText("feeding.right")).toHaveLength(1);
 
     const texts = renderedTexts(screen);
     const order = [
       "pumping.startTime",
       "pumping.duration",
-      "common.min",
-      `Paused 5m · ends ${clock("2026-08-07T08:25:00.000Z")}`,
       "Minutes per side",
       "feeding.left",
       "feeding.right",
-      "pumping.side",
+      "feeding.bothSidesAtOnce",
       "pumping.amount",
       "common.notes",
     ].map((text) => texts.indexOf(text));
@@ -152,76 +165,74 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("selects the entry's side in the pumping colour", async () => {
+  it("colours the switch and Save in the pumping colour", async () => {
     const screen = await renderStory();
 
-    const sideButtons = screen.getAllByText("feeding.right");
-    const selected = sideButtons[sideButtons.length - 1].parent?.parent;
-    expect(selected?.props.style).toEqual({ backgroundColor: "#7B9BC9" });
+    expect(bothAtOnceSwitch(screen).props.onTintColor).toBe("#7B9BC9");
     expect(save(screen).props.style).toEqual({ backgroundColor: "#7B9BC9" });
   });
 
-  it("drops the Paused text when the session has no pause", async () => {
+  it("shows no paused or ends line for a paused session", async () => {
+    const screen = await renderStory();
+
+    expect(screen.queryByText(/Paused|ends/)).toBeNull();
+    expect(screen.queryByText(/feeding\.(pausedAndEnds|pausedFor|endsAt)/)).toBeNull();
+  });
+
+  it("updates Duration when Right drops from 30 to 20 and saves 20 minutes", async () => {
     mockPumpings = [
-      { ...storySession, endedAt: "2026-08-07T08:20:00.000Z", pausedSeconds: 0 },
+      {
+        ...storySession,
+        durationSeconds: 1800,
+        endedAt: "2026-08-07T08:35:00.000Z",
+        leftDurationSeconds: undefined,
+        rightDurationSeconds: 1800,
+      },
     ];
-    const screen = await renderStory();
+    const screen = await renderStory("30");
 
-    expect(screen.getByText(`ends ${clock("2026-08-07T08:20:00.000Z")}`)).toBeTruthy();
-    expect(screen.queryByText(/Paused/)).toBeNull();
-  });
-
-  it("marks a side that no longer fits a lowered Duration and blocks Save without moving the sides", async () => {
-    const screen = await renderStory();
-
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "10");
-
-    expect(screen.getByText("Left can't be longer than the session (10m)")).toBeTruthy();
-    expect(screen.queryByText(/Right can't be longer/)).toBeNull();
-    expect(borderOf(screen, "left")).toBe("#ef4444");
-    expect(borderOf(screen, "right")).toBe("transparent");
-    expect(screen.getByLabelText("feeding.left").props.value).toBe("12");
-    expect(screen.getByLabelText("feeding.right").props.value).toBe("8");
-    expect(
-      screen.getByText(`Paused 5m · ends ${clock("2026-08-07T08:15:00.000Z")}`)
-    ).toBeTruthy();
-    expect(save(screen).props.accessibilityState).toEqual({ disabled: true });
-    fireEvent.press(save(screen));
-    expect(mockUpdatePumping).not.toHaveBeenCalled();
-  });
-
-  it("marks Right when only Right is longer than the session", async () => {
-    const screen = await renderStory();
-
-    fireEvent.changeText(screen.getByLabelText("feeding.right"), "21");
-
-    expect(screen.getByText("Right can't be longer than the session (20m)")).toBeTruthy();
-    expect(borderOf(screen, "right")).toBe("#ef4444");
-    expect(borderOf(screen, "left")).toBe("transparent");
-    expect(save(screen).props.accessibilityState).toEqual({ disabled: true });
-  });
-
-  it("saves the story: Right corrected to 10 without touching times or Left", async () => {
-    const screen = await renderStory();
-
-    fireEvent.changeText(screen.getByLabelText("feeding.right"), "10");
+    expect(screen.getByLabelText("feeding.left").props.value).toBe("");
+    expect(screen.getByLabelText("feeding.right").props.value).toBe("30");
+    fireEvent.changeText(screen.getByLabelText("feeding.right"), "20");
+    expect(shownDuration(screen)).toBe("20");
     const input = await savedInput(screen);
 
     expect(input).toEqual(
-      expect.objectContaining({ rightDurationSeconds: 600, side: "right", volumeMl: 120 })
+      expect.objectContaining({
+        side: "right",
+        durationSeconds: 1200,
+        leftDurationSeconds: 0,
+        rightDurationSeconds: 1200,
+        startedAt: new Date("2026-08-07T08:00:00.000Z"),
+        endedAt: new Date("2026-08-07T08:25:00.000Z"),
+      })
     );
-    expect(input).not.toHaveProperty("leftDurationSeconds");
-    expect(input).not.toHaveProperty("startedAt");
-    expect(input).not.toHaveProperty("endedAt");
-    expect(input).not.toHaveProperty("durationSeconds");
   });
 
-  it("saves a lowered Duration with End from Start plus Duration plus Paused and keeps both sides", async () => {
+  it("adds a corrected Right into Duration and keeps Left", async () => {
     const screen = await renderStory();
 
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "15");
-    fireEvent.changeText(screen.getByLabelText("feeding.left"), "10");
-    expect(screen.queryByText(/can't be longer/)).toBeNull();
+    fireEvent.changeText(screen.getByLabelText("feeding.right"), "10");
+    expect(shownDuration(screen)).toBe("22");
+    const input = await savedInput(screen);
+
+    expect(input).toEqual(
+      expect.objectContaining({
+        side: "right",
+        volumeMl: 120,
+        durationSeconds: 1320,
+        leftDurationSeconds: 720,
+        rightDurationSeconds: 600,
+        endedAt: new Date("2026-08-07T08:27:00.000Z"),
+      })
+    );
+  });
+
+  it("saves a lowered side with End from Start plus Duration plus Paused and keeps the other side", async () => {
+    const screen = await renderStory();
+
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "7");
+    expect(shownDuration(screen)).toBe("15");
     const input = await savedInput(screen);
 
     expect(input).toEqual({
@@ -231,23 +242,30 @@ describe("EditPumpingScreen duration and minutes per side", () => {
       startedAt: new Date("2026-08-07T08:00:00.000Z"),
       endedAt: new Date("2026-08-07T08:20:00.000Z"),
       durationSeconds: 900,
-      leftDurationSeconds: 600,
+      leftDurationSeconds: 420,
       rightDurationSeconds: 480,
     });
     expect(clearStaleSidesOnTimeEdit(input)).toEqual(input);
   });
 
-  it("compares a lowered Duration with a side's exact stored seconds", async () => {
+  it("keeps an untouched side's exact stored seconds when the other side changes", async () => {
     mockPumpings = [{ ...storySession, leftDurationSeconds: 750 }];
     const screen = await renderStory();
 
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "12");
+    fireEvent.changeText(screen.getByLabelText("feeding.right"), "10");
+    const input = await savedInput(screen);
 
-    expect(screen.getByText("Left can't be longer than the session (12m)")).toBeTruthy();
-    expect(save(screen).props.accessibilityState).toEqual({ disabled: true });
+    expect(input).toEqual(
+      expect.objectContaining({
+        durationSeconds: 1350,
+        leftDurationSeconds: 750,
+        rightDurationSeconds: 600,
+        endedAt: new Date("2026-08-07T08:27:30.000Z"),
+      })
+    );
   });
 
-  it("does not block an unrelated save when a stored side already exceeds the stored session", async () => {
+  it("shows the stored Duration and does not block a save when stored sides disagree with it", async () => {
     mockPumpings = [{ ...storySession, durationSeconds: 600, leftDurationSeconds: 720 }];
     const screen = await renderStory("10");
 
@@ -255,12 +273,13 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect(save(screen).props.accessibilityState).toEqual({ disabled: false });
   });
 
-  it("treats a re-typed value with a leading zero as unchanged", async () => {
+  it("treats a re-typed side with a leading zero as unchanged", async () => {
     mockPumpings = [{ ...storySession, durationSeconds: 1230, leftDurationSeconds: 750 }];
     const screen = await renderStory();
 
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "020");
     fireEvent.changeText(screen.getByLabelText("feeding.left"), "012");
+    fireEvent.changeText(screen.getByLabelText("feeding.right"), "08");
+    expect(shownDuration(screen)).toBe("20");
     fireEvent.changeText(screen.getByPlaceholderText("feeding.notesPlaceholder"), "changed");
     const input = await savedInput(screen);
 
@@ -268,41 +287,50 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect(input).not.toHaveProperty("durationSeconds");
     expect(input).not.toHaveProperty("endedAt");
     expect(input).not.toHaveProperty("leftDurationSeconds");
+    expect(input).not.toHaveProperty("rightDurationSeconds");
   });
 
   it("limits Duration and side fields to three digits", async () => {
     const screen = await renderStory();
 
-    for (const label of ["pumping.duration", "feeding.left", "feeding.right"]) {
+    for (const label of ["feeding.left", "feeding.right"]) {
       expect(screen.getByLabelText(label).props.maxLength).toBe(3);
     }
+    flipBothAtOnce(screen);
+    expect(screen.getByLabelText("pumping.duration").props.maxLength).toBe(3);
   });
 
-  it("allows sides that add up past the session when each fits on its own", async () => {
+  it("adds both raised sides into Duration and moves End", async () => {
     const screen = await renderStory();
 
     fireEvent.changeText(screen.getByLabelText("feeding.left"), "15");
     fireEvent.changeText(screen.getByLabelText("feeding.right"), "15");
+    expect(shownDuration(screen)).toBe("30");
     expect(save(screen).props.accessibilityState).toEqual({ disabled: false });
     const input = await savedInput(screen);
 
     expect(input).toEqual(
-      expect.objectContaining({ leftDurationSeconds: 900, rightDurationSeconds: 900 })
+      expect.objectContaining({
+        side: "right",
+        durationSeconds: 1800,
+        leftDurationSeconds: 900,
+        rightDurationSeconds: 900,
+        endedAt: new Date("2026-08-07T08:35:00.000Z"),
+      })
     );
-    expect(input).not.toHaveProperty("startedAt");
-    expect(input).not.toHaveProperty("durationSeconds");
   });
 
-  it("saves blank side fields as no side minutes", async () => {
+  it("blocks Save when both sides are cleared", async () => {
     const screen = await renderStory();
 
     fireEvent.changeText(screen.getByLabelText("feeding.left"), "");
     fireEvent.changeText(screen.getByLabelText("feeding.right"), "");
-    const input = await savedInput(screen);
 
-    expect(input).toEqual(
-      expect.objectContaining({ leftDurationSeconds: null, rightDurationSeconds: null })
-    );
+    expect(shownDuration(screen)).toBe("0");
+    expect(screen.getByText("validation.durationMinimum1m")).toBeTruthy();
+    expect(save(screen).props.accessibilityState).toEqual({ disabled: true });
+    fireEvent.press(save(screen));
+    expect(mockUpdatePumping).not.toHaveBeenCalled();
   });
 
   it("slides the whole session when Start moves, keeping Duration, sides and Paused", async () => {
@@ -310,12 +338,9 @@ describe("EditPumpingScreen duration and minutes per side", () => {
 
     moveStart(screen, new Date("2026-08-07T07:30:00.000Z"));
 
-    expect(screen.getByLabelText("pumping.duration").props.value).toBe("20");
+    expect(shownDuration(screen)).toBe("20");
     expect(screen.getByLabelText("feeding.left").props.value).toBe("12");
     expect(screen.getByLabelText("feeding.right").props.value).toBe("8");
-    expect(
-      screen.getByText(`Paused 5m · ends ${clock("2026-08-07T07:55:00.000Z")}`)
-    ).toBeTruthy();
     const input = await savedInput(screen);
 
     expect(input).toEqual(
@@ -335,9 +360,6 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     mockPumpings = [{ ...storySession, endedAt: "2026-08-07T08:40:00.000Z" }];
     const screen = await renderStory();
 
-    expect(
-      screen.getByText(`Paused 5m · ends ${clock("2026-08-07T08:25:00.000Z")}`)
-    ).toBeTruthy();
     moveStart(screen, new Date("2026-08-07T07:30:00.000Z"));
     const input = await savedInput(screen);
 
@@ -364,7 +386,7 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     );
   });
 
-  it("shows a legacy counted-pause session at its stored length without a Paused line", async () => {
+  it("shows a legacy counted-pause session at its stored length", async () => {
     mockPumpings = [
       {
         ...storySession,
@@ -375,11 +397,10 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     ];
     const screen = await renderStory("45");
 
-    expect(screen.getByText(`ends ${clock("2026-08-07T08:45:00.000Z")}`)).toBeTruthy();
-    expect(screen.queryByText(/Paused/)).toBeNull();
+    expect(screen.queryByText(/Paused|ends/)).toBeNull();
   });
 
-  it("shows only the pause for a running session until its Duration is edited", async () => {
+  it("keeps a running session clean until a side is edited, then ends it", async () => {
     mockPumpings = [
       {
         ...storySession,
@@ -390,13 +411,19 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     ];
     const screen = await renderStory();
 
-    expect(screen.getByText("Paused 5m")).toBeTruthy();
-    expect(screen.queryByText(/ends/)).toBeNull();
+    expect(screen.queryByText(/Paused|ends/)).toBeNull();
+    expect(jest.mocked(usePreventRemove).mock.calls.at(-1)?.[0]).toBe(false);
 
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "15");
-    expect(
-      screen.getByText(`Paused 5m · ends ${clock("2026-08-07T11:55:00.000Z")}`)
-    ).toBeTruthy();
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "7");
+    expect(jest.mocked(usePreventRemove).mock.calls.at(-1)?.[0]).toBe(true);
+    const input = await savedInput(screen);
+
+    expect(input).toEqual(
+      expect.objectContaining({
+        durationSeconds: 900,
+        endedAt: new Date("2026-08-07T11:55:00.000Z"),
+      })
+    );
   });
 
   it("does not fabricate an end when only Start changes on a running session", async () => {
@@ -411,7 +438,6 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     ];
     const screen = await renderStory();
 
-    expect(screen.queryByText(/ends|Paused/)).toBeNull();
     moveStart(screen, new Date("2026-08-07T11:30:00.000Z"));
     const input = await savedInput(screen);
 
@@ -426,27 +452,24 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect(input).not.toHaveProperty("durationSeconds");
   });
 
-  it("never touches the side minutes on a side-picker or note-only save", async () => {
+  it("never touches the side or side minutes on a note-only save", async () => {
     const screen = await renderStory();
 
-    const leftButtons = screen.getAllByText("feeding.left");
-    fireEvent.press(leftButtons[leftButtons.length - 1]);
     fireEvent.changeText(screen.getByPlaceholderText("feeding.notesPlaceholder"), "changed");
     const input = await savedInput(screen);
 
-    expect(input).toEqual(expect.objectContaining({ side: "left", notes: "changed" }));
-    expect(input).not.toHaveProperty("leftDurationSeconds");
-    expect(input).not.toHaveProperty("rightDurationSeconds");
+    expect(input).toEqual({ side: "right", volumeMl: 120, notes: "changed" });
   });
 
-  it("leaves blank side fields for a session without side minutes", async () => {
+  it("puts the whole session on the stored side when it has no side minutes", async () => {
     mockPumpings = [
       { ...storySession, leftDurationSeconds: undefined, rightDurationSeconds: 0 },
     ];
     const screen = await renderStory();
 
+    expect(bothAtOnceSwitch(screen).props.value).toBe(false);
     expect(screen.getByLabelText("feeding.left").props.value).toBe("");
-    expect(screen.getByLabelText("feeding.right").props.value).toBe("");
+    expect(screen.getByLabelText("feeding.right").props.value).toBe("20");
   });
 
   it("leaves stored times, duration and sides untouched on a volume-only save", async () => {
@@ -458,11 +481,11 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect(input).toEqual({ side: "right", volumeMl: 150, notes: "morning" });
   });
 
-  it("allows a Duration edit when the stored session has no volume", async () => {
+  it("allows a side edit when the stored session has no volume", async () => {
     mockPumpings = [{ ...storySession, volumeMl: 0 }];
     const screen = await renderStory();
 
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "15");
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "7");
     const input = await savedInput(screen);
 
     expect(input).toEqual(
@@ -470,7 +493,28 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     );
   });
 
-  it("rejects a Duration under one minute or over one hour", async () => {
+  it("rejects sides that add up to under one minute or over one hour", async () => {
+    const screen = await renderStory();
+
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "53");
+    expect(shownDuration(screen)).toBe("61");
+    expect(screen.getByText("validation.durationTooLong1h")).toBeTruthy();
+    expect(save(screen).props.accessibilityState).toEqual({ disabled: true });
+
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "52");
+    expect(screen.queryByText("validation.durationTooLong1h")).toBeNull();
+    expect(save(screen).props.accessibilityState).toEqual({ disabled: false });
+
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "0");
+    fireEvent.changeText(screen.getByLabelText("feeding.right"), "0");
+    expect(screen.getByText("validation.durationMinimum1m")).toBeTruthy();
+    expect(save(screen).props.accessibilityState).toEqual({ disabled: true });
+  });
+
+  it("rejects a both-at-once Duration under one minute, over one hour or blank", async () => {
+    mockPumpings = [
+      { ...storySession, side: "both", leftDurationSeconds: undefined, rightDurationSeconds: undefined },
+    ];
     const screen = await renderStory();
 
     fireEvent.changeText(screen.getByLabelText("pumping.duration"), "61");
@@ -496,6 +540,84 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     );
   });
 
+  describe("both sides at once", () => {
+    it("opens an imported both-sides session without side minutes switched on and saves Duration on both sides", async () => {
+      mockPumpings = [
+        { ...storySession, side: "both", leftDurationSeconds: undefined, rightDurationSeconds: undefined },
+      ];
+      const screen = await renderStory();
+
+      expect(bothAtOnceSwitch(screen).props.value).toBe(true);
+      expect(screen.queryByTestId("duration-minutes-value")).toBeNull();
+      expect(screen.queryByLabelText("feeding.left")).toBeNull();
+      expect(screen.queryByLabelText("feeding.right")).toBeNull();
+
+      fireEvent.changeText(screen.getByLabelText("pumping.duration"), "15");
+      const input = await savedInput(screen);
+
+      expect(input).toEqual(
+        expect.objectContaining({
+          side: "both",
+          durationSeconds: 900,
+          leftDurationSeconds: 900,
+          rightDurationSeconds: 900,
+          endedAt: new Date("2026-08-07T08:20:00.000Z"),
+        })
+      );
+    });
+
+    it("opens a both-sides session whose sides ran one after the other as separate sides", async () => {
+      mockPumpings = [
+        {
+          ...storySession,
+          side: "both",
+          durationSeconds: 900,
+          endedAt: "2026-08-07T08:20:00.000Z",
+          leftDurationSeconds: 600,
+          rightDurationSeconds: 300,
+        },
+      ];
+      const screen = await renderStory("15");
+
+      expect(bothAtOnceSwitch(screen).props.value).toBe(false);
+      expect(screen.queryByLabelText("pumping.duration")).toBeNull();
+      expect(screen.getByLabelText("feeding.left").props.value).toBe("10");
+      expect(screen.getByLabelText("feeding.right").props.value).toBe("5");
+    });
+
+    it("keeps the total when the switch is flipped on and off", async () => {
+      const screen = await renderStory();
+
+      flipBothAtOnce(screen);
+      expect(bothAtOnceSwitch(screen).props.value).toBe(true);
+      expect(screen.getByLabelText("pumping.duration").props.value).toBe("20");
+      expect(screen.queryByLabelText("feeding.left")).toBeNull();
+
+      flipBothAtOnce(screen);
+      expect(bothAtOnceSwitch(screen).props.value).toBe(false);
+      expect(shownDuration(screen)).toBe("20");
+      expect(screen.getByLabelText("feeding.left").props.value).toBe("20");
+      expect(screen.getByLabelText("feeding.right").props.value).toBe("");
+    });
+
+    it("saves the kept total on both sides when switched on", async () => {
+      const screen = await renderStory();
+
+      flipBothAtOnce(screen);
+      const input = await savedInput(screen);
+
+      expect(input).toEqual(
+        expect.objectContaining({
+          side: "both",
+          leftDurationSeconds: 1200,
+          rightDurationSeconds: 1200,
+        })
+      );
+      expect(input).not.toHaveProperty("startedAt");
+      expect(input).not.toHaveProperty("durationSeconds");
+    });
+  });
+
   describe("with an overlapping record", () => {
     const overlap: StoredPumpingEntry = {
       ...storySession,
@@ -508,11 +630,11 @@ describe("EditPumpingScreen duration and minutes per side", () => {
       mockPumpings = [storySession, overlap];
     });
 
-    it("cancels a Duration edit that overlaps another record", async () => {
+    it("cancels a side edit that overlaps another record", async () => {
       const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
       const screen = await renderStory();
 
-      fireEvent.changeText(screen.getByLabelText("pumping.duration"), "40");
+      fireEvent.changeText(screen.getByLabelText("feeding.right"), "28");
       fireEvent.press(save(screen));
 
       await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));
@@ -524,7 +646,7 @@ describe("EditPumpingScreen duration and minutes per side", () => {
       const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
       const screen = await renderStory();
 
-      fireEvent.changeText(screen.getByLabelText("pumping.duration"), "40");
+      fireEvent.changeText(screen.getByLabelText("feeding.right"), "28");
       fireEvent.press(save(screen));
 
       await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));

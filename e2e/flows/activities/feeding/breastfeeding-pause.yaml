@@ -72,7 +72,7 @@ tags:
       id: "home-screen"
     timeout: 15000
 
-# The saved feed keeps one nursing minute and one paused minute.
+# The saved feed keeps one nursing minute; the edit screen does not show the pause.
 - runFlow: ../../../helpers/dismiss-dev-banner.yaml
 
 - tapOn:
@@ -88,8 +88,11 @@ tags:
 
 - extendedWaitUntil:
     visible:
-      text: "Paused 1m · ends .*"
+      text: "Duration: 1 min"
     timeout: 15000
+
+- assertNotVisible:
+    text: "Paused.*"
 
 - assertVisible:
     id: "side-minutes-left-input"

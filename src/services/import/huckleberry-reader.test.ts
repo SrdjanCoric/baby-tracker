@@ -4,6 +4,10 @@ import {
   parseLocalTime,
   readHuckleberry,
 } from "./huckleberry-reader";
+import {
+  initialSideDurationForm,
+  type StoredSideDuration,
+} from "@/utils/side-duration-form";
 
 const csv = (rows: string[][]) =>
   [HUCKLEBERRY_HEADER, ...rows]
@@ -524,5 +528,31 @@ describe("Huckleberry unit spellings", () => {
     expect(read("Growth", ["", "5 stone", "", ""]).skipped).toEqual({
       couldNotRead: 1,
     });
+  });
+});
+
+describe("Huckleberry imports in the edit form", () => {
+  function editForm(row: string[]) {
+    const input = readHuckleberry(csv([row])).records[0].input as StoredSideDuration &
+      Record<string, unknown>;
+    return initialSideDurationForm(input);
+  }
+
+  it("opens a feed on both breasts as separate sides that add up to the feed", () => {
+    expect(
+      editForm(["Feed", "2024-01-12 12:00", "2024-01-12 12:30", "", "0:12R", "Breast", "0:18L", ""])
+    ).toEqual({ bothAtOnce: false, durationText: "30", leftText: "18", rightText: "12" });
+  });
+
+  it("opens a two-sided pump without side minutes as both sides at once", () => {
+    expect(
+      editForm(["Pump", "2024-01-12 12:00", "", "0:12", "30 ml", "", "40 ml", ""])
+    ).toEqual({ bothAtOnce: true, durationText: "12", leftText: "", rightText: "" });
+  });
+
+  it("opens a one-sided pump with its whole duration on that side", () => {
+    expect(
+      editForm(["Pump", "2024-01-12 12:00", "", "0:12", "", "", "70 ml", ""])
+    ).toEqual({ bothAtOnce: false, durationText: "12", leftText: "", rightText: "12" });
   });
 });

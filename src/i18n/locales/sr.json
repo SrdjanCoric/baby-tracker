@@ -212,6 +212,7 @@
     "lastSide": "Poslednja strana: {{side}}",
     "duration": "Trajanje",
     "minutesPerSide": "Minuta po strani",
+    "bothSidesAtOnce": "Obe strane istovremeno",
     "pausedAndEnds": "Pauza {{paused}} · završava se u {{time}}",
     "pausedFor": "Pauza {{paused}}",
     "endsAt": "završava se u {{time}}",

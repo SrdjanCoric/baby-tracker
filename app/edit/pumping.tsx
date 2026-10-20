@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
@@ -7,8 +7,6 @@ import { useTranslation } from "react-i18next";
 import { calculateActiveDurationSeconds, getEditablePausedSeconds } from "@/utils/timer-duration";
 import { usePumping } from "@/contexts/pumping-context";
 import { useBaby, useTimeFormat } from "@/contexts";
-import { formatDuration, formatTime } from "@/utils/time";
-import type { BreastSide } from "@/constants/activities";
 import { exitModal } from "@/navigation";
 import { StartEndTimeSection } from "@/components/StartEndTimeSection";
 import { BreastSideMinutesFields } from "@/components/BreastSideMinutesFields";
@@ -19,12 +17,11 @@ import {
   validatePumpingVolume,
 } from "@/validators/pumping";
 import {
-  findSidesLongerThanDuration,
-  parseWholeMinutes,
-  parseWholeMinutesAsSeconds,
-  wholeMinutes,
-  wholeMinutesText,
-} from "@/validators/side-minutes";
+  initialSideDurationForm,
+  resolveSideDurationForm,
+  toggleBothSidesAtOnce,
+  type SideDurationForm,
+} from "@/utils/side-duration-form";
 import { te } from "@/utils/translate-errors";
 import type { StoredPumpingEntry, UpdatePumpingInput } from "@/services/pumping-storage";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
@@ -48,12 +45,15 @@ export default function EditPumpingScreen() {
     return pumpings.find((p) => p.id === id) ?? null;
   }, [pumpings, id]);
 
-  const [side, setSide] = useState<BreastSide>("left");
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [initialDurationSeconds, setInitialDurationSeconds] = useState(0);
-  const [durationText, setDurationText] = useState("");
-  const [leftText, setLeftText] = useState("");
-  const [rightText, setRightText] = useState("");
+  const [initialSidesForm, setInitialSidesForm] = useState<SideDurationForm | null>(null);
+  const [sidesForm, setSidesForm] = useState<SideDurationForm>({
+    bothAtOnce: false,
+    durationText: "",
+    leftText: "",
+    rightText: "",
+  });
   const [volumeMl, setVolumeMl] = useState("");
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -70,12 +70,16 @@ export default function EditPumpingScreen() {
           pumping.endedAt ? new Date(pumping.endedAt) : new Date(),
           getEditablePausedSeconds(pumping)
         );
-      setSide(pumping.side);
+      const storedSidesForm = initialSideDurationForm({
+        side: pumping.side,
+        durationSeconds: storedDuration,
+        leftDurationSeconds: pumping.leftDurationSeconds,
+        rightDurationSeconds: pumping.rightDurationSeconds,
+      });
       setStartTime(storedStart);
       setInitialDurationSeconds(storedDuration);
-      setDurationText(String(Math.floor(storedDuration / 60)));
-      setLeftText(wholeMinutesText(pumping.leftDurationSeconds));
-      setRightText(wholeMinutesText(pumping.rightDurationSeconds));
+      setInitialSidesForm(storedSidesForm);
+      setSidesForm(storedSidesForm);
       setVolumeMl(pumping.volumeMl ? String(pumping.volumeMl) : "");
       setNotes(pumping.notes ?? "");
       setIsInitialized(true);
@@ -88,27 +92,28 @@ export default function EditPumpingScreen() {
     pumping && startTime &&
       startTime.getTime() !== new Date(pumping.startedAt).getTime()
   );
-  const durationChanged =
-    Boolean(pumping) &&
-    parseWholeMinutes(durationText) !== Math.floor(initialDurationSeconds / 60);
-  const leftChanged =
-    Boolean(pumping) &&
-    parseWholeMinutes(leftText) !== wholeMinutes(pumping?.leftDurationSeconds);
-  const rightChanged =
-    Boolean(pumping) &&
-    parseWholeMinutes(rightText) !== wholeMinutes(pumping?.rightDurationSeconds);
+  // Duration and the sides are one form: separate sides add up, and both sides at once share one Duration.
+  const sides =
+    pumping && initialSidesForm
+      ? resolveSideDurationForm(
+          {
+            side: pumping.side,
+            durationSeconds: initialDurationSeconds,
+            leftDurationSeconds: pumping.leftDurationSeconds,
+            rightDurationSeconds: pumping.rightDurationSeconds,
+          },
+          initialSidesForm,
+          sidesForm
+        )
+      : null;
+  const side = sides?.side ?? pumping?.side ?? "left";
+  const sidesChanged = Boolean(sides?.sidesChanged);
+  const enteredDurationSeconds = sides ? sides.durationSeconds : initialDurationSeconds;
+  const durationChanged = enteredDurationSeconds !== initialDurationSeconds;
   const timeChanged = startChanged || durationChanged;
-  // Untouched fields keep their exact stored seconds rather than the whole minutes shown.
-  const enteredDurationSeconds = durationChanged
-    ? parseWholeMinutesAsSeconds(durationText)
-    : initialDurationSeconds;
   const durationSeconds = enteredDurationSeconds ?? 0;
-  const leftSeconds = leftChanged
-    ? parseWholeMinutesAsSeconds(leftText)
-    : pumping?.leftDurationSeconds;
-  const rightSeconds = rightChanged
-    ? parseWholeMinutesAsSeconds(rightText)
-    : pumping?.rightDurationSeconds;
+  const leftSeconds = sides?.leftSeconds;
+  const rightSeconds = sides?.rightSeconds;
   // An unfinished session keeps no end until its Duration is edited.
   const writesEnd = Boolean(pumping?.endedAt) || durationChanged;
   const endTime = useMemo(
@@ -118,15 +123,6 @@ export default function EditPumpingScreen() {
         : null,
     [startTime, durationSeconds, pausedSeconds]
   );
-  // An imported side that already exceeds its session blocks Save only once Duration or that side is edited.
-  const sidesTooLong = findSidesLongerThanDuration(enteredDurationSeconds, {
-    left: leftSeconds,
-    right: rightSeconds,
-  }).filter(
-    (sideName) =>
-      durationChanged || (sideName === "left" ? leftChanged : rightChanged)
-  );
-
   const hasChanges = useMemo(() => {
     if (!pumping || !isInitialized) return false;
 
@@ -134,14 +130,12 @@ export default function EditPumpingScreen() {
     const originalNotes = pumping.notes ?? "";
 
     return (
-      side !== pumping.side ||
       timeChanged ||
-      leftChanged ||
-      rightChanged ||
+      Boolean(sides?.changed) ||
       volumeMl !== originalVolume ||
       notes !== originalNotes
     );
-  }, [pumping, isInitialized, side, timeChanged, leftChanged, rightChanged, volumeMl, notes]);
+  }, [pumping, isInitialized, timeChanged, sides?.changed, volumeMl, notes]);
 
   usePreventRemove(hasChanges, ({ data }) => {
     Alert.alert(
@@ -210,8 +204,10 @@ export default function EditPumpingScreen() {
         notes: notes || undefined,
       };
       // Storage marks the sides not tracked on a time edit that does not resupply them.
-      if (leftChanged || timeChanged) input.leftDurationSeconds = leftSeconds ?? null;
-      if (rightChanged || timeChanged) input.rightDurationSeconds = rightSeconds ?? null;
+      if (sidesChanged || timeChanged) {
+        input.leftDurationSeconds = leftSeconds ?? null;
+        input.rightDurationSeconds = rightSeconds ?? null;
+      }
       if (timeChanged) {
         input.startedAt = startTime;
         if (writesEnd) {
@@ -225,7 +221,7 @@ export default function EditPumpingScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, pumping, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, leftChanged, rightChanged, leftSeconds, rightSeconds, side, volumeMl, notes, checkAndConfirmPumping, pumpings, updatePumping, router]);
+  }, [selectedBaby, pumping, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sidesChanged, leftSeconds, rightSeconds, side, volumeMl, notes, checkAndConfirmPumping, pumpings, updatePumping, router]);
 
   const handleDelete = useCallback(() => {
     if (!pumping) return;
@@ -269,28 +265,15 @@ export default function EditPumpingScreen() {
   const now = new Date();
   const durationMs = durationSeconds * 1000;
   const canSave =
-    sidesTooLong.length === 0 &&
-    (!timeChanged ||
-      (durationMs >= MINIMUM_PUMPING_MS &&
-        durationMs <= MAXIMUM_PUMPING_MS &&
-        startTime <= now &&
-        (!writesEnd || endTime <= now)));
+    !timeChanged ||
+    (durationMs >= MINIMUM_PUMPING_MS &&
+      durationMs <= MAXIMUM_PUMPING_MS &&
+      startTime <= now &&
+      (!writesEnd || endTime <= now));
   const durationErrorKey = timeChanged
     ? validateManualPumpingDuration(enteredDurationSeconds) ??
       (writesEnd && endTime > now ? "validation.endTimeNotInFuture" : null)
     : null;
-  const sessionLength = formatDuration(durationSeconds, "short");
-  const endClock = formatTime(endTime, timeFormat);
-  const pausedLength = formatDuration(pausedSeconds, "short");
-  let endSummary = "";
-  if (writesEnd) {
-    endSummary =
-      pausedSeconds > 0
-        ? t("feeding.pausedAndEnds", { paused: pausedLength, time: endClock })
-        : t("feeding.endsAt", { time: endClock });
-  } else if (pausedSeconds > 0) {
-    endSummary = t("feeding.pausedFor", { paused: pausedLength });
-  }
 
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark">
@@ -345,10 +328,13 @@ export default function EditPumpingScreen() {
             onStartTimeChange={setStartTime}
             startBounds={startBounds}
             durationInput={{
-              minutes: durationText,
-              onMinutesChange: setDurationText,
+              minutes: sidesForm.bothAtOnce
+                ? sidesForm.durationText
+                : String(Math.floor(durationSeconds / 60)),
+              onMinutesChange: (durationText) =>
+                setSidesForm((form) => ({ ...form, durationText })),
               unitLabel: t("common.min"),
-              endSummary,
+              editable: sidesForm.bothAtOnce,
             }}
             timeFormat={timeFormat}
             startLabel={t("pumping.startTime")}
@@ -366,59 +352,32 @@ export default function EditPumpingScreen() {
                 : undefined
             }
           />
-          <BreastSideMinutesFields
-            label={t("feeding.minutesPerSide")}
-            leftLabel={t("feeding.left")}
-            rightLabel={t("feeding.right")}
-            unitLabel={t("common.min")}
-            left={leftText}
-            right={rightText}
-            onLeftChange={setLeftText}
-            onRightChange={setRightText}
-            leftError={
-              sidesTooLong.includes("left")
-                ? t("pumping.leftLongerThanSession", { duration: sessionLength })
-                : undefined
-            }
-            rightError={
-              sidesTooLong.includes("right")
-                ? t("pumping.rightLongerThanSession", { duration: sessionLength })
-                : undefined
-            }
-            mutedBackgroundColor={PUMPING_BLUE_MUTED}
-            textColor="#2D2A26"
-          />
+          {sidesForm.bothAtOnce ? null : (
+            <BreastSideMinutesFields
+              label={t("feeding.minutesPerSide")}
+              leftLabel={t("feeding.left")}
+              rightLabel={t("feeding.right")}
+              unitLabel={t("common.min")}
+              left={sidesForm.leftText}
+              right={sidesForm.rightText}
+              onLeftChange={(leftText) => setSidesForm((form) => ({ ...form, leftText }))}
+              onRightChange={(rightText) => setSidesForm((form) => ({ ...form, rightText }))}
+              mutedBackgroundColor={PUMPING_BLUE_MUTED}
+              textColor="#2D2A26"
+            />
+          )}
 
-          <View className="mb-4">
-            <Text className="text-base font-medium text-content-primary dark:text-content-dark-primary mb-2">
-              {t("pumping.side")}
+          <View className="mb-4 flex-row items-center justify-between gap-3">
+            <Text className="text-base font-medium text-content-primary dark:text-content-dark-primary">
+              {t("feeding.bothSidesAtOnce")}
             </Text>
-            <View className="flex-row gap-2">
-              {(["left", "right", "both"] as const).map((s) => (
-                <Pressable
-                  key={s}
-                  onPress={() => setSide(s)}
-                  className={`flex-1 py-3 rounded-button-lg items-center ${
-                    side === s
-                      ? ""
-                      : "bg-surface-secondary dark:bg-surface-dark-secondary"
-                  }`}
-                  style={
-                    side === s ? { backgroundColor: PUMPING_BLUE } : undefined
-                  }
-                >
-                  <Text
-                    className={`text-base font-medium ${
-                      side === s
-                        ? "text-white"
-                        : "text-content-primary dark:text-content-dark-primary"
-                    }`}
-                  >
-                    {t(`feeding.${s}`)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <Switch
+              value={sidesForm.bothAtOnce}
+              onValueChange={() => setSidesForm(toggleBothSidesAtOnce)}
+              trackColor={{ true: PUMPING_BLUE }}
+              accessibilityLabel={t("feeding.bothSidesAtOnce")}
+              testID="both-sides-at-once-switch"
+            />
           </View>
 
           <View className="mb-4">

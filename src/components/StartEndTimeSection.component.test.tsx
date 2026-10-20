@@ -302,3 +302,49 @@ describe("StartEndTimeSection duration input", () => {
     jest.useRealTimers();
   });
 });
+
+describe("StartEndTimeSection read-only duration", () => {
+  function renderReadOnly(minutes: string) {
+    render(
+      <StartEndTimeSection
+        startTime={new Date(2026, 9, 17, 11, 30)}
+        onStartTimeChange={jest.fn()}
+        startBounds={{ maximumDate: new Date(2026, 9, 17, 12, 0) }}
+        durationInput={{
+          minutes,
+          onMinutesChange: jest.fn(),
+          unitLabel: "min",
+          editable: false,
+        }}
+        timeFormat="24h"
+        startLabel="Start Time"
+        durationLabel="Duration"
+        doneLabel="Done"
+        selectDateLabel="Select Date"
+        selectTimeLabel="Select Time"
+        accentColor="#8CB369"
+        mutedBackgroundColor="#EEF4E9"
+        textColor="#2D2A26"
+      />
+    );
+  }
+
+  it("shows the minutes and unit in a labelled box instead of an input", () => {
+    renderReadOnly("12");
+
+    expect(screen.getByTestId("duration-minutes-value").props).toEqual(
+      expect.objectContaining({ accessible: true, accessibilityLabel: "Duration: 12 min" })
+    );
+    expect(screen.getByText("12")).toBeTruthy();
+    expect(screen.getByText("min")).toBeTruthy();
+    expect(screen.queryByTestId("duration-minutes-input")).toBeNull();
+    expect(screen.UNSAFE_queryAllByType(TextInput)).toHaveLength(0);
+  });
+
+  it("shows 0 when there are no minutes yet", () => {
+    renderReadOnly("");
+
+    expect(screen.getByLabelText("Duration: 0 min")).toBeTruthy();
+    expect(screen.getByText("0")).toBeTruthy();
+  });
+});

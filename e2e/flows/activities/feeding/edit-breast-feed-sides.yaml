@@ -79,42 +79,27 @@ tags:
 - tapOn:
     id: "timeline-item"
 
+# Separate sides: Duration is worked out from them and cannot be typed.
 - extendedWaitUntil:
     visible:
-      id: "duration-minutes-input"
+      id: "duration-minutes-value"
     timeout: 10000
 
 - assertVisible:
+    text: "Duration: 6 min"
+
+- assertNotVisible:
     id: "duration-minutes-input"
-    text: "6"
 
-# Lowering the duration below the left minutes blocks Save with the exact message.
-- doubleTapOn:
-    id: "duration-minutes-input"
-- inputText: "3"
-- tapOn:
-    id: "dismiss-keyboard"
-
-- assertVisible:
-    text: "Left can't be longer than the feed (3m)"
-
-- assertVisible:
-    text: "Save"
-    enabled: false
-
-# Fixing the left minutes re-enables Save.
+# Lowering the left minutes lowers Duration with it.
 - doubleTapOn:
     id: "side-minutes-left-input"
 - inputText: "2"
 - tapOn:
     id: "dismiss-keyboard"
 
-- assertNotVisible:
-    text: "Left can't be longer than the feed (3m)"
-
 - assertVisible:
-    text: "Save"
-    enabled: true
+    text: "Duration: 3 min"
 
 - tapOn:
     text: "Save"
@@ -133,12 +118,11 @@ tags:
 
 - extendedWaitUntil:
     visible:
-      id: "duration-minutes-input"
+      id: "duration-minutes-value"
     timeout: 10000
 
 - assertVisible:
-    id: "duration-minutes-input"
-    text: "3"
+    text: "Duration: 3 min"
 
 - assertVisible:
     id: "side-minutes-left-input"
@@ -178,8 +162,18 @@ tags:
 
 - extendedWaitUntil:
     visible:
-      id: "duration-minutes-input"
+      id: "duration-minutes-value"
     timeout: 10000
+
+- assertVisible:
+    text: "Duration: 3 min"
+
+# Both sides at once hides the sides and keeps the total as one typed Duration.
+- tapOn:
+    id: "both-sides-at-once-switch"
+
+- assertNotVisible:
+    id: "side-minutes-left-input"
 
 - assertVisible:
     id: "duration-minutes-input"

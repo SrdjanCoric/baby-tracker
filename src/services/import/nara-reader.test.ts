@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ImportFileError } from "./huckleberry-reader";
 import { readNara } from "./nara-reader";
+import {
+  initialSideDurationForm,
+  type StoredSideDuration,
+} from "@/utils/side-duration-form";
 
 // Header names mirror the permitted reference export; all values are synthetic.
 const REFERENCE_HEADER = [
@@ -949,3 +953,22 @@ it.each([true, false])(
     );
   }
 );
+
+describe("Nara imports in the edit form", () => {
+  it("opens equal sides used one after the other as separate sides, not both at once", () => {
+    const result = readNara(
+      csv(
+        [
+          row("Breastfeed", {
+            "[Breastfeed] Left Duration (Seconds)": "600",
+            "[Breastfeed] Right Duration (Seconds)": "600",
+          }),
+        ],
+        FULL_HEADER
+      )
+    );
+    expect(
+      initialSideDurationForm(result.records[0].input as StoredSideDuration)
+    ).toEqual({ bothAtOnce: false, durationText: "20", leftText: "10", rightText: "10" });
+  });
+});

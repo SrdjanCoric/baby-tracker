@@ -19,7 +19,9 @@ interface DurationInput {
   minutes: string;
   onMinutesChange(text: string): void;
   unitLabel: string;
-  endSummary: string;
+  endSummary?: string;
+  // Duration worked out from other fields is shown in the same place but cannot be typed.
+  editable?: boolean;
 }
 
 interface SharedProps {
@@ -50,7 +52,7 @@ interface EndPickerProps extends SharedProps {
   durationInput?: undefined;
 }
 
-// Breast feeds and pumping edit Duration instead of End; End is derived and shown as a summary line.
+// Breast feeds, pumping and tummy time edit Duration instead of End; End is derived from Start, Duration and any pause.
 interface DurationInputProps extends SharedProps {
   durationInput: DurationInput;
 }
@@ -253,27 +255,44 @@ export function StartEndTimeSection(props: StartEndTimeSectionProps) {
             <Text className="text-base font-medium text-content-primary dark:text-content-dark-primary">
               {durationLabel}
             </Text>
-            <View
-              className="w-28 flex-row items-center justify-end gap-1.5 rounded-card-lg px-4 py-3"
-              style={{ backgroundColor: mutedBackgroundColor }}
-            >
-              <CursorAtEndTextInput
-                testID="duration-minutes-input"
-                value={props.durationInput.minutes}
-                onChangeText={(text) =>
-                  props.durationInput?.onMinutesChange(text.replace(/\D/g, ""))
-                }
-                keyboardType="number-pad"
-                maxLength={3}
-                accessibilityLabel={durationLabel}
-                className="flex-1 text-right font-semibold p-0"
-                // A line height taller than the font sinks the digits on iOS, so set only the size.
-                style={{ color: textColor, fontSize: 18 }}
-              />
-              <Text className="text-sm text-content-secondary dark:text-content-dark-secondary">
-                {props.durationInput.unitLabel}
-              </Text>
-            </View>
+            {props.durationInput.editable === false ? (
+              <View
+                testID="duration-minutes-value"
+                className="w-28 flex-row items-center justify-end gap-1.5 rounded-card-lg border border-dashed px-4 py-3"
+                style={{ backgroundColor: mutedBackgroundColor, borderColor: accentColor }}
+                accessible
+                accessibilityLabel={`${durationLabel}: ${props.durationInput.minutes || "0"} ${props.durationInput.unitLabel}`}
+              >
+                <Text className="font-semibold" style={{ color: textColor, fontSize: 18 }}>
+                  {props.durationInput.minutes || "0"}
+                </Text>
+                <Text className="text-sm text-content-secondary dark:text-content-dark-secondary">
+                  {props.durationInput.unitLabel}
+                </Text>
+              </View>
+            ) : (
+              <View
+                className="w-28 flex-row items-center justify-end gap-1.5 rounded-card-lg px-4 py-3"
+                style={{ backgroundColor: mutedBackgroundColor }}
+              >
+                <CursorAtEndTextInput
+                  testID="duration-minutes-input"
+                  value={props.durationInput.minutes}
+                  onChangeText={(text) =>
+                    props.durationInput?.onMinutesChange(text.replace(/\D/g, ""))
+                  }
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  accessibilityLabel={durationLabel}
+                  className="flex-1 text-right font-semibold p-0"
+                  // A line height taller than the font sinks the digits on iOS, so set only the size.
+                  style={{ color: textColor, fontSize: 18 }}
+                />
+                <Text className="text-sm text-content-secondary dark:text-content-dark-secondary">
+                  {props.durationInput.unitLabel}
+                </Text>
+              </View>
+            )}
           </View>
           {props.durationInput.endSummary ? (
             <Text className="mb-6 px-4 text-sm text-content-secondary dark:text-content-dark-secondary">
