@@ -85,12 +85,32 @@ describe("ManualFeedingScreen clock-time entry", () => {
   const saveButton = (screen: ReturnType<typeof render>) =>
     screen.getByRole("button", { name: "feeding.logManualBreastfeeding" });
 
-  it("offers Start, Duration, an ends line without Paused, and blank minutes per side", () => {
+  const bothAtOnceSwitch = (screen: ReturnType<typeof render>) =>
+    screen.getByTestId("both-sides-at-once-switch");
+
+  function setBothAtOnce(screen: ReturnType<typeof render>, value: boolean) {
+    fireEvent(bothAtOnceSwitch(screen), "valueChange", value);
+  }
+
+  function typeSides(screen: ReturnType<typeof render>, left: string, right: string) {
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), left);
+    fireEvent.changeText(screen.getByLabelText("feeding.right"), right);
+  }
+
+  const durationReadout = (screen: ReturnType<typeof render>) =>
+    screen.getByTestId("duration-minutes-value").props.accessibilityLabel;
+
+  it("offers Start, a read-only Duration, blank minutes per side and the both-sides-at-once switch", () => {
     const screen = render(<ManualFeedingScreen />);
 
-    expect(screen.getByLabelText("feeding.duration").props.value).toBe("1");
+    expect(durationReadout(screen)).toBe("feeding.duration: 0 common.min");
+    expect(screen.queryByTestId("duration-minutes-input")).toBeNull();
     expect(screen.getByLabelText("feeding.left").props.value).toBe("");
     expect(screen.getByLabelText("feeding.right").props.value).toBe("");
+    expect(bothAtOnceSwitch(screen).props.value).toBe(false);
+    expect(screen.queryByRole("button", { name: "feeding.leftSide" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "feeding.rightSide" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "feeding.bothSides" })).toBeNull();
     expect(screen.queryByText(/Paused/)).toBeNull();
     expect(
       screen.queryByRole("button", { name: "feeding.endTime feeding.selectTime" })
@@ -100,25 +120,44 @@ describe("ManualFeedingScreen clock-time entry", () => {
     const order = [
       "feeding.startTime",
       "feeding.duration",
-      `ends ${formatTime(now, "24h")}`,
       "Minutes per side",
       "feeding.left",
       "feeding.right",
-      "feeding.selectSideToStart",
+      "feeding.bothSidesAtOnce",
     ].map((text) => texts.indexOf(text));
     expect(order).not.toContain(-1);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("logs a breast feed from Start, Duration and minutes per side", async () => {
+  it("shows no ends line, even once Duration is set", () => {
+    const screen = render(<ManualFeedingScreen />);
+    typeSides(screen, "10", "5");
+
+    expect(screen.queryByText(/^ends /)).toBeNull();
+    expect(screen.queryByText(`ends ${formatTime(now, "24h")}`)).toBeNull();
+    expect(screen.queryByText("feeding.endsAt")).toBeNull();
+  });
+
+  it("shows no Duration message and keeps Save disabled on open, then enables it at one minute", () => {
     const screen = render(<ManualFeedingScreen />);
 
-    fireEvent.press(screen.getByRole("button", { name: "feeding.leftSide" }));
-    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "30");
-    chooseStart(screen, new Date("2026-08-07T09:30:00.000Z"));
-    fireEvent.changeText(screen.getByLabelText("feeding.left"), "20");
-    fireEvent.changeText(screen.getByLabelText("feeding.right"), "10");
-    expect(screen.getByText(`ends ${formatTime(now, "24h")}`)).toBeTruthy();
+    expect(screen.queryByText(/^validation\./)).toBeNull();
+    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
+    fireEvent.press(saveButton(screen));
+    expect(mockAddFeeding).not.toHaveBeenCalled();
+
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "1");
+    expect(durationReadout(screen)).toBe("feeding.duration: 1 common.min");
+    expect(screen.queryByText(/^validation\./)).toBeNull();
+    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: false });
+  });
+
+  it("logs Left 10 and Right 5 as a 15-minute feed on the longer side", async () => {
+    const screen = render(<ManualFeedingScreen />);
+
+    typeSides(screen, "10", "5");
+    expect(durationReadout(screen)).toBe("feeding.duration: 15 common.min");
+    chooseStart(screen, new Date("2026-08-07T09:45:00.000Z"));
     fireEvent.press(saveButton(screen));
 
     await waitFor(() => expect(mockAddFeeding).toHaveBeenCalledTimes(1));
@@ -126,49 +165,75 @@ describe("ManualFeedingScreen clock-time entry", () => {
       babyId: "baby-1",
       type: "breast",
       side: "left",
-      startedAt: new Date("2026-08-07T09:30:00.000Z"),
+      startedAt: new Date("2026-08-07T09:45:00.000Z"),
       endedAt: now,
-      durationSeconds: 1800,
-      leftDurationSeconds: 1200,
-      rightDurationSeconds: 600,
+      durationSeconds: 900,
+      leftDurationSeconds: 600,
+      rightDurationSeconds: 300,
       notes: undefined,
     });
   });
 
-  it("logs a breast feed with blank sides as no side minutes", async () => {
+  it.each([
+    ["only Left", "15", "", "left", 900, undefined],
+    ["only Right", "", "15", "right", undefined, 900],
+    ["a longer Right", "5", "10", "right", 300, 600],
+    ["tied sides", "7", "7", "left", 420, 420],
+  ])("saves the side from %s", async (_case, left, right, side, leftSeconds, rightSeconds) => {
     const screen = render(<ManualFeedingScreen />);
 
-    fireEvent.press(screen.getByRole("button", { name: "feeding.leftSide" }));
+    typeSides(screen, left, right);
+    chooseStart(screen, new Date("2026-08-07T09:45:00.000Z"));
     fireEvent.press(saveButton(screen));
 
     await waitFor(() => expect(mockAddFeeding).toHaveBeenCalledTimes(1));
     const payload = mockAddFeeding.mock.calls[0][0];
-    expect(payload).toEqual(
-      expect.objectContaining({
-        startedAt: new Date("2026-08-07T09:59:00.000Z"),
-        endedAt: now,
-        durationSeconds: 60,
-      })
-    );
-    expect(payload.leftDurationSeconds).toBeUndefined();
-    expect(payload.rightDurationSeconds).toBeUndefined();
+    expect(payload.side).toBe(side);
+    expect(payload.leftDurationSeconds).toBe(leftSeconds);
+    expect(payload.rightDurationSeconds).toBe(rightSeconds);
+    expect(payload.durationSeconds).toBe((leftSeconds ?? 0) + (rightSeconds ?? 0));
   });
 
-  it("blocks a side longer than the feed but allows sides that add up past it", async () => {
+  it("logs both sides at once with the typed Duration on each side", async () => {
     const screen = render(<ManualFeedingScreen />);
-    fireEvent.press(screen.getByRole("button", { name: "feeding.leftSide" }));
-    fireEvent.changeText(screen.getByLabelText("feeding.left"), "2");
 
-    expect(screen.getByText("Left can't be longer than the feed (1m)")).toBeTruthy();
-    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
+    setBothAtOnce(screen, true);
+    expect(screen.queryByText("Minutes per side")).toBeNull();
+    expect(screen.queryByLabelText("feeding.left")).toBeNull();
+    expect(screen.queryByLabelText("feeding.right")).toBeNull();
+    expect(screen.queryByTestId("duration-minutes-value")).toBeNull();
+    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "15");
+    chooseStart(screen, new Date("2026-08-07T09:45:00.000Z"));
     fireEvent.press(saveButton(screen));
-    expect(mockAddFeeding).not.toHaveBeenCalled();
 
-    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "3");
-    chooseStart(screen, new Date("2026-08-07T09:55:00.000Z"));
-    fireEvent.changeText(screen.getByLabelText("feeding.right"), "2");
-    expect(screen.queryByText(/can't be longer/)).toBeNull();
-    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: false });
+    await waitFor(() => expect(mockAddFeeding).toHaveBeenCalledTimes(1));
+    expect(mockAddFeeding).toHaveBeenCalledWith({
+      babyId: "baby-1",
+      type: "breast",
+      side: "both",
+      startedAt: new Date("2026-08-07T09:45:00.000Z"),
+      endedAt: now,
+      durationSeconds: 900,
+      leftDurationSeconds: 900,
+      rightDurationSeconds: 900,
+      notes: undefined,
+    });
+  });
+
+  it("keeps the total when flipping both sides at once on and off", () => {
+    const screen = render(<ManualFeedingScreen />);
+
+    typeSides(screen, "10", "5");
+    setBothAtOnce(screen, true);
+    expect(bothAtOnceSwitch(screen).props.value).toBe(true);
+    expect(screen.getByLabelText("feeding.duration").props.value).toBe("15");
+
+    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "20");
+    setBothAtOnce(screen, false);
+    expect(bothAtOnceSwitch(screen).props.value).toBe(false);
+    expect(screen.getByLabelText("feeding.left").props.value).toBe("20");
+    expect(screen.getByLabelText("feeding.right").props.value).toBe("");
+    expect(durationReadout(screen)).toBe("feeding.duration: 20 common.min");
   });
 
   it("cancels an overlapping breast feed without writing", async () => {
@@ -187,7 +252,7 @@ describe("ManualFeedingScreen clock-time entry", () => {
     ];
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const screen = render(<ManualFeedingScreen />);
-    fireEvent.press(screen.getByRole("button", { name: "feeding.leftSide" }));
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "1");
     fireEvent.press(
       screen.getByRole("button", { name: "feeding.startTime feeding.selectTime" })
     );
@@ -223,8 +288,7 @@ describe("ManualFeedingScreen clock-time entry", () => {
     mockFeedings = [existing];
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const screen = render(<ManualFeedingScreen />);
-    fireEvent.press(screen.getByRole("button", { name: "feeding.leftSide" }));
-    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "30");
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "30");
     fireEvent.press(
       screen.getByRole("button", { name: "feeding.startTime feeding.selectTime" })
     );
@@ -248,13 +312,14 @@ describe("ManualFeedingScreen clock-time entry", () => {
       startedAt: new Date("2026-08-07T09:30:00.000Z"),
       endedAt: now,
       durationSeconds: 1800,
+      leftDurationSeconds: 1800,
+      rightDurationSeconds: undefined,
       notes: undefined,
     });
   });
 
-  it("bounds Start so the derived End stays in the past and rejects a Duration outside one minute to two hours", () => {
+  it("bounds Start so the derived End stays in the past and rejects side totals outside one minute to two hours", () => {
     const screen = render(<ManualFeedingScreen />);
-    fireEvent.press(screen.getByRole("button", { name: "feeding.leftSide" }));
 
     fireEvent.press(
       screen.getByRole("button", { name: "feeding.startTime feeding.selectDate" })
@@ -264,7 +329,7 @@ describe("ManualFeedingScreen clock-time entry", () => {
     );
     fireEvent.press(screen.getByRole("button", { name: "common.done" }));
 
-    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "30");
+    fireEvent.changeText(screen.getByLabelText("feeding.left"), "30");
     jest.setSystemTime(new Date("2026-08-07T10:05:00.000Z"));
     fireEvent.press(
       screen.getByRole("button", { name: "feeding.startTime feeding.selectDate" })
@@ -275,26 +340,56 @@ describe("ManualFeedingScreen clock-time entry", () => {
     fireEvent.press(screen.getByRole("button", { name: "common.done" }));
 
     expect(screen.getByText("validation.endTimeNotInFuture")).toBeTruthy();
-    for (const [minutes, message] of [
-      ["121", "validation.durationTooLong2h"],
-      ["0", "validation.durationMinimum1m"],
-      ["", "validation.durationRequired"],
+    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
+
+    chooseStart(screen, new Date("2026-08-07T08:00:00.000Z"));
+    for (const [left, right, message] of [
+      ["100", "21", "validation.durationTooLong2h"],
+      ["0", "0", "validation.durationMinimum1m"],
     ]) {
-      fireEvent.changeText(screen.getByLabelText("feeding.duration"), minutes);
+      typeSides(screen, left, right);
       expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
       expect(screen.getByText(message)).toBeTruthy();
     }
     fireEvent.press(saveButton(screen));
     expect(mockAddFeeding).not.toHaveBeenCalled();
+
+    typeSides(screen, "100", "20");
+    expect(screen.queryByText(/^validation\./)).toBeNull();
+    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: false });
   });
 
-  it("shows no Duration message for the default one-minute feed and limits fields to three digits", () => {
+  it("rejects a both-at-once Duration outside one minute to two hours", () => {
+    const screen = render(<ManualFeedingScreen />);
+    setBothAtOnce(screen, true);
+    chooseStart(screen, new Date("2026-08-07T07:00:00.000Z"));
+
+    for (const [minutes, message] of [
+      ["121", "validation.durationTooLong2h"],
+      ["0", "validation.durationMinimum1m"],
+    ]) {
+      fireEvent.changeText(screen.getByLabelText("feeding.duration"), minutes);
+      expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
+      expect(screen.getByText(message)).toBeTruthy();
+    }
+    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "");
+    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
+    fireEvent.press(saveButton(screen));
+    expect(mockAddFeeding).not.toHaveBeenCalled();
+
+    fireEvent.changeText(screen.getByLabelText("feeding.duration"), "120");
+    expect(screen.queryByText(/^validation\./)).toBeNull();
+    expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: false });
+  });
+
+  it("limits side minutes and the both-at-once Duration to three digits", () => {
     const screen = render(<ManualFeedingScreen />);
 
-    expect(screen.queryByText(/^validation\./)).toBeNull();
-    for (const label of ["feeding.duration", "feeding.left", "feeding.right"]) {
+    for (const label of ["feeding.left", "feeding.right"]) {
       expect(screen.getByLabelText(label).props.maxLength).toBe(3);
     }
+    setBothAtOnce(screen, true);
+    expect(screen.getByLabelText("feeding.duration").props.maxLength).toBe(3);
   });
 
   it.each([

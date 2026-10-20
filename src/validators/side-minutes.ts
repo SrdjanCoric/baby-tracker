@@ -14,14 +14,3 @@ export function wholeMinutes(seconds: number | undefined): number | undefined {
 export function wholeMinutesText(seconds: number | undefined): string {
   return wholeMinutes(seconds)?.toString() ?? "";
 }
-
-// Sides are checked one at a time: "Both" counts time on each side, so the sum may exceed the duration.
-export function findSidesLongerThanDuration(
-  durationSeconds: number | undefined,
-  sideSeconds: { left?: number; right?: number }
-): ("left" | "right")[] {
-  if (durationSeconds === undefined) return [];
-  return (["left", "right"] as const).filter(
-    (side) => (sideSeconds[side] ?? 0) > durationSeconds
-  );
-}

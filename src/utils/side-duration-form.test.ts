@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   initialSideDurationForm,
+  resolveNewSideDurationForm,
   resolveSideDurationForm,
   toggleBothSidesAtOnce,
   type StoredSideDuration,
@@ -53,6 +54,14 @@ describe("toggleBothSidesAtOnce", () => {
       leftText: "15",
       rightText: "",
     });
+  });
+});
+
+describe("toggleBothSidesAtOnce with nothing typed", () => {
+  it("leaves Duration blank instead of a zero", () => {
+    expect(
+      toggleBothSidesAtOnce({ bothAtOnce: false, durationText: "", leftText: "", rightText: "" })
+    ).toEqual({ bothAtOnce: true, durationText: "", leftText: "", rightText: "" });
   });
 });
 
@@ -144,5 +153,37 @@ describe("resolveSideDurationForm", () => {
     const entry = stored({ side: "left", durationSeconds: 900, leftDurationSeconds: 900 });
     const initial = initialSideDurationForm(entry);
     expect(resolveSideDurationForm(entry, initial, { ...initial, leftText: "015" }).changed).toBe(false);
+  });
+});
+
+describe("resolveNewSideDurationForm", () => {
+  const blank = (bothAtOnce: boolean) => ({ bothAtOnce, durationText: "", leftText: "", rightText: "" });
+
+  it("has no Duration until something is typed", () => {
+    expect(resolveNewSideDurationForm(blank(false))).toMatchObject({ changed: false, durationSeconds: 0 });
+  });
+
+  it("adds up separate sides and names the side that has minutes", () => {
+    expect(resolveNewSideDurationForm({ ...blank(false), rightText: "12" })).toEqual({
+      changed: true,
+      sidesChanged: true,
+      durationSeconds: 720,
+      side: "right",
+      leftSeconds: 0,
+      rightSeconds: 720,
+    });
+    expect(resolveNewSideDurationForm({ ...blank(false), leftText: "10", rightText: "5" })).toMatchObject({
+      durationSeconds: 900,
+      side: "left",
+    });
+  });
+
+  it("saves Both at once as each side running for the whole Duration", () => {
+    expect(resolveNewSideDurationForm({ ...blank(true), durationText: "15" })).toMatchObject({
+      durationSeconds: 900,
+      side: "both",
+      leftSeconds: 900,
+      rightSeconds: 900,
+    });
   });
 });

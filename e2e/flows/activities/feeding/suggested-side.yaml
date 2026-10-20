@@ -19,9 +19,6 @@ tags:
 - tapOn:
     text: "Log Past Breastfeeding"
 
-- tapOn:
-    text: "Left Side"
-
 # Move the start back a few hours so the feed does not end in the future.
 # The inline spinner opens under the Start row (hour wheel near 49% x, 41% y);
 # dragging it down selects earlier hours.
@@ -38,11 +35,7 @@ tags:
 - tapOn:
     text: "Done"
 
-# Double-tap selects the default value so typing replaces it.
-- doubleTapOn:
-    id: "duration-minutes-input"
-- inputText: "6"
-
+# Duration is the sum of the sides, so only the sides are typed.
 - tapOn:
     id: "side-minutes-left-input"
 - inputText: "6"

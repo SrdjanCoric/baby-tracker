@@ -5,6 +5,7 @@ import {
   TextInput,
   View,
   ScrollView,
+  Switch,
   Keyboard,
   Platform,
   KeyboardAvoidingView,
@@ -24,10 +25,10 @@ import {
   validateManualPumpingTimes,
 } from "@/validators/pumping";
 import {
-  findSidesLongerThanDuration,
-  parseWholeMinutesAsSeconds,
-} from "@/validators/side-minutes";
-import { formatDuration, formatTime } from "@/utils/time";
+  resolveNewSideDurationForm,
+  toggleBothSidesAtOnce,
+  type SideDurationForm,
+} from "@/utils/side-duration-form";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
 import type { BreastSide } from "@/constants/activities";
 import { getOppositeSide } from "@/constants/activities";
@@ -68,13 +69,13 @@ export default function ManualPumpingScreen() {
   const [startTime, setStartTime] = useState(
     () => new Date(Date.now() - MINIMUM_PUMPING_MS)
   );
-  const [durationText, setDurationText] = useState(
-    String(MINIMUM_PUMPING_MS / 60_000)
-  );
-  const [leftText, setLeftText] = useState("");
-  const [rightText, setRightText] = useState("");
-
-  const [side, setSide] = useState<BreastSide>(suggestedSide);
+  // Double pumping starts as both sides at once; after a one-sided session the other side is typed.
+  const [sidesForm, setSidesForm] = useState<SideDurationForm>(() => ({
+    bothAtOnce: suggestedSide === "both",
+    durationText: "",
+    leftText: "",
+    rightText: "",
+  }));
   const [volumeMl, setVolumeMl] = useState<number | null>(null);
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
   const [volumeInput, setVolumeInput] = useState("");
@@ -121,18 +122,17 @@ export default function ManualPumpingScreen() {
     setUnit(prev => prev === "oz" ? "ml" : "oz");
   }, [unit, volumeMl]);
 
-  const enteredDurationSeconds = parseWholeMinutesAsSeconds(durationText);
+  // Separate sides add up to Duration; both sides at once share one typed Duration.
+  const sides = resolveNewSideDurationForm(sidesForm);
+  const side = sides.side;
+  const enteredDurationSeconds = sides.durationSeconds;
   const durationSeconds = enteredDurationSeconds ?? 0;
   const endTime = useMemo(
     () => new Date(startTime.getTime() + durationSeconds * 1000),
     [startTime, durationSeconds]
   );
-  const leftSeconds = parseWholeMinutesAsSeconds(leftText);
-  const rightSeconds = parseWholeMinutesAsSeconds(rightText);
-  const sidesTooLong = findSidesLongerThanDuration(enteredDurationSeconds, {
-    left: leftSeconds,
-    right: rightSeconds,
-  });
+  const leftSeconds = sides.leftSeconds;
+  const rightSeconds = sides.rightSeconds;
 
   const handleSave = useCallback(async () => {
     if (isSavingRef.current) return;
@@ -220,17 +220,17 @@ export default function ManualPumpingScreen() {
   const durationMs = durationSeconds * 1000;
   const now = new Date();
   const canSave =
-    sidesTooLong.length === 0 &&
     durationMs >= MINIMUM_PUMPING_MS &&
     durationMs <= MAXIMUM_PUMPING_MS &&
     startTime <= now &&
     endTime <= now &&
     volumeMl !== null &&
     volumeMl > 0;
-  const durationErrorKey =
-    validateManualPumpingDuration(enteredDurationSeconds) ??
-    (endTime > now ? "validation.endTimeNotInFuture" : null);
-  const sessionLength = formatDuration(durationSeconds, "short");
+  // Nothing typed yet is not an error.
+  const durationErrorKey = sides.changed
+    ? validateManualPumpingDuration(enteredDurationSeconds) ??
+      (endTime > now ? "validation.endTimeNotInFuture" : null)
+    : null;
 
   if (!selectedBaby) {
     return <NoBabyScreen />;
@@ -262,62 +262,18 @@ export default function ManualPumpingScreen() {
         contentContainerClassName="px-6 pb-6"
         keyboardShouldPersistTaps="handled"
       >
-        {/* Side Selection */}
-        <View className="mb-6">
-          <Text className="text-base font-semibold text-content-primary dark:text-content-dark-primary mb-3">
-            {t("pumping.side")}
-          </Text>
-          <View className="flex-row gap-3">
-            <SideButton
-              sideValue="left"
-              label={t("feeding.leftSide")}
-              shortLabel="L"
-              isSuggested={suggestedSide === "left"}
-              isSelected={side === "left"}
-              onPress={() => setSide("left")}
-              accentColor={colors.accent}
-              mutedColor={colors.mutedBg}
-              textColor={colors.textOnMuted}
-            />
-            <SideButton
-              sideValue="both"
-              label={t("feeding.bothSides")}
-              shortLabel="B"
-              isSuggested={suggestedSide === "both"}
-              isSelected={side === "both"}
-              onPress={() => setSide("both")}
-              accentColor={colors.accent}
-              mutedColor={colors.mutedBg}
-              textColor={colors.textOnMuted}
-            />
-            <SideButton
-              sideValue="right"
-              label={t("feeding.rightSide")}
-              shortLabel="R"
-              isSuggested={suggestedSide === "right"}
-              isSelected={side === "right"}
-              onPress={() => setSide("right")}
-              accentColor={colors.accent}
-              mutedColor={colors.mutedBg}
-              textColor={colors.textOnMuted}
-            />
-          </View>
-          {errors.side && (
-            <Text className="text-red-500 text-sm mt-2">{te(t, errors.side)}</Text>
-          )}
-        </View>
-
         <StartEndTimeSection
           startTime={startTime}
           onStartTimeChange={setStartTime}
           startBounds={startBounds}
           durationInput={{
-            minutes: durationText,
-            onMinutesChange: setDurationText,
+            minutes: sidesForm.bothAtOnce
+              ? sidesForm.durationText
+              : String(Math.floor(durationSeconds / 60)),
+            onMinutesChange: (durationText) =>
+              setSidesForm((form) => ({ ...form, durationText })),
             unitLabel: t("common.min"),
-            endSummary: t("feeding.endsAt", {
-              time: formatTime(endTime, timeFormat),
-            }),
+            editable: sidesForm.bothAtOnce,
           }}
           timeFormat={timeFormat}
           startLabel={t("pumping.startTime")}
@@ -335,28 +291,33 @@ export default function ManualPumpingScreen() {
               : undefined
           }
         />
-        <BreastSideMinutesFields
-          label={t("feeding.minutesPerSide")}
-          leftLabel={t("feeding.left")}
-          rightLabel={t("feeding.right")}
-          unitLabel={t("common.min")}
-          left={leftText}
-          right={rightText}
-          onLeftChange={setLeftText}
-          onRightChange={setRightText}
-          leftError={
-            sidesTooLong.includes("left")
-              ? t("pumping.leftLongerThanSession", { duration: sessionLength })
-              : undefined
-          }
-          rightError={
-            sidesTooLong.includes("right")
-              ? t("pumping.rightLongerThanSession", { duration: sessionLength })
-              : undefined
-          }
-          mutedBackgroundColor={colors.mutedBg}
-          textColor={colors.textOnMuted}
-        />
+        {sidesForm.bothAtOnce ? null : (
+          <BreastSideMinutesFields
+            label={t("feeding.minutesPerSide")}
+            leftLabel={t("feeding.left")}
+            rightLabel={t("feeding.right")}
+            unitLabel={t("common.min")}
+            left={sidesForm.leftText}
+            right={sidesForm.rightText}
+            onLeftChange={(leftText) => setSidesForm((form) => ({ ...form, leftText }))}
+            onRightChange={(rightText) => setSidesForm((form) => ({ ...form, rightText }))}
+            mutedBackgroundColor={colors.mutedBg}
+            textColor={colors.textOnMuted}
+          />
+        )}
+
+        <View className="mb-6 flex-row items-center justify-between gap-3">
+          <Text className="text-base font-semibold text-content-primary dark:text-content-dark-primary">
+            {t("feeding.bothSidesAtOnce")}
+          </Text>
+          <Switch
+            value={sidesForm.bothAtOnce}
+            onValueChange={() => setSidesForm(toggleBothSidesAtOnce)}
+            trackColor={{ true: colors.accent }}
+            accessibilityLabel={t("feeding.bothSidesAtOnce")}
+            testID="both-sides-at-once-switch"
+          />
+        </View>
 
         {/* Volume Input */}
         <View className="mb-6">
@@ -463,67 +424,6 @@ export default function ManualPumpingScreen() {
       </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
-  );
-}
-
-interface SideButtonProps {
-  sideValue: BreastSide;
-  label: string;
-  shortLabel: string;
-  isSuggested: boolean;
-  isSelected: boolean;
-  onPress: () => void;
-  accentColor: string;
-  mutedColor: string;
-  textColor: string;
-}
-
-function SideButton({
-  label,
-  shortLabel,
-  isSuggested,
-  isSelected,
-  onPress,
-  accentColor,
-  mutedColor,
-  textColor,
-}: SideButtonProps) {
-  const { t } = useTranslation();
-
-  return (
-    <Pressable
-      onPress={onPress}
-      className="flex-1 items-center py-4 rounded-card-lg active:scale-[0.97]"
-      style={{
-        backgroundColor: isSelected ? accentColor : mutedColor,
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={`${label}${isSuggested ? `, ${t("feeding.suggested")}` : ""}`}
-      accessibilityState={{ selected: isSelected }}
-    >
-      <Text
-        className="text-2xl font-bold mb-1"
-        style={{ color: isSelected ? "#FFFFFF" : textColor }}
-      >
-        {shortLabel}
-      </Text>
-      <Text
-        className="text-sm font-medium"
-        style={{ color: isSelected ? "#FFFFFF" : textColor }}
-      >
-        {label}
-      </Text>
-      {isSuggested && !isSelected && (
-        <View
-          className="px-2 py-0.5 rounded-pill mt-1"
-          style={{ backgroundColor: accentColor + "30" }}
-        >
-          <Text className="text-xs font-medium" style={{ color: textColor }}>
-            {t("feeding.suggested")}
-          </Text>
-        </View>
-      )}
-    </Pressable>
   );
 }
 

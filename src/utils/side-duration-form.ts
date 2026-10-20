@@ -59,7 +59,7 @@ export function toggleBothSidesAtOnce(form: SideDurationForm): SideDurationForm 
     return { ...form, bothAtOnce: false, leftText: form.durationText, rightText: "" };
   }
   const total = (parseWholeMinutes(form.leftText) ?? 0) + (parseWholeMinutes(form.rightText) ?? 0);
-  return { ...form, bothAtOnce: true, durationText: String(total) };
+  return { ...form, bothAtOnce: true, durationText: total > 0 ? String(total) : "" };
 }
 
 function separateSide(
@@ -124,4 +124,13 @@ export function resolveSideDurationForm(
     leftSeconds,
     rightSeconds,
   };
+}
+
+// A new entry starts blank, so whatever has been typed is the whole entry.
+export function resolveNewSideDurationForm(form: SideDurationForm): ResolvedSideDuration {
+  return resolveSideDurationForm(
+    { side: "both", durationSeconds: 0 },
+    { bothAtOnce: form.bothAtOnce, durationText: "", leftText: "", rightText: "" },
+    form
+  );
 }

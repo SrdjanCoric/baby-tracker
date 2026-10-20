@@ -23,16 +23,12 @@ const locales = {
 
 const placeholders: Record<string, string[]> = {
   minutesPerSide: [],
-  pausedAndEnds: ["paused", "time"],
-  pausedFor: ["paused"],
-  endsAt: ["time"],
-  leftLongerThanFeed: ["duration"],
-  rightLongerThanFeed: ["duration"],
+  bothSidesAtOnce: [],
 };
 
 describe("breast feed duration translations", () => {
   it.each(Object.entries(locales))(
-    "provides the duration and minutes-per-side copy for %s",
+    "provides the minutes-per-side and both-sides-at-once copy for %s",
     (_locale, translations) => {
       const feeding = translations.feeding as Record<string, string>;
       for (const [key, names] of Object.entries(placeholders)) {
