@@ -30,8 +30,6 @@ import {
   type SideDurationForm,
 } from "@/utils/side-duration-form";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
-import type { BreastSide } from "@/constants/activities";
-import { getOppositeSide } from "@/constants/activities";
 import { ACTIVITY } from "@/constants/colors";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
@@ -51,7 +49,7 @@ export default function ManualPumpingScreen() {
   const { selectedBaby } = useBaby();
   const { volumeUnit } = useUnits();
   const { timeFormat } = useTimeFormat();
-  const { addPumping, pumpings, getLastSide } = usePumping();
+  const { addPumping, pumpings } = usePumping();
   const { checkAndConfirmPumping } = useDuplicateCheck();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -61,21 +59,15 @@ export default function ManualPumpingScreen() {
     textOnMuted: isDark ? ACTIVITY.pumping.textAccentDark : ACTIVITY.pumping.textAccent,
   };
 
-  const suggestedSide = useMemo((): BreastSide => {
-    const lastSide = getLastSide();
-    return lastSide ? getOppositeSide(lastSide) : "both";
-  }, [getLastSide]);
-
   const [startTime, setStartTime] = useState(
     () => new Date(Date.now() - MINIMUM_PUMPING_MS)
   );
-  // Double pumping starts as both sides at once; after a one-sided session the other side is typed.
-  const [sidesForm, setSidesForm] = useState<SideDurationForm>(() => ({
-    bothAtOnce: suggestedSide === "both",
+  const [sidesForm, setSidesForm] = useState<SideDurationForm>({
+    bothAtOnce: false,
     durationText: "",
     leftText: "",
     rightText: "",
-  }));
+  });
   const [volumeMl, setVolumeMl] = useState<number | null>(null);
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
   const [volumeInput, setVolumeInput] = useState("");
