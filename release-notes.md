@@ -1,3 +1,50 @@
+# Sofi Baby 4.11.3
+
+## English
+
+- Editing or logging a past breastfeed or pumping session: changing a side's minutes now updates the total duration. Turn on "Both sides at once" to enter one duration for both sides.
+- Editing tummy time: change the start and the duration directly.
+
+## Srpski
+
+- Izmena ili unos ranijeg dojenja ili izdajanja: promena minuta za jednu stranu sada menja i ukupno trajanje. Uključite „Obe strane istovremeno“ da unesete jedno trajanje za obe strane.
+- Izmena vremena na stomaku: početak i trajanje menjate direktno.
+
+## Español (Latinoamérica)
+
+- Al editar o registrar una lactancia o una extracción pasada, cambiar los minutos de un lado ahora actualiza la duración total. Activa "Ambos lados a la vez" para ingresar una sola duración para los dos lados.
+- Al editar el tiempo boca abajo, cambia directamente el inicio y la duración.
+
+## Español (España)
+
+- Al editar o registrar una toma o una extracción pasada, cambiar los minutos de un lado ahora actualiza la duración total. Activa «Ambos lados a la vez» para introducir una sola duración para los dos lados.
+- Al editar el tiempo boca abajo, cambia directamente el inicio y la duración.
+
+## Français
+
+- En modifiant ou en enregistrant une tétée ou une séance de tirage passée, changer les minutes d'un côté met désormais à jour la durée totale. Activez « Les deux côtés en même temps » pour saisir une seule durée pour les deux côtés.
+- En modifiant le temps sur le ventre, changez directement le début et la durée.
+
+## Português (Portugal)
+
+- Ao editar ou registar uma mamada ou uma extração passada, alterar os minutos de um lado atualiza agora a duração total. Ative "Os dois lados ao mesmo tempo" para introduzir uma só duração para os dois lados.
+- Ao editar o tempo de barriga, altere diretamente o início e a duração.
+
+## Português (Brasil)
+
+- Ao editar ou registrar uma mamada ou uma extração passada, mudar os minutos de um lado agora atualiza a duração total. Ative "Os dois lados ao mesmo tempo" para inserir uma única duração para os dois lados.
+- Ao editar o tempo de barriguinha, mude diretamente o início e a duração.
+
+## Deutsch
+
+- Beim Bearbeiten oder Nachtragen von Stillen und Abpumpen aktualisiert eine Änderung der Minuten einer Seite jetzt die Gesamtdauer. Schalte „Beide Seiten gleichzeitig“ ein, um eine Dauer für beide Seiten einzugeben.
+- Beim Bearbeiten der Bauchlage änderst du Beginn und Dauer direkt.
+
+## Italiano
+
+- Modificando o registrando una poppata o una sessione di tiralatte passata, cambiare i minuti di un lato ora aggiorna la durata totale. Attiva "Entrambi i lati insieme" per inserire una sola durata per entrambi i lati.
+- Modificando il tummy time, cambi direttamente l'inizio e la durata.
+
 # Sofi Baby 4.11.2
 
 ## English
