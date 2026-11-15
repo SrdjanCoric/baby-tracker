@@ -1,3 +1,41 @@
+# Sofi Baby 4.11.4
+
+## English
+
+- Importing from Huckleberry: files from the latest Huckleberry app import again, and growth entries with weight in pounds are no longer skipped.
+
+## Srpski
+
+- Uvoz iz aplikacije Huckleberry: datoteke iz najnovije verzije aplikacije Huckleberry ponovo se uvoze, a unosi rasta sa težinom u funtama se više ne preskaču.
+
+## Español (Latinoamérica)
+
+- Importar desde Huckleberry: los archivos de la versión más reciente de Huckleberry vuelven a importarse, y las mediciones de crecimiento con el peso en libras ya no se omiten.
+
+## Español (España)
+
+- Importar desde Huckleberry: los archivos de la última versión de Huckleberry vuelven a importarse, y las mediciones de crecimiento con el peso en libras ya no se omiten.
+
+## Français
+
+- Import depuis Huckleberry : les fichiers de la dernière version de Huckleberry s'importent de nouveau, et les mesures de croissance avec un poids en livres ne sont plus ignorées.
+
+## Português (Portugal)
+
+- Importar do Huckleberry: os ficheiros da versão mais recente do Huckleberry voltam a ser importados, e as medições de crescimento com o peso em libras já não são ignoradas.
+
+## Português (Brasil)
+
+- Importar do Huckleberry: os arquivos da versão mais recente do Huckleberry voltam a ser importados, e as medições de crescimento com o peso em libras não são mais ignoradas.
+
+## Deutsch
+
+- Import aus Huckleberry: Dateien aus der neuesten Huckleberry-Version lassen sich wieder importieren, und Wachstumseinträge mit Gewicht in Pfund werden nicht mehr übersprungen.
+
+## Italiano
+
+- Importazione da Huckleberry: i file dell'ultima versione di Huckleberry si importano di nuovo, e le misurazioni di crescita con il peso in libbre non vengono più saltate.
+
 # Sofi Baby 4.11.3
 
 ## English
