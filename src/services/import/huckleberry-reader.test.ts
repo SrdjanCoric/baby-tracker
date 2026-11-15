@@ -418,6 +418,41 @@ describe("file contract", () => {
     ).toEqual({ "unsupported:Bath": 20000 });
   });
 
+  it("reads exports with the Logged By column the same as exports without it", () => {
+    const rows = [
+      ["Sleep", "2024-01-12 12:00", "2024-01-12 13:30", "1:30", "", "", "", ""],
+      ["Diaper", "2024-01-12 14:00", "", "", "", "", "Pee", ""],
+    ];
+    const withLoggedBy = [
+      `${[...HUCKLEBERRY_HEADER, "Logged By"].map((cell) => `"${cell}"`).join(",")}`,
+      `"Sleep","2024-01-12 12:00","2024-01-12 13:30","1:30",,,,,"Alex"`,
+      `"Diaper","2024-01-12 14:00",,,,,"Pee",,`,
+    ].join("\n");
+    const expected = readHuckleberry(csv(rows));
+    const result = readHuckleberry(withLoggedBy);
+    expect(result.skipped).toEqual({});
+    expect(result.records).toEqual(expected.records);
+  });
+
+  it("rejects Logged By rows with a missing cell and other extra columns", () => {
+    expect(
+      readHuckleberry(
+        [
+          [...HUCKLEBERRY_HEADER, "Logged By"].join(","),
+          "Diaper,2024-01-12 14:00,,,,,Pee,",
+        ].join("\n")
+      ).skipped
+    ).toEqual({ couldNotRead: 1 });
+    expect(() =>
+      readHuckleberry(
+        [
+          [...HUCKLEBERRY_HEADER, "Caregiver"].join(","),
+          "Diaper,2024-01-12 14:00,,,,,Pee,,",
+        ].join("\n")
+      )
+    ).toThrow("invalidFile");
+  });
+
   it("counts duplicate row content and reports the range and phone time zone", () => {
     const row = [
       "Sleep",
@@ -502,6 +537,9 @@ describe("Huckleberry unit spellings", () => {
     ["8.5 LBS", { weightKg: 3.856 }],
     ["5.2 KG", { weightKg: 5.2 }],
     ["5200 g", { weightKg: 5.2 }],
+    // "lbs.oz" is Huckleberry's decimal pounds: .99 cannot be ounces.
+    ["16.99lbs.oz", { weightKg: 7.707 }],
+    ["6.38 LBS.OZ", { weightKg: 2.894 }],
   ])("reads weight %s", (weight, expected) => {
     const result = read("Growth", ["", weight, "", ""]);
     expect(result.skipped).toEqual({});

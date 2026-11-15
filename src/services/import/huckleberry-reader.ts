@@ -181,7 +181,9 @@ function weight(value: string): number | undefined {
   const poundsAndOunces = /^(\d+)\s*lbs?\s*(\d+(?:\.\d+)?)\s*oz$/i.exec(
     value.trim()
   );
-  if (!poundsAndOunces) return quantity(value, WEIGHT_KG);
+  // "lbs.oz" is Huckleberry's decimal pounds, like its "ft.in" decimal feet.
+  if (!poundsAndOunces)
+    return quantity(value, { ...WEIGHT_KG, "lbs.oz": WEIGHT_KG.lb });
   return (
     (Number(poundsAndOunces[1]) + Number(poundsAndOunces[2]) / 16) *
     WEIGHT_KG.lb
@@ -426,9 +428,14 @@ export function readHuckleberry(
   } = {}
 ): HuckleberryPreview {
   const rows = parseCsv(csv);
+  // Newer exports add a trailing "Logged By" column; it is ignored.
+  const header = rows[0] ?? [];
   if (
     rows.length < 2 ||
-    JSON.stringify(rows[0]) !== JSON.stringify(HUCKLEBERRY_HEADER)
+    ![
+      JSON.stringify(HUCKLEBERRY_HEADER),
+      JSON.stringify([...HUCKLEBERRY_HEADER, "Logged By"]),
+    ].includes(JSON.stringify(header))
   ) {
     throw new ImportFileError("invalidFile");
   }
@@ -442,7 +449,10 @@ export function readHuckleberry(
     preview.skipped[reason] = (preview.skipped[reason] ?? 0) + 1;
   };
   const seen = new Set<string>();
-  for (const row of rows.slice(1)) {
+  for (const fullRow of rows.slice(1)) {
+    // Only the shared columns identify a record, so an activity gets the same
+    // import id whether or not its export had the Logged By column.
+    const row = fullRow.slice(0, HUCKLEBERRY_HEADER.length);
     const [type, start, end] = row;
     if (
       ![
@@ -460,7 +470,7 @@ export function readHuckleberry(
       continue;
     }
     const startedAt = parseLocalTime(start);
-    if (row.length !== 8 || !startedAt) {
+    if (fullRow.length !== header.length || !startedAt) {
       skip("couldNotRead");
       continue;
     }
