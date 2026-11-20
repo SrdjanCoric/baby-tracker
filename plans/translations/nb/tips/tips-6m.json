@@ -1,0 +1,860 @@
+[
+  {
+    "id": "6m-development-01",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å sitte med støtte eller til og med alene noen få sekunder. Legg puter rundt babyen så den lander mykt mens den øver."
+  },
+  {
+    "id": "6m-development-02",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Rundt denne alderen begynner mange babyer å flytte ting fra den ene hånden til den andre. Gi babyen en leke og se denne imponerende koordinasjonen i praksis."
+  },
+  {
+    "id": "6m-development-03",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å reagere på navnet sitt ved å snu seg og se på deg. Bruk navnet ofte under lek og samtaler, så babyen lærer det."
+  },
+  {
+    "id": "6m-development-04",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Bablingen blir mer sammensatt, med rekker av konsonanter og vokaler som «bababa» eller «mamama». Dette er ikke ord ennå, men det er byggesteinene."
+  },
+  {
+    "id": "6m-development-05",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen oppdager tyngdekraften! Babyen synes kanskje det er gøy å slippe leker fra fanget eller et underlag og se dem falle. Denne gjentakelsen er babyens måte å lære om årsak og virkning på."
+  },
+  {
+    "id": "6m-development-07",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å gynge på hender og knær, som er forløperen til krabbing. Gi babyen mye tid på gulvet til å utforske denne bevegelsen."
+  },
+  {
+    "id": "6m-development-08",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Prøv enkle turtakingsleker: du babler, babyen babler. Du smiler, babyen smiler. Denne vekselvise kontakten er grunnlaget for samtale."
+  },
+  {
+    "id": "6m-development-09",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyens dybdesyn bedres raskt. Babyen kan nå strekke seg mer presist etter ting og vurdere avstander bedre enn før."
+  },
+  {
+    "id": "6m-development-10",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Noen babyer i denne alderen begynner å foretrekke bestemte leker eller trøsteting. Et fast kosedyr eller en koseklut kan bli et nyttig verktøy for å trøste seg selv."
+  },
+  {
+    "id": "6m-development-11",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan bruke et rakegrep, der den skuffer til seg ting med alle fingrene. Det mer presise pinsettgrepet kommer senere."
+  },
+  {
+    "id": "6m-development-12",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Separasjonsangst kan begynne å dukke opp. Hvis babyen gråter når du går ut av rommet, betyr det at babyen forstår at du finnes selv om den ikke ser deg."
+  },
+  {
+    "id": "6m-development-13",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å sprette når du holder babyen i stående stilling. Denne beinstyrken og koordinasjonen er viktig forberedelse til å stå og gå senere."
+  },
+  {
+    "id": "6m-development-14",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Pek på ting og si hva de heter til babyen: «Se, en fugl!» Å peke hjelper babyen å lære å følge blikket ditt og bygger ordforråd til senere."
+  },
+  {
+    "id": "6m-development-15",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å vise følelser tydeligere, som frustrasjon når en leke blir tatt og begeistring når den ser at mat lages. Sett ord på disse følelsene høyt."
+  },
+  {
+    "id": "6m-development-16",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å åle seg fremover på magen før den kommer opp på hender og knær. Hver baby finner sin egen måte å komme seg av gårde på."
+  },
+  {
+    "id": "6m-development-17",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Prøv å gi babyen to leker samtidig, én i hver hånd. Å holde to ting samtidig er en stor kognitiv og motorisk milepæl."
+  },
+  {
+    "id": "6m-development-18",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å forstå enkle ord selv om den ikke kan si dem ennå. Når du sier «hvor er hunden?» og ser babyen se seg rundt, viser det tidlig forståelse."
+  },
+  {
+    "id": "6m-development-19",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Hvis babyen slår ting mot bordet eller gulvet, eksperimenterer babyen med årsak og virkning. Prøv å gi babyen ulike ting så den hører forskjellige lyder."
+  },
+  {
+    "id": "6m-development-20",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å lete etter en leke som har falt ut av syne i stedet for å glemme den. Det viser at forståelsen av at ting finnes selv om de ikke sees, blir sterkere."
+  },
+  {
+    "id": "6m-development-21",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Etter hvert som babyen bygger styrke i overkroppen, kan babyen begynne å strekke seg opp mot møbler eller hendene dine. Tilby stødige flater babyen kan gripe tak i mens den utforsker nye stillinger."
+  },
+  {
+    "id": "6m-development-22",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan lene seg fremover fra sittende for å gripe etter noe, og så rette seg opp igjen. At babyen gjenvinner balansen, viser at kjernestyrken utvikler seg fint."
+  },
+  {
+    "id": "6m-development-23",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Vink farvel til babyen ofte. Babyen vinker ikke tilbake ennå, men når du viser gester nå, legger du grunnlaget for imitasjon de neste månedene."
+  },
+  {
+    "id": "6m-development-24",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "Babyen kan begynne å vise forkjærlighet for bestemte personer og strekke seg mot en favorittperson. Dette er en normal del av tilknytningsutviklingen."
+  },
+  {
+    "id": "6m-development-25",
+    "ageGroup": "6m",
+    "category": "development",
+    "text": "De fleste babyer krabber ikke før 7-10 måneder, og noen hopper over det helt. Akkurat nå hjelper mye tid på gulvet babyen å bygge styrken og koordinasjonen den trenger når den er klar til å bevege seg."
+  },
+  {
+    "id": "6m-sleep-01",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "De fleste babyer i denne alderen kan sove 6-8 timer i strekk om natten, selv om noen fortsatt våkner for å spise. Begge mønstre er normale."
+  },
+  {
+    "id": "6m-sleep-02",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Babyen trenger sannsynligvis omtrent 2-3 lurer om dagen nå, med våkevinduer på 2-2,5 timer. Se etter gjesping og gniing i øynene som trøtthetssignaler."
+  },
+  {
+    "id": "6m-sleep-03",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis babyen nettopp har lært å sitte eller er i ferd med å lære å krabbe, kan søvnen bli forstyrret mens babyen øver på nye ferdigheter i sengen. Dette er midlertidig."
+  },
+  {
+    "id": "6m-sleep-04",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "En forutsigbar dagsrutine (våkne, spise, leke, sove) kan gjøre lurene mer faste og mindre krevende."
+  },
+  {
+    "id": "6m-sleep-05",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis babyen begynner å dra seg opp i sengen og ikke kommer seg ned igjen, kan dere øve på å sette seg ned fra stående på dagtid, så babyen lærer å gjøre det om natten. Dette er vanligere de kommende månedene."
+  },
+  {
+    "id": "6m-sleep-06",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Du kan begynne å introdusere et kosedyr eller en koseklut når babyen er våken og under kosestunder, så babyen knytter seg til den. For trygg søvn bør sengen være tom frem til 12 måneder, i tråd med retningslinjene for trygg søvn."
+  },
+  {
+    "id": "6m-sleep-07",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis babyen er klar for å gå fra 3 lurer til 2, kan du midlertidig måtte flytte leggetiden tidligere for å unngå overtrøtthet under overgangen."
+  },
+  {
+    "id": "6m-sleep-08",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Tannfrembrudd kan forstyrre søvnen, men det verste varer vanligvis bare noen få dager per tann. Ekstra trøst i denne tiden er helt greit."
+  },
+  {
+    "id": "6m-sleep-09",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis du begynner med fast føde, bør du gi den tidligere på dagen i stedet for rett før leggetid. Ny mat kan noen ganger gi ubehag som forstyrrer søvnen."
+  },
+  {
+    "id": "6m-sleep-10",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Babyen kan være klar for en litt senere oppvåkning om morgenen. Hvis du holder rommet mørkt og ikke skynder deg inn ved første lyd, kan det oppmuntre til dette."
+  },
+  {
+    "id": "6m-sleep-11",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Noen babyer i denne alderen begynner å foretrekke å sove på magen. Så lenge babyen kan rulle begge veier, er det trygt å la babyen finne sin foretrukne stilling."
+  },
+  {
+    "id": "6m-sleep-12",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Konsekvens er din beste venn når det gjelder søvn. Uansett hvilken tilnærming du velger, har den størst sjanse for å virke hvis du holder deg til den i minst en uke."
+  },
+  {
+    "id": "6m-sleep-13",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Reiser og tidsendringer kan midlertidig forstyrre søvnen. Prøv å beholde den vanlige leggerutinen også på ukjente steder."
+  },
+  {
+    "id": "6m-sleep-14",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis nattevåkningene plutselig øker, bør du vurdere om babyen får i seg nok kalorier på dagtid. Å starte med fast føde hjelper noen ganger, men ikke alltid."
+  },
+  {
+    "id": "6m-sleep-15",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Samlet søvn i denne alderen er vanligvis 12-16 timer i døgnet. Hvis babyen virker fornøyd og uthvilt, får den sannsynligvis nok."
+  },
+  {
+    "id": "6m-sleep-16",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis babyen babler eller snakker for seg selv i sengen før den sovner, bør du la babyen holde på. Dette beroligende småpratet er et sunt tegn på at babyen kan falle til ro på egen hånd."
+  },
+  {
+    "id": "6m-sleep-17",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Separasjonsangst kan gi mer nattevåkning rundt denne alderen. Et kort, rolig trøstebesøk er greit, men prøv å unngå å starte nye vaner som du må avlære senere."
+  },
+  {
+    "id": "6m-sleep-18",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Når babyen går fra 3 lurer til 2, er det vanligvis dagens siste lur som forsvinner. En tidligere leggetid kan overbrygge perioden mens babyen tilpasser seg."
+  },
+  {
+    "id": "6m-sleep-19",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Et mørkt rom med mørkleggingsgardiner kan hjelpe både på lurene og nattesøvnen, særlig hvis babyen lett blir stimulert av lys."
+  },
+  {
+    "id": "6m-sleep-20",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis babyen våkner veldig tidlig om morgenen (før kl. 06), bør du sjekke at rommet er mørkt nok og vurdere om leggetiden må flyttes litt senere."
+  },
+  {
+    "id": "6m-sleep-21",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Noen babyer trenger litt fysisk aktivitet før søvn for å bruke opp energi. En kort lekestund før kveldsrutinen kan hjelpe babyen å falle raskere til ro."
+  },
+  {
+    "id": "6m-sleep-22",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis babyen har begynt å øve på å rulle, krabbe eller andre nye ferdigheter i sengen ved leggetid, bør du rolig legge babyen ned igjen uten å gjøre det til en lek. Babyen faller til slutt til ro."
+  },
+  {
+    "id": "6m-sleep-23",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "På dager da lurene er korte eller hoppes over, bør du ikke være redd for å flytte leggetiden 30-60 minutter tidligere. En overtrøtt baby kjemper mer imot søvnen."
+  },
+  {
+    "id": "6m-sleep-24",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Babyens søvnbehov er unikt for babyen. Hvis babyen er fornøyd, vokser og når milepælene, er søvnen sannsynligvis fin selv om den ikke stemmer med det bøkene sier."
+  },
+  {
+    "id": "6m-sleep-25",
+    "ageGroup": "6m",
+    "category": "sleep",
+    "text": "Hvis dere har delt seng og vil gå over til babyens egen seng, kan du begynne med lurene. Øving på dagtid hjelper babyen å bli trygg på sin egen soveplass."
+  },
+  {
+    "id": "6m-feeding-01",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Rundt 6 måneder er vanligvis en fin tid å begynne med fast føde! Se etter tegn på at babyen er klar: sitter med støtte, har god hodekontroll og viser interesse for mat."
+  },
+  {
+    "id": "6m-feeding-02",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Enten du velger puré eller babyledet spising (BLW), skal morsmelk eller morsmelkerstatning fortsatt være hovedkilden til næring. Fast føde på dette stadiet er til utforsking."
+  },
+  {
+    "id": "6m-feeding-05",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Det er normalt at babyen skyver maten ut med tungen i begynnelsen. Utstøtningsrefleksen avtar, og babyen lærer å flytte maten bakover i munnen."
+  },
+  {
+    "id": "6m-feeding-06",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Brekninger er noe annet enn kvelning og er faktisk en sikkerhetsmekanisme. Brekninger er støyende og innebærer hosting. Kvelning er stille. Lær deg å se forskjellen."
+  },
+  {
+    "id": "6m-feeding-07",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Gode første matvarer er jernrike alternativer som moset kjøtt, jernberiket grøt eller mosede linser. Babyens jernlagre fra fødselen begynner å tømmes rundt 6 måneder."
+  },
+  {
+    "id": "6m-feeding-08",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Gi vann i åpen kopp eller sugerørskopp under måltidene. Babyen drikker ikke mye i begynnelsen, men tidlig øving bygger viktige munnmotoriske ferdigheter."
+  },
+  {
+    "id": "6m-feeding-09",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Å spise med søl er læring! La babyen ta på, klemme og smøre maten. Sanseutforsking er en viktig del av å godta nye konsistenser."
+  },
+  {
+    "id": "6m-feeding-10",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Hvis du følger babyledet spising (BLW), kan du skjære maten i fingerstore strimler som babyen kan holde i neven. Babyen gnager på delen som stikker opp."
+  },
+  {
+    "id": "6m-feeding-11",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Unngå honning til babyen er 1 år på grunn av risikoen for botulisme hos spedbarn. Hopp også over kumelk som hoveddrikke, selv om små mengder i matlaging går bra."
+  },
+  {
+    "id": "6m-feeding-12",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Ikke bli motløs hvis babyen avviser en matvare. Det kan ta 10-15 smaksprøver før babyen godtar noe nytt. Fortsett å tilby uten press."
+  },
+  {
+    "id": "6m-feeding-13",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Babyen skal alltid sitte oppreist i en barnestol under måltidene, aldri tilbakelent. Denne stillingen er tryggest for svelging."
+  },
+  {
+    "id": "6m-feeding-14",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Kombiner jernrike matvarer med kilder til vitamin C (som mosede jordbær eller litt sitrusjuice) for å øke opptaket av jern."
+  },
+  {
+    "id": "6m-feeding-15",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "La babyen bestemme tempoet under måltidene. Når babyen snur seg bort, lukker munnen eller mister interessen, forteller babyen deg at den er ferdig."
+  },
+  {
+    "id": "6m-feeding-16",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Introduser peanøttprotein tidlig ved å blande mykt peanøttsmør inn i puré eller havregrøt. Hele peanøtter og peanøttsmør med biter er kvelningsfare i denne alderen."
+  },
+  {
+    "id": "6m-feeding-17",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Ha flere farger på babyens tallerken. Frukt og grønnsaker i ulike farger gir ulike næringsstoffer, og variasjon nå gjør babyen mer åpen for ny mat senere."
+  },
+  {
+    "id": "6m-feeding-18",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Babyen kan spise mye én dag og knapt røre maten neste dag. Denne ujevnheten er helt normal. Morsmelk eller morsmelkerstatning fyller de ernæringsmessige hullene."
+  },
+  {
+    "id": "6m-feeding-19",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Prøv å gi babyen en ferdig fylt skje som babyen kan føre til sin egen munn. Denne grisete øvelsen bygger selvstendighet og finmotorikk."
+  },
+  {
+    "id": "6m-feeding-20",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Unngå å tilsette salt eller sukker i babyens mat. Nyrene tåler ikke mye natrium ennå, og å begynne med naturlige smaker hjelper babyen å sette pris på ekte matsmaker."
+  },
+  {
+    "id": "6m-feeding-21",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Hvis babyen får brekninger av en ny konsistens, bør du holde deg rolig og la babyen ordne opp selv. Den rolige reaksjonen din hjelper babyen å føle seg trygg når den utforsker ulik mat."
+  },
+  {
+    "id": "6m-feeding-22",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Amming eller morsmelkerstatning bør fortsatt gis før måltider med fast føde på dette stadiet. Melk er hovedkilden til næring frem mot 12 måneder."
+  },
+  {
+    "id": "6m-feeding-23",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Gi mykkokte grønnsaker som søtpotet, brokkolibuketter eller squashstrimler som god fingermat i starten. Kok dem til de lett kan klemmes mellom fingrene."
+  },
+  {
+    "id": "6m-feeding-24",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Å spise sammen som familie, selv på dette tidlige stadiet, hjelper babyen å lære ved å se på deg. Babyen etterligner tyggingen din og blir mer villig til å prøve det du spiser."
+  },
+  {
+    "id": "6m-feeding-25",
+    "ageGroup": "6m",
+    "category": "feeding",
+    "text": "Hvis babyen virker frustrert over puré, kan babyen være klar for litt tykkere konsistens eller myk fingermat. Følg babyens tempo og juster etter hvert som babyen viser hva den klarer."
+  },
+  {
+    "id": "6m-health-01",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Jevnlige kontroller i denne perioden er viktige for å følge utviklingen. Helsestasjonen eller legen kan også anbefale fluortilskudd hvis drikkevannet ikke inneholder fluor."
+  },
+  {
+    "id": "6m-health-03",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Hvis babyen får feber på {{100.4°F|38°C}} eller mer, bør du ringe legen. I denne alderen bør feber sjekkes for å utelukke infeksjon."
+  },
+  {
+    "id": "6m-health-04",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Ørebetennelse er vanlig i denne alderen. Å dra i ørene, uro og feber kan være tegn. Merk at det å dra i ørene alene ofte bare er ubehag når tennene kommer, men kontakt legen hvis du mistenker infeksjon."
+  },
+  {
+    "id": "6m-health-06",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Nå er en fin tid å bestille babyens første tannlegetime. Eksperter anbefaler å gå til tannlegen innen 1 års alder eller innen 6 måneder etter den første tannen."
+  },
+  {
+    "id": "6m-health-07",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Se etter tegn på matallergi når du innfører fast føde: elveblest, hevelse, oppkast eller pustevansker. Milde utslett rundt munnen er vanligvis bare hudirritasjon."
+  },
+  {
+    "id": "6m-health-08",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Hvis det er influensasesong og babyen er minst 6 måneder, kan babyen få influensavaksine. Dette er særlig viktig fordi antistoffene fra mor avtar."
+  },
+  {
+    "id": "6m-health-09",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Smerter når tennene kommer, er reelle, men som regel håndterlige. Avkjølte biteringer og forsiktig massasje av tannkjøttet med en ren finger kan gi lindring."
+  },
+  {
+    "id": "6m-health-10",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Babyen kan utvikle matfølsomhet når den prøver nye ting. Litt løs avføring etter ny mat er ikke alltid allergi. Fordøyelsen tilpasser seg."
+  },
+  {
+    "id": "6m-health-11",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Babyer i denne alderen blir stadig mer mobile og elsker å utforske med munnen. Gå over gulvet hver dag etter små ting som kan være kvelningsfare."
+  },
+  {
+    "id": "6m-health-12",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Hvis babyen ser ut til å ha vedvarende tett nese, kan det henge sammen med ny mat babyen spiser eller allergener i omgivelsene. Ta det opp ved neste kontroll."
+  },
+  {
+    "id": "6m-health-13",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Ravhalskjeder mot tannsmerter anbefales ikke. De gir fare for strangulering og kvelning uten dokumentert nytte. Hold deg til trygge alternativer når tennene kommer."
+  },
+  {
+    "id": "6m-health-14",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Babyens avføring endrer farge og konsistens når babyen begynner å spise fast føde. Grønn, oransje og brun er alle normale farger. Rød eller svart avføring bør meldes til legen."
+  },
+  {
+    "id": "6m-health-15",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Når babyen er 6 måneder, kan du bruke solkrem (SPF 30+) på bar hud når dere går ut. Før 6 måneder bør du stole på skygge, lue og lette klær som solbeskyttelse."
+  },
+  {
+    "id": "6m-health-16",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Fortsett å pusse babyens nye tenner to ganger om dagen med en mengde fluortannkrem på størrelse med et riskorn. Å etablere denne rutinen nå gjør det enklere etter hvert som flere tenner kommer."
+  },
+  {
+    "id": "6m-health-17",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Hvis babyen får en kul eller et blåmerke av den nye mobiliteten, er en kald kompress og trøst vanligvis alt som trengs. Ring legen ved hodeskader med oppkast eller uvanlig søvnighet."
+  },
+  {
+    "id": "6m-health-18",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Hånd-, fot- og munnsyke er vanlig hos babyer og småbarn. Se etter små blemmer på hendene, føttene og i munnen. Det er ubehagelig, men går vanligvis over på omtrent en uke."
+  },
+  {
+    "id": "6m-health-19",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Babyens jernbehov øker betydelig rundt 6 måneder. Hvis babyen var for tidlig født eller fullammes, bør du spørre helsestasjonen eller legen om jerntilskudd trengs."
+  },
+  {
+    "id": "6m-health-21",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Hvis babyen får utslett etter å ha prøvd ny mat, kan du ta et bilde og notere hva babyen spiste og når. Denne informasjonen er svært nyttig for helsestasjonen eller legen."
+  },
+  {
+    "id": "6m-health-22",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Tannfrembrudd kan gi en liten temperaturøkning, men reell feber på {{100.4°F|38°C}} eller mer skyldes ikke tennene. Hvis babyen har feber mens tennene kommer, bør du kontakte legen for å utelukke andre årsaker."
+  },
+  {
+    "id": "6m-health-23",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Økt mobilitet gir flere fall og smell. Barnesikring av skarpe kanter og harde flater hjelper, men noen fall og dunk er en normal del av det å lære å bevege seg."
+  },
+  {
+    "id": "6m-health-24",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "Hvis babyens eksem blusser opp etter at du har begynt med fast føde, kan du føre en matdagbok for å finne mulige utløsere. Vanlige syndere er meieriprodukter, egg og hvete."
+  },
+  {
+    "id": "6m-health-25",
+    "ageGroup": "6m",
+    "category": "health",
+    "text": "RS-virussesongen kan være spesielt bekymringsfull for babyer under 12 måneder. Hyppig håndvask og å unngå syke personer er de beste forebyggende tiltakene."
+  },
+  {
+    "id": "6m-play-01",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Gi babyen stablekopper eller leker som passer inni hverandre. Babyen stabler dem ikke ennå, men vil elske å velte tårnene du bygger og utforske de ulike størrelsene."
+  },
+  {
+    "id": "6m-play-02",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Fyll en liten kurv med trygge ting fra hjemmet (tresleiv, silikonvisp, tøybiter) og la babyen utforske. En «skattekurv» oppmuntrer til selvstendig lek."
+  },
+  {
+    "id": "6m-play-03",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Lek «hvor ble det av?» ved å skjule en leke delvis under en klut. Babyen lærer at ting finnes selv om de ikke sees, og vil elske å lete etter den."
+  },
+  {
+    "id": "6m-play-04",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Plasking i badekaret er flott sanselek! Gi babyen kopper å helle med og leker som flyter. Ha alltid tilsyn, og la aldri babyen være alene med vann."
+  },
+  {
+    "id": "6m-play-05",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Sett babyen foran et speil og lag grimaser sammen. I denne alderen vil babyen smile, le og strekke seg frem for å ta på speilbildet sitt."
+  },
+  {
+    "id": "6m-play-06",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Prøv forsiktig fysisk lek, som å sprette på kneet, svinge forsiktig gjennom luften eller lage morsomme lyder. Disse fysiske lekene bygger tillit og kroppsbevissthet."
+  },
+  {
+    "id": "6m-play-07",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Gi babyen enkle musikkinstrumenter som tromme, rasleegg eller xylofon. Babyen vil elske å lage lyd og oppdage at den kan skape lyder."
+  },
+  {
+    "id": "6m-play-08",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Lag en hinderløype med puter og sammenrullede tepper som babyen kan krabbe over og rundt. Det trener problemløsning i tillegg til fysisk styrke."
+  },
+  {
+    "id": "6m-play-09",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Les bøker med ulike strukturer (følebøker). Babyen vil elske å la fingrene gli over lodne, humpete og glatte flater."
+  },
+  {
+    "id": "6m-play-10",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "La babyen leke med trygge vannleker i en grunn balje. Å helle, plaske og kjenne vannet renne lærer babyen om den fysiske verden."
+  },
+  {
+    "id": "6m-play-11",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Spill musikk i ulike sjangre og se hvordan babyen reagerer. Babyen kan sprette, sparke eller vifte med armene. Å danse sammen styrker tilknytningen."
+  },
+  {
+    "id": "6m-play-12",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Gi babyen en skje å holde i ved måltidene. Å dunke den i brettet gir søl og støy, men bygger finmotorikk og øye-hånd-koordinasjon."
+  },
+  {
+    "id": "6m-play-13",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Prøv å blåse på babyens mage så det lager en prutt-lyd under bleieskift. Disse lekne stundene gjør rutineoppgaver til stunder som styrker tilknytningen."
+  },
+  {
+    "id": "6m-play-14",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Bruk tid på gulvet sammen med babyen i babyens høyde. Legg deg på magen under mageleie eller sitt ansikt til ansikt. Babyen engasjerer seg mer når du er i øyehøyde."
+  },
+  {
+    "id": "6m-play-15",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Legg leker i en muffinsform som babyen kan plukke ut og utforske. Denne enkle aktiviteten utfordrer gripeferdighetene og holder babyen engasjert."
+  },
+  {
+    "id": "6m-play-16",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Prøv å legge en leke inni en gjennomsiktig beholder og la babyen finne ut hvordan den kommer til den. Denne tidlige problemløsningen bygger evnen til å tenke kritisk."
+  },
+  {
+    "id": "6m-play-17",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Gi babyen en pappeske å utforske. Babyen kan skyve den, sitte i den eller dunke på den. Enkle leker uten fast bruk vekker mest kreativitet."
+  },
+  {
+    "id": "6m-play-18",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Lek klappeleker med babyen. Før babyens hender gjennom bevegelsene og nyt reaksjonene. Etter hvert vil babyen begynne å være med på egen hånd."
+  },
+  {
+    "id": "6m-play-19",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "La babyen utforske trygg mat under leken, ikke bare ved måltidene. Å kjenne konsistensen på en banan eller klemme en bit avokado er flott sanselæring."
+  },
+  {
+    "id": "6m-play-20",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Lag en sanseboks med store, trygge ting som myke baller, treringer og tøybiter. Sanselek med tilsyn holder babyen engasjert og gir mye læring."
+  },
+  {
+    "id": "6m-play-21",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Rull en ball frem og tilbake med babyen mens babyen sitter. Denne enkle leken lærer babyen å vente på tur og hjelper babyen å øve på å følge bevegelige ting."
+  },
+  {
+    "id": "6m-play-22",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "La babyen rive i papir (store biter, med tilsyn). Lyden og bevegelsen er fascinerende, og rivingen bygger håndstyrke og koordinasjon."
+  },
+  {
+    "id": "6m-play-23",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Vis babyen bøker med klaffer, og la babyen prøve å åpne klaffene selv. Dette kombinerer finmotorisk øving med spenningen ved overraskelser."
+  },
+  {
+    "id": "6m-play-24",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Syng sanger med håndbevegelser som «Lille Petter Edderkopp» eller «Hjulene på bussen». Babyen begynner å forutse bevegelsene og prøver til slutt å kopiere dem."
+  },
+  {
+    "id": "6m-play-25",
+    "ageGroup": "6m",
+    "category": "play",
+    "text": "Ta babyen med på en «teksturtur» rundt i huset og la babyen kjenne på trygge flater som en glatt benkeplate, en myk pute, et kjølig vindu og et lodent teppe."
+  },
+  {
+    "id": "6m-safety-01",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Nå som babyen blir mobil, bør du sette opp trappegrind øverst og nederst i trappen. Grinder som klemmes fast, fungerer nederst. Bruk grinder som skrus fast, øverst."
+  },
+  {
+    "id": "6m-safety-02",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Senk madrassen i sengen til laveste innstilling før babyen kan dra seg opp til stående. Babyen er sterkere enn du tror og vil overraske deg."
+  },
+  {
+    "id": "6m-safety-03",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Lås skap som inneholder rengjøringsmidler, medisiner og skarpe gjenstander. Magnetlåser eller selvklebende skaplåser er effektive og enkle å montere."
+  },
+  {
+    "id": "6m-safety-05",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "La aldri babyen være alene i en barnestol. Bruk alltid sikkerhetsselene og skyv stolen bort fra bord og benker som babyen kan skyve seg fra."
+  },
+  {
+    "id": "6m-safety-06",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Dekk skarpe møbelhjørner og kanter med hjørnebeskyttere. Babyens hode er i bordhøyde når den begynner å dra seg opp, og noen dunk er uunngåelige."
+  },
+  {
+    "id": "6m-safety-07",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Hold snorer fra persienner og gardiner og ledninger fra elektronikk utenfor rekkevidde. Strangulering med snorer er en alvorlig risiko for nysgjerrige babyer som griper etter alt."
+  },
+  {
+    "id": "6m-safety-08",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Ha alltid tilsyn med babyen rundt vann, også i badekar, plaskebasseng og bøtter. Drukning kan skje raskt og lydløst."
+  },
+  {
+    "id": "6m-safety-09",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Sjekk at stueplanter er giftfrie og utenfor rekkevidde. Mange vanlige planter er giftige hvis de svelges. Hvis du er i tvil, flytt plantene høyt opp."
+  },
+  {
+    "id": "6m-safety-10",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Sørg for at babyens barnestol har bred, stabil fot og en skrittstøtte som hindrer at babyen glir ned. Riktig passform holder babyen trygg under måltidene."
+  },
+  {
+    "id": "6m-safety-11",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Fjern duker eller bordbrikker som babyen kan dra i, så tallerkener og varm mat ikke faller ned over babyen."
+  },
+  {
+    "id": "6m-safety-12",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Lagre nummeret til Giftinformasjonen i telefonen. Rask tilgang er viktig hvis babyen noen gang får i seg noe den ikke skal."
+  },
+  {
+    "id": "6m-safety-13",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Hvis du har en vannskål til kjæledyr, bør du holde den utenfor rekkevidde. Babyer blir tiltrukket av vann og kan drukne selv i svært grunne beholdere."
+  },
+  {
+    "id": "6m-safety-14",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Unngå babygåstoler med hjul. Eksperter på barnesikkerhet advarer mot dem på grunn av høy risiko for alvorlige skader, særlig fall nedover trapper. Stasjonære aktivitetssentre er et tryggere alternativ."
+  },
+  {
+    "id": "6m-safety-15",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Hold bleiebagen med eventuelle medisiner godt utenfor babyens rekkevidde. Selv barnesikre korker er ikke helt sikre."
+  },
+  {
+    "id": "6m-safety-16",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Sikre toalettlokket med en lås. Mobile babyer er topptunge og kan falle med hodet først ned i et åpent toalett, noe som er en drukningsfare."
+  },
+  {
+    "id": "6m-safety-17",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Hold vesker og poser unna gulvet og utenfor rekkevidde. De inneholder ofte medisiner, mynter, kvelningsfarer og små ting som er farlige for babyer."
+  },
+  {
+    "id": "6m-safety-18",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Fest TV-er og tunge apparater til veggen. Selv før babyen er mobil, kan et støt eller en ledning som blir dratt i, føre til farlig velt."
+  },
+  {
+    "id": "6m-safety-19",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Bruk dørstoppere eller dørholdere for å hindre at babyen klemmer fingrene i dører som lukkes. De små fingrene kan gli inn i sprekker raskere enn du tror."
+  },
+  {
+    "id": "6m-safety-20",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Fjern kjøleskapsmagneter som er små nok til å svelges. Magneter som svelges, kan være ekstremt farlige hvis mer enn én blir svelget."
+  },
+  {
+    "id": "6m-safety-21",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "La aldri babyen ligge uten tilsyn på en seng, selv omgitt av puter. I denne alderen kan babyen rulle, skli og vrikke seg bort til en kant overraskende raskt."
+  },
+  {
+    "id": "6m-safety-22",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Etter hvert som babyen blir mer mobil, må du sørge for at bokhyller, kommoder og høye møbler er festet til veggen med veltesikring. Det er best å gjøre dette før babyen begynner å dra seg opp."
+  },
+  {
+    "id": "6m-safety-23",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Hold gulvet fritt for små ting som pennekorker, binders og strikker. Gjør det til en vane å sjekke gulvet jevnlig i babyens øyehøyde."
+  },
+  {
+    "id": "6m-safety-24",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Bruk deksler på komfyrknotter så babyen ikke kan skru på platene. Selv fra en barnestol i nærheten kan en nysgjerrig baby nå lenger enn du tror."
+  },
+  {
+    "id": "6m-safety-25",
+    "ageGroup": "6m",
+    "category": "safety",
+    "text": "Vær alltid innen rekkevidde når babyen spiser fast føde. Kvelning kan skje lydløst, og rask handling er avgjørende."
+  }
+]

@@ -1,0 +1,518 @@
+[
+  {
+    "id": "18m-development-01",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Ordforrådet til barnet ditt vokser raskt, og det forstår mange flere ord enn det kan si. Snakk med barnet gjennom hele dagen for å bygge språkferdighetene videre."
+  },
+  {
+    "id": "18m-development-02",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Mange barn begynner å løpe, om enn litt ustøtt, rundt 18 måneder. Gi barnet ditt god tid ute, så det kan øve på å bevege seg i ulik fart."
+  },
+  {
+    "id": "18m-development-03",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Barnet ditt er på vei mot å sette ord sammen, noe som som regel skjer nærmere 2-årsalderen. Foreløpig er enkeltord med fakter, som å peke og si «melk», god kommunikasjon."
+  },
+  {
+    "id": "18m-development-04",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Late som-leken blomstrer. Barnet ditt kan mate en dukke, snakke i en leketelefon eller late som det lager mat. Bli med, og la barnet styre leken."
+  },
+  {
+    "id": "18m-development-05",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Barnet ditt kan sannsynligvis stable 3-4 klosser nå. Bygg sammen, og se hvor høyt dere kommer før tårnet raser – det er den morsomste delen."
+  },
+  {
+    "id": "18m-development-06",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Trassanfall er normalt og er på topp mellom 18 måneder og 3 år. Barnet ditt har store følelser, men ennå ikke ordene til å uttrykke dem."
+  },
+  {
+    "id": "18m-development-07",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Barnet ditt kan peke på kroppsdeler når du nevner dem. Gjør det til en lek når dere bader eller kler på dere."
+  },
+  {
+    "id": "18m-development-08",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Å gå opp trapper mens barnet holder deg i hånden er en ny utfordring barnet ditt kan være klart for. La barnet gå først og ta det i sitt eget tempo."
+  },
+  {
+    "id": "18m-development-09",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å si «nei» ofte. Det er ikke ulydighet, men et sunt uttrykk for økende selvstendighet og selvbevissthet."
+  },
+  {
+    "id": "18m-development-10",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Prøv enkle sorteringsaktiviteter med to farger eller former. Barnet ditt begynner å forstå kategorier og forskjeller."
+  },
+  {
+    "id": "18m-development-11",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Barnet ditt kan vise interesse for andre barn, selv om ekte samarbeidslek først utvikler seg senere. Parallellek ved siden av jevnaldrende er vanlig nå."
+  },
+  {
+    "id": "18m-development-12",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Å sparke til en ball er en milepæl mange små barn når rundt 18 måneder. Start med en stor, myk ball på flatt underlag."
+  },
+  {
+    "id": "18m-development-13",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Barnet ditt kan prøve å kle av seg selv, og begynner med sko og sokker. Oppmuntre til selvstendigheten, selv om det tar ekstra tid."
+  },
+  {
+    "id": "18m-development-14",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Å lese bøker med enkle historier og peke på kjente ting styrker barnets forståelse og ordforråd."
+  },
+  {
+    "id": "18m-development-15",
+    "ageGroup": "18m",
+    "category": "development",
+    "text": "Barnet ditt kan følge enkle beskjeder som «hent skoene dine» uten å trenge fakter. Det viser økende forståelse, som er en viktig milepæl på dette stadiet."
+  },
+  {
+    "id": "18m-sleep-01",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "De fleste små barn går over til én lur mellom 14 og 18 måneder. Har barnet ditt nå bare én lur, varer den som regel 1,5-3 timer tidlig på ettermiddagen."
+  },
+  {
+    "id": "18m-sleep-02",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Barnet ditt kan oppleve en søvnregresjon rundt denne alderen, ofte knyttet til språkutvikling, separasjonsangst og ny selvstendighet. Hold fast ved rutinene."
+  },
+  {
+    "id": "18m-sleep-03",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Barnet ditt trenger omtrent 11-14 timer søvn i døgnet totalt, inkludert luren. Velg en leggetid som gir nok timer med nattesøvn."
+  },
+  {
+    "id": "18m-sleep-04",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Barn i denne alderen kan begynne å utsette leggetiden og be om én bok til eller ett glass vann til. Sett tydelige, kjærlige grenser i leggerutinen."
+  },
+  {
+    "id": "18m-sleep-05",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Hvis barnet ditt klatrer ut av sprinkelsengen, sørg for at bunnen står i laveste posisjon. Det er tryggest å la barnet sove i sprinkelsengen så lenge som mulig."
+  },
+  {
+    "id": "18m-sleep-06",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Gi valgmuligheter i leggerutinen, så barnet får en følelse av kontroll: «Vil du ha den blå pyjamasen eller den grønne?»"
+  },
+  {
+    "id": "18m-sleep-07",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Nattskrekk er vanligst mellom 2 og 5 år, men kan av og til begynne tidligere. Det ser skremmende ut, men barnet ditt er ikke våkent og vil ikke huske noe av det. Unngå å vekke barnet under en episode."
+  },
+  {
+    "id": "18m-sleep-08",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Sørg for at det går minst 4-5 timer fra luren er slutt til leggetid. En sen lur kan skyve leggetiden for langt og forstyrre hele dagsrytmen."
+  },
+  {
+    "id": "18m-sleep-09",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "En bildeplan for leggerutinen, som viser hvert trinn, kan hjelpe barnet ditt å forstå hva som kommer, og å føle mer kontroll."
+  },
+  {
+    "id": "18m-sleep-11",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Separasjonsangst ved leggetid kan komme tilbake rundt 18 måneder. Et kort, forutsigbart avskjedsritual hjelper barnet ditt å føle seg trygt."
+  },
+  {
+    "id": "18m-sleep-12",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Aktiv lek ute om dagen gir bedre nattesøvn. Prøv å få til minst 60 minutter fysisk aktivitet fordelt utover dagen."
+  },
+  {
+    "id": "18m-sleep-13",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Hvis barnet ditt våkner tidlig og leker fornøyd i sprinkelsengen, går det fint å la det ha en rolig stund til et fornuftig tidspunkt for å stå opp."
+  },
+  {
+    "id": "18m-sleep-14",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Det anbefales ikke å slutte med luren ved 18 måneder. Hvis barnet ditt av og til hopper over luren, kan du legge barnet tidligere den kvelden."
+  },
+  {
+    "id": "18m-sleep-15",
+    "ageGroup": "18m",
+    "category": "sleep",
+    "text": "Et fast tidspunkt for å stå opp, også i helgene, hjelper til med å regulere barnets indre klokke og gjør lurer og leggetid mer forutsigbare."
+  },
+  {
+    "id": "18m-feeding-01",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Barneleger anbefaler å venne barnet av med tåteflaske i denne perioden. Hvis du ikke har begynt ennå, start med å bytte ut én flaske om gangen med en kopp."
+  },
+  {
+    "id": "18m-feeding-02",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Kresenheten er på sitt høyeste nå. Fortsett å by på variert mat uten press. Din jobb er å bestemme hva og når – barnet ditt bestemmer hvor mye."
+  },
+  {
+    "id": "18m-feeding-03",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Barnet ditt trenger omtrent 1000-1400 kalorier om dagen, men ikke tell kalorier. Server balanserte måltider og mellommåltider, og stol på appetitten til barnet."
+  },
+  {
+    "id": "18m-feeding-04",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Gi helmelk eller beriket plantedrikk, men begrens det til {{16-24 unser|475-710 ml}} daglig. For mye melk kan fylle magen og gjøre barnet mindre sultent på fast føde."
+  },
+  {
+    "id": "18m-feeding-05",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Barnet ditt vil kanskje bare spise én eller to favorittretter. Fortsett å by på annen mat ved siden av favorittene uten å gjøre det til en kamp."
+  },
+  {
+    "id": "18m-feeding-06",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "La barnet delta i matlagingen. Barnet kan vaske grønnsaker, rive salat eller røre i ingredienser. Barn som hjelper til med matlagingen, spiser oftere det de selv har laget."
+  },
+  {
+    "id": "18m-feeding-07",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Å dyppe maten kan gjøre måltidene mer spennende for små barn. Prøv hummus, yoghurt eller moset avokado som sunn dipp."
+  },
+  {
+    "id": "18m-feeding-08",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Veksttakten til barnet ditt avtar tydelig i det andre leveåret, noe som betyr at appetitten kan bli mindre. Dette er helt normalt."
+  },
+  {
+    "id": "18m-feeding-09",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Server jernrik mat hver dag: kjøtt, bønner, linser, beriket frokostblanding og mørkegrønne bladgrønnsaker. Kombiner med mat som er rik på C-vitamin for å øke opptaket."
+  },
+  {
+    "id": "18m-feeding-10",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Mellommåltidet er en fin mulighet til å få i seg næring. Tenk på mellommåltider som små måltider med protein, sunt fett og fiber, ikke bare kjeks."
+  },
+  {
+    "id": "18m-feeding-11",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "La barnet øve seg med gaffel ved å stikke i myk mat som bananbiter, kokt pasta eller ostebiter. Stikk gaffelen i noen biter på forhånd, så barnet kommer i gang."
+  },
+  {
+    "id": "18m-feeding-12",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Hvis barnet ditt nekter å spise grønnsaker, prøv ulike tilberedninger: ovnsbakt, dampet, i en smoothie eller blandet i pastasaus. Utholdenhet lønner seg."
+  },
+  {
+    "id": "18m-feeding-13",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Å spise sammen ved bordet uten forstyrrelser som TV eller nettbrett hjelper barnet ditt å konsentrere seg om maten og lære av å se på familien."
+  },
+  {
+    "id": "18m-feeding-14",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Små barn spiser ofte bedre til noen måltider enn andre. Går frokosten fint, men ikke middagen, er det ingen grunn til bekymring. Se på hva barnet får i seg i løpet av hele uken."
+  },
+  {
+    "id": "18m-feeding-15",
+    "ageGroup": "18m",
+    "category": "feeding",
+    "text": "Unngå å bruke mat som belønning eller trøst. Setninger som «spis grønnsakene, så får du dessert» kan skape en uheldig dynamikk rundt mat."
+  },
+  {
+    "id": "18m-health-01",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Regelmessige konsultasjoner på helsestasjonen i denne perioden omfatter utviklingsscreening, måling av vekst og eventuelle vaksiner som skal gis. Ta med en liste over spørsmålene dine."
+  },
+  {
+    "id": "18m-health-02",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "De første jekslene til barnet ditt kommer som regel mellom 13 og 19 måneder, og kan gi betydelig ubehag. En kald, våt vaskeklut og smertelindring tilpasset alderen kan hjelpe."
+  },
+  {
+    "id": "18m-health-03",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Fortsett å pusse tennene til barnet to ganger om dagen. La barnet prøve først, og etterpuss grundig selv, så alle flater blir rene."
+  },
+  {
+    "id": "18m-health-05",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Løs mage hos små barn på grunn av for mye juice eller frukt er vanlig. Begrens juice til {{4 unser|120 ml}} eller mindre per dag, og gi heller hel frukt."
+  },
+  {
+    "id": "18m-health-06",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Kuler, skrubbsår og blåmerker på leggene og pannen hører med til småbarnstiden. Rens små sår med såpe og vann, og sett på et plaster."
+  },
+  {
+    "id": "18m-health-07",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Smør på solkrem med bredspektret beskyttelse 15 minutter før dere går ut, og smør på nytt hver andre time. Ikke glem ørene, føttene og nakken."
+  },
+  {
+    "id": "18m-health-08",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Hvis barnet ditt ofte får trassanfall der det slår hodet i gulvet eller veggen, er dette som regel en fase. Snakk med legen hvis det blir veldig hyppig eller barnet skader seg."
+  },
+  {
+    "id": "18m-health-09",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "RS-virus og influensa er vanligere i den kalde årstiden. Lær barnet ditt å hoste i albuekroken og vaske hendene ofte."
+  },
+  {
+    "id": "18m-health-10",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Sjekk at skoene til barnet passer, med en tommelbredde plass foran tærne. Føttene vokser raskt, og skoene må kanskje byttes med noen måneders mellomrom."
+  },
+  {
+    "id": "18m-health-11",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Lette O-bein er normalt i denne alderen og retter seg som regel ut innen 3-årsalderen. Ta opp eventuelle bekymringer på neste konsultasjon på helsestasjonen."
+  },
+  {
+    "id": "18m-health-12",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Hvis barnet ditt av og til går på tå, er det som regel bare utforsking. Går barnet fortsatt mye på tå etter 2 år, bør du ta det opp med legen."
+  },
+  {
+    "id": "18m-health-13",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Utviklingsscreening for autisme anbefales rundt denne alderen. Spør legen om det hvis det ikke er gjort ennå. Jo tidligere det oppdages, desto bedre virker tiltakene."
+  },
+  {
+    "id": "18m-health-14",
+    "ageGroup": "18m",
+    "category": "health",
+    "text": "Jernmangel er den vanligste ernæringsmangelen hos små barn. Hvis barnet ditt virker uvanlig trett eller blekt, spør legen om å teste barnet."
+  },
+  {
+    "id": "18m-play-01",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Gi barnet fargestifter og et stort ark på gulvet. Rablingen utvikler seg til mer bevisste streker og er en forløper til skriving."
+  },
+  {
+    "id": "18m-play-02",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Trolldeig er en fantastisk sanseaktivitet i denne alderen. Barnet ditt kan klemme, stikke, rulle og flate den ut, og bygger dermed styrke i hendene."
+  },
+  {
+    "id": "18m-play-03",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Lek kjøkken eller teselskap. Å helle, røre og servere trener finmotorikken og den sosiale fantasien."
+  },
+  {
+    "id": "18m-play-04",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Gå på tur i naturen og samle blader, pinner og kongler i en pose. Å sortere og se nærmere på dem senere forlenger læringen."
+  },
+  {
+    "id": "18m-play-05",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Enkle knottepuslespill med 3-5 store biter hjelper barnet ditt å utvikle problemløsning og romforståelse."
+  },
+  {
+    "id": "18m-play-06",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Dansefest i stua passer perfekt i denne alderen. Sett på musikk og vis ulike bevegelser, som å hoppe, snurre og klappe."
+  },
+  {
+    "id": "18m-play-07",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Vannlek med kopper, trakter og svamper er uendelig fascinerende. Sett fram en balje ute, eller bruk badekaret med tett tilsyn."
+  },
+  {
+    "id": "18m-play-08",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Gjem leker rundt i rommet og hjelp barnet ditt å finne dem. Denne skattejakten bygger hukommelse og romlig tenkning."
+  },
+  {
+    "id": "18m-play-09",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Barnet ditt kan like å leke med dukker eller kosedyr, mate dem, legge dem til å sove eller gi dem klemmer. Denne omsorgsleken bygger empati."
+  },
+  {
+    "id": "18m-play-10",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "La barnet klatre på lekeplassen, på utstyr som passer for alderen. Klatring under tilsyn bygger selvtillit, styrke og koordinasjon."
+  },
+  {
+    "id": "18m-play-11",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Prøv å tegne enkle former og se om barnet ditt prøver å kopiere dem. Det klarer det kanskje ikke ennå, men det å prøve er det viktigste."
+  },
+  {
+    "id": "18m-play-12",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Gi barnet en lekekost, et feiebrett eller en vannkanne. Små barn elsker å herme etter husarbeid, og det får dem til å føle seg flinke og nyttige."
+  },
+  {
+    "id": "18m-play-13",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Syng sanger med bevegelser som «Hode, skulder, kne og tå». Barnet ditt begynner å forutse bevegelsene og henger seg på."
+  },
+  {
+    "id": "18m-play-14",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Lag en formingskrok med vaskbare tusjer, klistremerker og papir. Å pille av og sette på klistremerker er utmerket finmotorisk trening."
+  },
+  {
+    "id": "18m-play-15",
+    "ageGroup": "18m",
+    "category": "play",
+    "text": "Lek med en ball: spark den, rull den, kast den. Barnet ditt lærer å samordne bevegelser med hele kroppen mot et mål i bevegelse."
+  },
+  {
+    "id": "18m-safety-01",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Barnet ditt er i ferd med å bli en klatrer. Fest alle høye møbler i veggen, fjern stoler ved kjøkkenbenken, og sjekk jevnlig for nye klatrefarer."
+  },
+  {
+    "id": "18m-safety-02",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "La barnet sitte bakovervendt i bilstolen så lenge det oppfyller stolens krav til høyde og vekt. Bakovervendt er tryggest."
+  },
+  {
+    "id": "18m-safety-03",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Lær barnet «varmt» og «ikke ta» ved stekeovnen, komfyren og peisen. Barnet begynner å forstå slike advarsler."
+  },
+  {
+    "id": "18m-safety-04",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "La aldri barnet være uten tilsyn i eller nær vann, også toaletter. Små barn er toppstunge og kan falle hodestups ned i en toalettskål."
+  },
+  {
+    "id": "18m-safety-05",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Oppbevar alle medisiner, vitaminer og kosttilskudd i barnesikre beholdere i et låst skap. Små barn kan åpne flere typer beholdere enn du tror."
+  },
+  {
+    "id": "18m-safety-07",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Bruk de bakre platene når du lager mat, og vri panneskaftene innover. Barnet ditt kan nå rekke de fremre platene ved å dra i ting eller klatre."
+  },
+  {
+    "id": "18m-safety-08",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Hvis du har et skytevåpen i hjemmet, oppbevar det uladd i et låst våpenskap, med ammunisjonen låst inn for seg. Dette er et avgjørende sikkerhetstiltak som barneleger anbefaler."
+  },
+  {
+    "id": "18m-safety-09",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Fall fra vinduer er en alvorlig risiko i denne alderen. Monter vindussikring eller stoppere som hindrer at vinduer åpnes mer enn {{4 tommer|10 cm}}."
+  },
+  {
+    "id": "18m-safety-10",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Hold alltid tilsyn med barnet rundt kjæledyr, selv snille dyr. Små barn kan komme til å skade dyr, som kan reagere defensivt."
+  },
+  {
+    "id": "18m-safety-11",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Si barnets fulle navn, telefonnummeret ditt og adressen din høyt til barnet. Det husker det ikke ennå, men tidlig kjennskap hjelper."
+  },
+  {
+    "id": "18m-safety-12",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Se etter vaskekapsler og oppvaskmaskintabletter i hjemmet, de ser ut som godteri for små barn. Oppbevar dem i et høyt, låst skap."
+  },
+  {
+    "id": "18m-safety-13",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Barnet ditt kan lære seg å åpne dører. Monter høyt plasserte låser eller sikring på dørhåndtakene til ytterdørene, så barnet ikke kommer seg ut uten tilsyn."
+  },
+  {
+    "id": "18m-safety-14",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Sørg for at barnet har på seg en redningsvest som passer, ved alt åpent vann, uansett dybde. Armringer er ingen erstatning."
+  },
+  {
+    "id": "18m-safety-15",
+    "ageGroup": "18m",
+    "category": "safety",
+    "text": "Hold knappcellebatterier utenfor rekkevidde, og sikre batterirom med skruer. Et svelget knappcellebatteri kan gi alvorlige indre brannskader i løpet av timer."
+  }
+]

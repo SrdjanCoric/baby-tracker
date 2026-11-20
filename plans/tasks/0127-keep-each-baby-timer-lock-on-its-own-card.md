@@ -1,7 +1,7 @@
 # Task 0127: Keep each baby's running timer on that baby's card
 
 **Branch**: `feature/keep-baby-timer-lock-on-own-card`
-**Depends on**: 0119
+**Depends on**: none (0119 dependency dropped 2026-10-16; audit showed its remaining scope is independent of this task)
 **Base**: `main`.
 **Merges into**: `main`, through one PR, after the owner says push.
 **Source**: test audit, conversation 2026-10-08 (`docs/usage/test-audit.md`, `docs/usage/timers.md`) · **User stories**: parents of twins see Leo's running sleep only on Leo's card; tapping Stop on Mia's card never stops Leo's timer.

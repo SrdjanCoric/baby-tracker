@@ -1,0 +1,512 @@
+[
+  {
+    "id": "5y-development-01",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt kan sannsynligvis telle til 20 eller lenger og kan begynne å forstå enkel addisjon. Bruk ekte ting – «Du har 3 druer, jeg gir deg 2 til» – så blir regning konkret."
+  },
+  {
+    "id": "5y-development-02",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Å skrive bokstaver og navnet sitt med økende kontroll er en stor prestasjon. Gi barnet linjert papir og feir framgang framfor perfeksjon."
+  },
+  {
+    "id": "5y-development-03",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt utvikler empati og kan merke når andre er lei seg eller opprørte. Snakk om følelser i bøker og i hverdagen for å styrke denne ferdigheten."
+  },
+  {
+    "id": "5y-development-04",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Å hoppe bortover på annenhver fot, klatre trygt og kaste ball med overhånd viser at grovmotorikken er godt utviklet. Fortsett å by på varierte fysiske utfordringer."
+  },
+  {
+    "id": "5y-development-05",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å forstå tid: i dag, i morgen, i går. En enkel kalender kan hjelpe barnet å få grep om dager, uker og ting som skal skje."
+  },
+  {
+    "id": "5y-development-06",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt kan følge beskjeder i flere trinn og huske regler. Gi barnet små ansvarsoppgaver, som å dekke bordet, for å bygge selvtillit."
+  },
+  {
+    "id": "5y-development-07",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Vennskap blir mer stabile og meningsfulle. Barnet ditt kan ha en bestevenn og begynner å håndtere konflikter mer selvstendig."
+  },
+  {
+    "id": "5y-development-08",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å lyde seg fram til enkle ord eller kjenne igjen noen ord med en gang. Å lese sammen hver kveld er fortsatt den aller beste aktiviteten for leseutviklingen."
+  },
+  {
+    "id": "5y-development-09",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt kan tegne gjenkjennelige bilder med detaljer, som hus med vinduer og mennesker med fingre. Disse tegningene speiler hvordan barnet forstår verden."
+  },
+  {
+    "id": "5y-development-10",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Konsentrasjonsevnen vokser. Barnet ditt kan holde fokus på én aktivitet i 10-15 minutter. Gi barnet tid til å holde på med én ting uten å bli avbrutt."
+  },
+  {
+    "id": "5y-development-11",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å sammenligne seg med jevnaldrende. Legg vekt på innsats framfor resultat, og feir det barnet er god på, så bygger du en sunn selvfølelse."
+  },
+  {
+    "id": "5y-development-12",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Å rime, klappe stavelser og finne forlyd er ferdigheter som forbereder lesingen, og de utvikles nå. Lek med ord for å styrke dem på en naturlig måte."
+  },
+  {
+    "id": "5y-development-13",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt lærer å vente på tur i samtaler: lytte og så svare. Vær et forbilde ved å gi barnet full oppmerksomhet når det snakker."
+  },
+  {
+    "id": "5y-development-14",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Problemløsningen blir mer avansert. Når barnet ditt møter en utfordring, hjelp barnet med å tenke ut løsninger selv i stedet for å løse problemet for det."
+  },
+  {
+    "id": "5y-development-15",
+    "ageGroup": "5y",
+    "category": "development",
+    "text": "Barnet ditt kan forstå og fortelle enkle vitser. Humor er en sammensatt kognitiv ferdighet som innebærer overraskelse, ordspill og sosial bevissthet."
+  },
+  {
+    "id": "5y-sleep-01",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Barnet ditt trenger 10-13 timer søvn i døgnet. De fleste barn i denne alderen har sluttet med luren, men noen 4-åringer kan fortsatt trenge en. Hold på leggetiden også på travle dager."
+  },
+  {
+    "id": "5y-sleep-02",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "En rolig halvtime før leggetid, med lesing, rolig prat og forsiktig tøying, hjelper hjernen til barnet ditt å gå over fra aktivitet til søvn."
+  },
+  {
+    "id": "5y-sleep-03",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt skal begynne på skolen, blir regelmessig søvn enda viktigere. Trøtte barn har vanskeligere for å konsentrere seg, lære og håndtere følelser."
+  },
+  {
+    "id": "5y-sleep-04",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Mareritt kan fortsatt komme og handler ofte om ting fra hverdagen. Snakk kort om drømmen, trøst barnet og hjelp det å føle seg trygt."
+  },
+  {
+    "id": "5y-sleep-05",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Barnet ditt kan begynne å ta ansvar for deler av leggerutinen, som å velge pyjamas, pusse tenner og velge bok. Når barnet får bestemme litt selv, samarbeider det lettere."
+  },
+  {
+    "id": "5y-sleep-07",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt protesterer mot leggetiden fordi det vil ha mer tid med deg, prøv å sette av 10 minutter med egen tid alene med deg før rutinen starter."
+  },
+  {
+    "id": "5y-sleep-08",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Hold soverommet kjølig, mørkt og stille. Barnet ditt vil kanskje hjelpe til med å gjøre rommet klart for søvn, ved å velge hvor nattlyset skal stå eller hvordan putene ligger."
+  },
+  {
+    "id": "5y-sleep-09",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Unngå skjermer minst én time før leggetid. Stimuleringen og det blå lyset gjør det vanskeligere for hjernen til barnet ditt å forberede seg på søvn."
+  },
+  {
+    "id": "5y-sleep-10",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt våkner tidlig og ikke får sove igjen, lær barnet å bla stille i bøker i sengen til det er tid for å stå opp."
+  },
+  {
+    "id": "5y-sleep-11",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Store endringer i livet, som å begynne på skolen, få et nytt søsken eller flytte, kan midlertidig forstyrre søvnen. Ekstra trøst og faste rutiner hjelper barnet å tilpasse seg."
+  },
+  {
+    "id": "5y-sleep-12",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "En takknemlighetsrutine ved leggetid, der barnet nevner tre ting det er takknemlig for, kan hjelpe barnet ditt å sovne med positive tanker."
+  },
+  {
+    "id": "5y-sleep-13",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt snorker jevnlig eller har pustestopp i søvne, ta det opp med legen. Det kan tyde på søvnapné, som kan behandles."
+  },
+  {
+    "id": "5y-sleep-14",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Leggetiden i helgene bør ikke avvike mer enn en time fra hverdagene. Store forskyvninger i rytmen gjør mandagsmorgenene mye tyngre."
+  },
+  {
+    "id": "5y-sleep-15",
+    "ageGroup": "5y",
+    "category": "sleep",
+    "text": "Fysisk aktivitet i løpet av dagen gir mye bedre søvn. Finn måter barnet ditt kan bevege seg på også på regnværsdager, som dans, hinderløype inne eller yoga."
+  },
+  {
+    "id": "5y-feeding-01",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Barnet ditt blir stadig flinkere til å bruke kniv og gaffel sammen. La barnet øve på å skjære myk mat, som banan eller pannekaker, ved måltidene."
+  },
+  {
+    "id": "5y-feeding-02",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Hvis barnet ditt skal begynne på skolen, la det være med på å pakke matpakken. Barn spiser bedre når de har vært med på å velge og lage maten sin."
+  },
+  {
+    "id": "5y-feeding-03",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Lær barnet ditt om matgrupper med enkle ord: «vekstmat» (protein), «energimat» (karbohydrater) og «glødemat» (frukt og grønnsaker), så lærer barnet om sunn mat."
+  },
+  {
+    "id": "5y-feeding-04",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Barnet ditt trenger omtrent 1200-1600 kalorier om dagen. Porsjonsstørrelsene bør være omtrent en fjerdedel til en tredjedel av voksenporsjoner."
+  },
+  {
+    "id": "5y-feeding-05",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Kresenhet blir ofte bedre rundt 5-årsalderen, når barn blir mer villige til å prøve ny mat. Fortsett å by på variert mat uten press."
+  },
+  {
+    "id": "5y-feeding-06",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Barnet ditt kan hjelpe til med skikkelige oppgaver på kjøkkenet, som å måle opp ingredienser, knekke egg og røre i røren. Det gir barnet tidlige mattebegreper og mer selvstendighet."
+  },
+  {
+    "id": "5y-feeding-07",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Hvis barnet ditt spiser lunsj på skolen, snakk om hva det spiste og hva det likte. Det holder deg oppdatert på kostholdet og bygger samtaleferdigheter."
+  },
+  {
+    "id": "5y-feeding-08",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Jern er fortsatt viktig i denne alderen. Magert kjøtt, bønner, spinat og jernberikede frokostblandinger forebygger mangel, som kan påvirke energi og konsentrasjon."
+  },
+  {
+    "id": "5y-feeding-09",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Nå begynner venner å påvirke hva barnet spiser. Barnet ditt vil kanskje prøve mat det ser at venner spiser. Bruk anledningen til å la barnet smake på noe nytt."
+  },
+  {
+    "id": "5y-feeding-10",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Lær barnet ditt å drikke vann når det er tørst, i stedet for juice eller smaksatte drikker. Gode drikkevaner som dannes nå, varer livet ut."
+  },
+  {
+    "id": "5y-feeding-11",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Å spise sammen som familie, selv 3-4 ganger i uken, henger sammen med bedre ernæring, et større ordforråd og tettere familiebånd."
+  },
+  {
+    "id": "5y-feeding-12",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Snakk positivt om mat. Unngå å kalle mat «bra» eller «dårlig». Forklar heller at noe mat er til hverdags og noe er til spesielle anledninger."
+  },
+  {
+    "id": "5y-feeding-13",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Barnet ditt kan begynne å forstå grunnleggende mattrygghet, som å vaske frukt og grønt, ikke spise mat som har falt på gulvet utendørs, og å spørre voksne om ukjent mat."
+  },
+  {
+    "id": "5y-feeding-14",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Hvis barnet ditt spiser sakte, gi god tid ved måltidene uten å mase. Å presse barnet til å spise raskere kan skape uro rundt måltidene."
+  },
+  {
+    "id": "5y-feeding-15",
+    "ageGroup": "5y",
+    "category": "feeding",
+    "text": "Protein til frokost, som egg, yoghurt eller nøttesmør på brødskive, hjelper barnet ditt å holde fokus og energi utover formiddagen, særlig på skoledager."
+  },
+  {
+    "id": "5y-health-01",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "En kontroll på helsestasjonen i denne perioden er viktig. Der sjekkes syn, hørsel, vekst og om barnet er klart for skolen, og du kan få eventuell dokumentasjon som trengs ved skolestart."
+  },
+  {
+    "id": "5y-health-03",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Hvis barnet ditt bruker briller, sørg for at barnet faktisk bruker dem hver dag. Barn venner seg raskt til dem, og synsutviklingen avhenger av riktig korrigering."
+  },
+  {
+    "id": "5y-health-04",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Barnet ditt kan snart begynne å miste melketenner. Forklar at dette er en normal og spennende del av det å vokse opp, for å lette eventuell bekymring."
+  },
+  {
+    "id": "5y-health-05",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Håndvask før måltider, etter dobesøk og etter lek ute er en vane som gir mye mindre sykdom. Sørg for at barnet ditt gjør det hver gang."
+  },
+  {
+    "id": "5y-health-06",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Hvis barnet ditt er engstelig for å begynne på skolen eller nye aktiviteter, vis at du forstår følelsene, og øv på den nye situasjonen gjennom rollelek eller et besøk i forkant."
+  },
+  {
+    "id": "5y-health-07",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Sjekk med helsestasjonen at barnets vaksiner er oppdatert. Noen vaksiner kan kreves før skolestart."
+  },
+  {
+    "id": "5y-health-08",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Hodelus kan spre seg på skolen. Sjekk håret til barnet ditt hver uke, særlig bak ørene og i nakken."
+  },
+  {
+    "id": "5y-health-09",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Begynn å bruke tanntråd hver dag. Tennene til barnet ditt står sannsynligvis tett nå, og tanntråd forebygger hull mellom tennene."
+  },
+  {
+    "id": "5y-health-10",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Oppmuntre barnet ditt til å si fra når noe gjør vondt eller ikke føles riktig. I denne alderen kan barnet begynne å beskrive symptomer, noe som hjelper deg å reagere riktig."
+  },
+  {
+    "id": "5y-health-11",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Vorter er vanlige hos barn i skolealder og skyldes et virus. De er ufarlige, men kan behandles hvis de plager barnet ditt."
+  },
+  {
+    "id": "5y-health-12",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Hvis barnet ditt ofte klager over hodepine eller myser mot bøker og skjermer, bestill en øyeundersøkelse. Synet kan endre seg raskt i denne alderen."
+  },
+  {
+    "id": "5y-health-13",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Fysisk aktivitet beskytter den psykiske helsen til barnet ditt i tillegg til kroppen. Aktive barn har lavere forekomst av angst og bedre følelsesregulering."
+  },
+  {
+    "id": "5y-health-14",
+    "ageGroup": "5y",
+    "category": "health",
+    "text": "Lær barnet ditt å klare grunnleggende hygiene selv: hoste i albuen, vaske hendene og bruke papirlommetørklær. Det hjelper barnet å holde seg friskt der mange barn er samlet."
+  },
+  {
+    "id": "5y-play-01",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Brettspill med enkel strategi, som memory, domino eller dam, bygger kritisk tenkning, tålmodighet og god sportsånd."
+  },
+  {
+    "id": "5y-play-02",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Barnet ditt kan være klart for å lære å sykle uten støttehjul. Start på et flatt, mykt underlag og la barnet bygge selvtillit i sitt eget tempo."
+  },
+  {
+    "id": "5y-play-03",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Oppmuntre barnet ditt til å lage egne historier – tegnet, fortalt til deg eller skrevet. Å fortelle historier utvikler lese- og skriveferdigheter og kreativitet, og hjelper barnet å bearbeide følelser."
+  },
+  {
+    "id": "5y-play-04",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Lagidrett eller bevegelseskurs kan gi barnet en første erfaring med samarbeid og fysisk form. Legg vekt på moro og deltakelse framfor konkurranse i denne alderen."
+  },
+  {
+    "id": "5y-play-05",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Å bygge avanserte konstruksjoner med klosser, esker eller byggesett gir teknisk forståelse og lærer barnet planlegging og utholdenhet."
+  },
+  {
+    "id": "5y-play-06",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Barnet ditt kan like enkle matlagingsprosjekter. Å lage en smoothie, smøre en brødskive med pålegg eller pynte kjeks kombinerer matte, lesing og finmotorikk."
+  },
+  {
+    "id": "5y-play-07",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Å utforske naturen, som å samle steiner, kjenne igjen fugler eller se nærmere på insekter, gir næring til nysgjerrigheten og den vitenskapelige tenkningen."
+  },
+  {
+    "id": "5y-play-08",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Musikkinstrumenter eller rytmeaktiviteter utvikler koordinasjon, matteforståelse og evnen til å uttrykke seg. Selv en enkel tromme eller xylofon gir mye læring."
+  },
+  {
+    "id": "5y-play-09",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Hinderløyper som inkluderer krabbing, hopping, balansering og kasting utfordrer mange fysiske ferdigheter og kan settes opp med ting fra hjemmet."
+  },
+  {
+    "id": "5y-play-11",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Rollelek med temaer som doktor, lærer eller brannmann hjelper barnet ditt å bearbeide ting det har opplevd, og øve på sosiale situasjoner."
+  },
+  {
+    "id": "5y-play-12",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Bokstav- og talleker, som paradis med bokstaver eller å telle sprellemenn, gjør tidlig læring fysisk og morsom."
+  },
+  {
+    "id": "5y-play-13",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Gi barnet ditt et forstørrelsesglass og la det utforske hagen på nært hold. Observasjonsevner som utvikles gjennom lek, hjelper senere i naturfag og lesing."
+  },
+  {
+    "id": "5y-play-14",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Oppmuntre barnet ditt til å leke med barn i ulike aldre. Yngre barn hjelper barnet å øve på lederskap, og eldre barn utfordrer det til å vokse."
+  },
+  {
+    "id": "5y-play-15",
+    "ageGroup": "5y",
+    "category": "play",
+    "text": "Fri lek uten voksenstyring er fortsatt avgjørende, selv om de planlagte aktivitetene blir flere. Sett av tid hver dag der barnet ditt kan leke akkurat som det vil."
+  },
+  {
+    "id": "5y-safety-01",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Barnet ditt bør kunne det fulle navnet sitt, telefonnummeret ditt og hjemmeadressen sin. Øv jevnlig til barnet kan si alle tre utenat."
+  },
+  {
+    "id": "5y-safety-02",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Lær barnet å ferdes trygt som fotgjenger: stopp ved hver fortauskant, se venstre-høyre-venstre og gå (ikke løp) over veien. Øv sammen hver gang dere er ute."
+  },
+  {
+    "id": "5y-safety-03",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Barnet ditt bør sitte i bilstol eller på bilpute til det er minst {{4 fot 9 tommer|145 cm}} høyt, noe som vanligvis ikke skjer før 8-12-årsalderen."
+  },
+  {
+    "id": "5y-safety-05",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Lær barnet ditt forskjellen på en hemmelighet og en overraskelse. Hemmeligheter som føles ubehagelige, skal barnet alltid fortelle til en voksen det stoler på."
+  },
+  {
+    "id": "5y-safety-06",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Hvis barnet ditt går til skolen eller holdeplassen, gå ruten sammen flere ganger. Finn trygge steder og øv på hva barnet skal gjøre hvis det føler seg utrygt."
+  },
+  {
+    "id": "5y-safety-07",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Hjelm er ikke til forhandling når barnet sykler, går på rulleskøyter eller kjører sparkesykkel. Barnet ditt bør se at du også bruker hjelm – å være et forbilde betyr mer enn regler."
+  },
+  {
+    "id": "5y-safety-08",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Begynn med enkle samtaler om nettsikkerhet. Selv om barnet ikke er alene på nett, lær barnet at personlig informasjon er privat, og at skjermer brukes i fellesrom."
+  },
+  {
+    "id": "5y-safety-09",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Lær barnet ditt hva det skal gjøre i en nødsituasjon: ringe nødnummer, si navnet og adressen sin og bli på linjen. Øv med en leketelefon."
+  },
+  {
+    "id": "5y-safety-10",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Barnet ditt kan lære grunnleggende brannsikkerhet: stopp, legg deg ned og rull, hold deg lavt i røyk og møt opp på familiens møtested. Øv på rømningsplanen hjemme to ganger i året."
+  },
+  {
+    "id": "5y-safety-11",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Når dere besøker andre hjem, lær barnet ditt å spørre før det tar på ting eller går inn i ukjente rom. Det bygger respekt og holder barnet trygt."
+  },
+  {
+    "id": "5y-safety-12",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Sørg for at barnet ditt forstår at ingen voksen skal be det om å holde hemmeligheter for foreldrene. Åpen kommunikasjon er den beste beskyttelsen."
+  },
+  {
+    "id": "5y-safety-13",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Gå gjennom reglene på lekeplassen: ikke dytt, vent på tur, og si fra til en voksen hvis noen gjør noe farlig. Barnet ditt kan begynne å si fra selv i slike situasjoner."
+  },
+  {
+    "id": "5y-safety-14",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Hvis barnet ditt leker ute på egen hånd, sett tydelige grenser for hvor langt det kan gå, og sjekk jevnlig hvordan det går. Utvid selvstendigheten gradvis etter hvert som barnet viser at det tar ansvar."
+  },
+  {
+    "id": "5y-safety-15",
+    "ageGroup": "5y",
+    "category": "safety",
+    "text": "Ha et oppdatert bilde av barnet ditt på telefonen. Hvis barnet mot formodning skulle bli borte i en folkemengde, gjør et nytt bilde det lettere for andre å hjelpe deg med å finne barnet raskt."
+  }
+]

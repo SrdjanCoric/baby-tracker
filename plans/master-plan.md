@@ -352,7 +352,7 @@ Since Task 0103, `hotfix/4.9` is folded into `main`; new work branches off `main
 - [ ] 0124 · Prove leaving a household and removing a caregiver work on the server → tasks/0124-test-leaving-and-removal.md
 - [ ] 0125 · Keep a deleted account's entries when the household has other members (after 0124) → tasks/0125-account-deletion-keeps-shared-entries.md
 - [ ] 0126 · Send wake-window and bedtime reminders only to people who turned them on → tasks/0126-wake-window-reminders-opt-in-per-person.md
-- [ ] 0127 · Keep each baby's running timer on that baby's card (after 0119) → tasks/0127-keep-each-baby-timer-lock-on-its-own-card.md
+- [~] 0127 · Keep each baby's running timer on that baby's card → tasks/0127-keep-each-baby-timer-lock-on-its-own-card.md
 - [ ] 0128 · Switch babies without stopping their timers (after 0127) → tasks/0128-switch-babies-without-stopping-timers.md
 - [ ] 0129 · Keep guest-mode timers on the right baby (after 0128) → tasks/0129-keep-guest-baby-timers-separate.md
 - [ ] 0130 · Make the Lock Screen timer follow the selected baby (after 0128, 0094) → tasks/0130-live-activity-follows-selected-baby.md
@@ -364,6 +364,7 @@ Since Task 0103, `hotfix/4.9` is folded into `main`; new work branches off `main
 - [x] 0136 · Edit and log a pumping session with duration and minutes per side (after 0133, 0135) → tasks/done/0136-edit-pumping-duration-and-sides.md
 - [x] 0137 · Show paused time on the tummy time edit screen (after 0132) → tasks/done/0137-show-paused-time-on-tummy-time-edit.md
 - [ ] 0138 · Prove multi-baby and two-member household behaviour on device (after 0129, 0135) → tasks/0138-prove-multi-baby-and-household-on-device.md
+- [ ] 0139 · Early-user feedback fixes and Norwegian → tasks/0139-early-user-feedback-fixes-and-norwegian.md
 
 ## Workflow status
 
@@ -602,3 +603,11 @@ now proves timers, pauses, edits and saved values; 0138 covers what one simulato
 on one phone, two phones in one household (lock, remote pause, stop clearing the other card, "by
 {name}"), a second household seeing nothing, caregiver invite/replace/revoke/remove/leave, and joining
 a household from a solo account.
+
+Task 0139 was added on 2026-11-20 from a parent's feedback email (premature newborn, Norway). By
+owner choice it is one task: timeline notes, editable bottle/solid start time, a remembered "both
+sides at once" switch, per-phone quick amounts behind a ⚙️ on Feeding and Pumping (decided frames in
+`docs/design/quick-amounts.html`), optional duration on past and edited pumping entries, and
+Norwegian Bokmål. It needs no database change, and Nara and Huckleberry imports must stay
+byte-for-byte the same. The reviewed translation lives in `plans/translations/nb/` and must be
+committed with this planning batch, along with the design file, since the task cites both.

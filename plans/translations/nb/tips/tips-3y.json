@@ -1,0 +1,506 @@
+[
+  {
+    "id": "3y-development-02",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Å tråkke på trehjulssykkel er en stor milepæl som krever koordinasjon, styrke og balanse. Gi barnet ditt mange muligheter til å øve."
+  },
+  {
+    "id": "3y-development-03",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å forstå forskjellen på «mitt» og «ditt». Enkle brettspill og aktiviteter der dere deler, hjelper barnet med å utvikle denne sosiale ferdigheten."
+  },
+  {
+    "id": "3y-development-04",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Å tegne sirkler og prøve å kopiere streker viser økende finmotorisk kontroll. Heng opp tegningene med stolthet – det motiverer til mer øving."
+  },
+  {
+    "id": "3y-development-05",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Barnet ditt kan sannsynligvis telle til tre eller høyere. Tell alt sammen, som trappetrinn, mellommåltider og leker, så tall blir en del av hverdagen."
+  },
+  {
+    "id": "3y-development-06",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Samarbeidsleken begynner å komme. Barnet ditt kan begynne å leke enkle leker sammen med andre barn, ikke bare ved siden av dem."
+  },
+  {
+    "id": "3y-development-07",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Barnet ditt kan sannsynligvis kle på seg selv med litt hjelp. La barnet velge mellom to antrekk – det trener barnet i å ta valg og gjør det mer selvstendig."
+  },
+  {
+    "id": "3y-development-08",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Fantasileken blir mer sammensatt nå. Regn med lange, detaljerte historier med kosedyr og dukker. Dette er avgjørende for den kognitive og følelsesmessige utviklingen."
+  },
+  {
+    "id": "3y-development-09",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å spørre «hvorfor» hele tiden. Det er spennende, for barnet bygger logisk tenkning. Svar enkelt og ærlig, selv når det er det femtiende «hvorfor»."
+  },
+  {
+    "id": "3y-development-10",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å prøve å balansere på ett bein en kort stund. Leker som å «stå som en flamingo» bygger styrken i beina og koordinasjonen som trengs for å hinke, noe som kommer nærmere 4-årsalderen."
+  },
+  {
+    "id": "3y-development-11",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Barnet ditt begynner å forstå tid, som «etter lunsj» eller «før leggetid». Bruk slike uttrykk, så barnet lettere vet hva som skal skje i løpet av dagen."
+  },
+  {
+    "id": "3y-development-12",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Trassanfall kan fortsatt være hyppige, men barnet ditt får bedre kontroll over følelsene. Vis først at du forstår følelsene, og hjelp deretter barnet med å finne en løsning."
+  },
+  {
+    "id": "3y-development-13",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Å bruke saks under tilsyn er en fantastisk finmotorisk aktivitet. Start med tykt papir og barnesaks for å bygge styrke i hendene."
+  },
+  {
+    "id": "3y-development-14",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Barnet ditt kan begynne å kjenne igjen noen bokstaver, særlig den første bokstaven i navnet sitt. Vis barnet bokstaver i hverdagen, på skilt og i bøker."
+  },
+  {
+    "id": "3y-development-15",
+    "ageGroup": "3y",
+    "category": "development",
+    "text": "Hvor klart barnet er for å bli tørt og rent, varierer mye. Hvis barnet ditt viser interesse, holder seg tørt i to timer og kan følge enkle beskjeder, kan det være klart."
+  },
+  {
+    "id": "3y-sleep-01",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Mange barn i denne alderen trenger fortsatt en lur på dagtid, men noen begynner å slutte med den. Hvis barnet hopper over luren, prøv en rolig hvilestund med bøker i stedet."
+  },
+  {
+    "id": "3y-sleep-03",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Nattskrekk kan dukke opp rundt 3-årsalderen. Det ser skummelt ut, men barnet ditt vil ikke huske noe av det. Sørg for at barnet er trygt, og unngå å vekke det under en episode."
+  },
+  {
+    "id": "3y-sleep-04",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt stadig står opp fra sengen, følg det rolig tilbake hver gang, med minst mulig prat. Det viktigste er å være konsekvent, og det går vanligvis over i løpet av en uke."
+  },
+  {
+    "id": "3y-sleep-05",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "En bildeplan for leggerutinen kan hjelpe barnet ditt å føle kontroll over det som skjer, og redusere motstanden ved leggetid."
+  },
+  {
+    "id": "3y-sleep-06",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Fantasien til barnet ditt vokser og kan gi redsel for monstre eller mørket ved leggetid. Ta følelsene på alvor, og lag sammen en enkel «monsterspray» eller en fast sjekkrunde."
+  },
+  {
+    "id": "3y-sleep-07",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt sover i barnehagen, men protesterer ved leggetid hjemme, kan luren være for lang. Snakk med barnehagen om å korte ned luren."
+  },
+  {
+    "id": "3y-sleep-08",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "En vekkeklokke for barn som skifter farge om morgenen, kan lære barnet ditt når det er lov å stå opp. Den gir barnet et tegn det kan se og forstå."
+  },
+  {
+    "id": "3y-sleep-09",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Aktiv lek ute på ettermiddagen hjelper barnet ditt å sovne lettere. Unngå likevel hard aktivitet den siste timen før leggetid."
+  },
+  {
+    "id": "3y-sleep-10",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Slutt med sovepose hvis barnet ditt sover i juniorseng. En lett pyjamas som passer godt, er det tryggeste alternativet."
+  },
+  {
+    "id": "3y-sleep-11",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt våkner for å gå på do om natten, begrens drikke 1-2 timer før leggetid, og gjør veien til badet enkel å finne med et svakt nattlys."
+  },
+  {
+    "id": "3y-sleep-12",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Noen barn i denne alderen vil ikke sove på dagen, men blir overtrøtte og grinete før middag. Selv 30 minutter med rolig hvile kan redde humøret."
+  },
+  {
+    "id": "3y-sleep-13",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Hold leggetiden innenfor den samme halvtimen hver kveld, også i helgene. Det hjelper til med å regulere barnets indre klokke."
+  },
+  {
+    "id": "3y-sleep-14",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "La barnet ditt velge pyjamas eller leggebok. Små valg gir barnet en følelse av kontroll som reduserer maktkamper rundt søvn."
+  },
+  {
+    "id": "3y-sleep-15",
+    "ageGroup": "3y",
+    "category": "sleep",
+    "text": "Hvis barnet ditt har begynt å gå i søvne, sørg for at omgivelsene er trygge, med trappegrind og låste ytterdører."
+  },
+  {
+    "id": "3y-feeding-01",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Barnet ditt kan nå bruke gaffel til å stikke i myk mat og skje med lite søl. Ros innsatsen for å oppmuntre til fortsatt øving."
+  },
+  {
+    "id": "3y-feeding-02",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Server ny mat sammen med kjente favoritter. Det kan ta 15-20 forsøk før et barn godtar en ny matvare, så tålmodighet lønner seg."
+  },
+  {
+    "id": "3y-feeding-03",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Barnet ditt trenger omtrent 1000-1400 kalorier om dagen, men appetitten varierer fra måltid til måltid. Stol på sultsignalene til barnet i stedet for å presse det til å spise opp."
+  },
+  {
+    "id": "3y-feeding-04",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Prøv å sette maten på bordet i fat og skåler, så barnet ditt kan forsyne seg selv med små porsjoner. Det bygger selvstendighet og gir færre kamper om maten."
+  },
+  {
+    "id": "3y-feeding-05",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Begrens småspising mellom måltidene. Faste tidspunkter for mellommåltid gjør at barnet ditt er sultent nok ved måltidene til å smake på ulik mat."
+  },
+  {
+    "id": "3y-feeding-06",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Barnet ditt kan spise mye en dag og nesten ingenting den neste. Det er normalt. Se på næringsinntaket over en hel uke, ikke over én enkelt dag."
+  },
+  {
+    "id": "3y-feeding-07",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "La barnet ditt være med på matinnkjøpet og velge en frukt eller grønnsak. Barn er mer interessert i mat de har vært med på å velge."
+  },
+  {
+    "id": "3y-feeding-08",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Fullkorn, magert protein, frukt, grønnsaker og meieriprodukter gir en balansert tallerken. Målet er variasjon i løpet av uken, ikke perfeksjon ved hvert måltid."
+  },
+  {
+    "id": "3y-feeding-09",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Dipp er magisk i denne alderen. By på hummus, yoghurt eller nøttesmør som dipp – barn spiser oftere grønnsaker og frukt de kan dyppe."
+  },
+  {
+    "id": "3y-feeding-10",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Unngå å kalle barnet ditt «kresen» når barnet hører det. Barn tar til seg slike merkelapper, og det kan få atferden til å vare lenger."
+  },
+  {
+    "id": "3y-feeding-11",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Barnet ditt kan begynne å lære å helle fra en liten mugge i koppen sin. Det bygger finmotorisk kontroll og får barnet til å føle seg flinkt."
+  },
+  {
+    "id": "3y-feeding-12",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Kalsium og D-vitamin er avgjørende for beinveksten. Hvis barnet ditt ikke drikker så mye melk, kan yoghurt, ost og berikede matvarer dekke behovet."
+  },
+  {
+    "id": "3y-feeding-13",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Gjør måltidene hyggelige og uten press. Unngå å bestikke, presse eller tvinge barnet til å spise – det virker mot sin hensikt på sikt."
+  },
+  {
+    "id": "3y-feeding-14",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Sunt fett fra avokado, olivenolje, nøttesmør og fisk støtter hjerneutviklingen til barnet ditt. Ha det med i kosten jevnlig."
+  },
+  {
+    "id": "3y-feeding-15",
+    "ageGroup": "3y",
+    "category": "feeding",
+    "text": "Hvis barnet ditt bare vil ha hvit eller beige mat, prøv å innføre farger gradvis: ett enkelt blåbær på tallerkenen, en liten brokkolibukett ved siden av pastaen."
+  },
+  {
+    "id": "3y-health-01",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Den neste kontrollen på helsestasjonen er viktig. Der blir språk, syn, hørsel og utviklingsmilepæler vurdert."
+  },
+  {
+    "id": "3y-health-02",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Bruk nå en ertestor mengde fluortannkrem. Lær barnet ditt å spytte i stedet for å svelge, men ikke bekymre deg om barnet av og til glemmer det."
+  },
+  {
+    "id": "3y-health-03",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Allergier blir ofte tydeligere rundt denne alderen. Hvis barnet ditt har vedvarende nysing, kløende øyne eller hudutslett, ta opp allergitesting med legen."
+  },
+  {
+    "id": "3y-health-04",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Spør om synsundersøkelse på barnets neste kontroll. Tidlig oppdagelse av problemer som lat øye gir mye bedre resultater."
+  },
+  {
+    "id": "3y-health-05",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Omgangssyke sprer seg raskt der mange barn er samlet. Lær barnet ditt å vaske hendene med såpe i 20 sekunder – å synge en kort sang gjør det morsomt."
+  },
+  {
+    "id": "3y-health-06",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Hvis barnet ditt får et lite kutt eller skrubbsår, rens det med vann og sett på et plaster. Dette er også en sjanse til å lære barnet grunnleggende sårstell."
+  },
+  {
+    "id": "3y-health-07",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Noen barn kan fortsatt trenge å ta igjen vaksiner. Neste kontroll på helsestasjonen er en god anledning til å gå gjennom vaksinene."
+  },
+  {
+    "id": "3y-health-09",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Lag en tannlegerutine barnet ditt ikke er redd for. La barnet se at du pusser tennene, tell tennene sammen, og ros barnet for at det er modig under besøkene."
+  },
+  {
+    "id": "3y-health-10",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Hvis barnet ditt ikke har hatt hørselstest nylig, be om en. Uoppdagede hørselsproblemer kan påvirke tale- og språkutviklingen."
+  },
+  {
+    "id": "3y-health-11",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Lær barnet ditt å hoste eller nyse i albuekroken i stedet for i hendene. Vis det selv. Barn lærer ved å se på."
+  },
+  {
+    "id": "3y-health-12",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Hvis barnet ditt har eksem, kan daglig smøring med en mild fuktighetskrem etter badet forebygge oppbluss. Bruk parfymefrie produkter."
+  },
+  {
+    "id": "3y-health-13",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Føttene til barnet ditt er fortsatt i utvikling. Velg sko som er fleksible og passer godt, ikke stive «støttende» modeller."
+  },
+  {
+    "id": "3y-health-14",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Hvis barnet ditt stammer når det er spent eller har det travelt med å snakke, vær tålmodig og gi det tid. Lett stamming er vanlig rundt 3-årsalderen og går ofte over."
+  },
+  {
+    "id": "3y-health-15",
+    "ageGroup": "3y",
+    "category": "health",
+    "text": "Fokuser på innhold av høy kvalitet som passer for alderen når barnet ditt bruker skjerm. Se sammen når det er mulig, så dere kan snakke om det barnet ser og gjøre det interaktivt."
+  },
+  {
+    "id": "3y-play-01",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Utkledningslek er fantastisk i denne alderen. Gamle hatter, skjerf og for store skjorter lar barnet ditt utforske ulike roller og fortellinger."
+  },
+  {
+    "id": "3y-play-03",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Lag en enkel skattejakt i huset eller hagen. Det trener observasjonsevnen og får barnet ditt til å bevege seg med et mål."
+  },
+  {
+    "id": "3y-play-04",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Å bygge med klosser eller magnetbrikker fremmer teknisk tenkning. Be barnet ditt beskrive det det bygger, så trener dere språket samtidig."
+  },
+  {
+    "id": "3y-play-05",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Barnet ditt kan like å leke «butikk» eller «restaurant». Slik rollelek lærer barnet telling, sosiale roller og hvordan man fører en samtale."
+  },
+  {
+    "id": "3y-play-06",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Å male med ulike redskaper, som svamper, bomullsdotter og blader, gjør formingen spennende og lærer barnet ditt at kreativitet ikke har regler."
+  },
+  {
+    "id": "3y-play-07",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Stoppdans er en fantastisk aktivitet i denne alderen. Den trener barnet i å lytte og kontrollere kroppen, og gir garantert fnising."
+  },
+  {
+    "id": "3y-play-08",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Start med enkle brettspill som handler om farger eller å snurre en pil, ikke komplisert strategi. De lærer barnet å vente på tur og å takle både å vinne og å tape."
+  },
+  {
+    "id": "3y-play-09",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Barnet ditt kan begynne å lære å ta imot en stor, myk ball som kastes forsiktig fra kort avstand. Det bygger øye-hånd-koordinasjon og reaksjonsevne."
+  },
+  {
+    "id": "3y-play-11",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Fortellerstund der du begynner en historie og barnet ditt legger til hva som skjer videre, bygger kreativitet, språk og evnen til å fortelle."
+  },
+  {
+    "id": "3y-play-12",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Å balansere på en lav bjelke, en kantstein eller en teipstripe på gulvet er flott trening for kjernemuskulaturen og koordinasjonen."
+  },
+  {
+    "id": "3y-play-13",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Gi barnet ditt gamle blader som det kan klippe i med barnesaks. Klippetrening styrker musklene i hendene som trengs for å skrive."
+  },
+  {
+    "id": "3y-play-14",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "Memory med bildekort utvikler hukommelse og konsentrasjon. Start med få par, og øk etter hvert som barnet blir flinkere."
+  },
+  {
+    "id": "3y-play-15",
+    "ageGroup": "3y",
+    "category": "play",
+    "text": "La barnet ditt kjede seg av og til. Fri tid uten faste aktiviteter lærer barnet å underholde seg selv og setter fart på kreativ problemløsning."
+  },
+  {
+    "id": "3y-safety-01",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Barnet ditt er i ferd med å bli en klatrer. Fest alle høye møbler, TV-er og bokhyller til veggen – møbler som velter, er en alvorlig risiko i denne alderen."
+  },
+  {
+    "id": "3y-safety-02",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Øv på rømningsplanen for brann hjemme sammen med barnet ditt. Lær barnet å holde seg lavt og gå til møtestedet. Hold det enkelt og ikke skremmende."
+  },
+  {
+    "id": "3y-safety-04",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Lær barnet ditt at medisin ikke er godteri. Oppbevar alltid medisiner i barnesikre beholdere og utenfor rekkevidde."
+  },
+  {
+    "id": "3y-safety-05",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Sørg for at lekeapparatene på lekeplassen passer for alderen. Plattformer høyere enn {{4 fot|1,2 meter}} er laget for eldre barn."
+  },
+  {
+    "id": "3y-safety-06",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Begynn å lære barnet ditt om retten til å bestemme over egen kropp. Barnet kan si nei til berøring det ikke vil ha, også fra familiemedlemmer som vil gi en klem."
+  },
+  {
+    "id": "3y-safety-07",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Hold barnet ditt innenfor en armlengdes avstand ved alt vann, også ved plaskebasseng. Barnet kan begynne på svømmekurs nå, men det erstatter ikke tilsyn."
+  },
+  {
+    "id": "3y-safety-08",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Lær barnet ditt å spørre før det klapper en hund, og å la hunden snuse på hånden først. Vær selv et eksempel på rolig og forsiktig oppførsel rundt dyr."
+  },
+  {
+    "id": "3y-safety-09",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Sørg for at små ting som mynter, klinkekuler og ballonger uten luft holdes utenfor rekkevidde. Kvelningsfaren er der gjennom hele barnehagealderen."
+  },
+  {
+    "id": "3y-safety-10",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Når dere går nær veier, hold alltid barnet ditt i hånden. Barnet har ennå ikke dømmekraft til å vurdere fart og avstand i trafikken."
+  },
+  {
+    "id": "3y-safety-11",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Sjekk at røykvarslerne og kullosvarslerne har batterier som virker. Test dem hver måned – barnet ditt kan hjelpe til med å trykke på knappen."
+  },
+  {
+    "id": "3y-safety-12",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Lær barnet ditt det fulle navnet sitt og for- og etternavnet ditt. Øv jevnlig, så barnet kan si det hvis det noen gang kommer bort fra deg."
+  },
+  {
+    "id": "3y-safety-13",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Oppbevar skarpe ting, som kniver, sakser og barberhøvler, i skuffer med lås eller høyt oppe. Både nysgjerrigheten og rekkevidden til barnet ditt vokser raskt."
+  },
+  {
+    "id": "3y-safety-14",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Sørg for at barnet ditt alltid har på seg hjelm når det sykler på trehjulssykkel eller kjører sparkesykkel. En hjelm som sitter riktig, ligger rett og vingler ikke fra side til side."
+  },
+  {
+    "id": "3y-safety-15",
+    "ageGroup": "3y",
+    "category": "safety",
+    "text": "Hvis du har våpen i hjemmet, oppbevar dem uladde i et låst våpenskap, med ammunisjonen oppbevart for seg. Nysgjerrige barn kan finne ting som er gjemt."
+  }
+]

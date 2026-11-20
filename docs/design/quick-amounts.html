@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Amounts Mockup</title>
+<style>
+/* ===== Page chrome (not part of the app) ===== */
+:root{--page:#E4E0DC;--ink:#2D2A26;--sub:#6b665f}
+body{margin:0;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1800px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:24px;margin:0 0 6px}
+.lead{font-size:14px;color:var(--sub);max-width:900px;line-height:1.5;margin:0 0 8px}
+h2{font-size:18px;margin:44px 0 4px;padding-top:16px;border-top:1px solid #cfc9c3}
+h2 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin-left:8px;vertical-align:2px}
+.tag.cur{background:#d9e6cf;color:#3d5a2a}.tag.new{background:#f6dfb8;color:#7a4b0a}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:18px}
+.fig{display:flex;flex-direction:column;gap:10px;width:410px}
+.fig.small{width:410px}
+.cap{font-size:12px;color:var(--sub);line-height:1.45;padding:0 10px}
+.cap b{color:var(--ink)}
+.cap code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#efebe7;padding:1px 4px;border-radius:4px}
+.label{font-size:13px;font-weight:700;padding:0 10px}
+.label.new{color:#9a5b00}
+
+/* ===== Phone frame ===== */
+.phone{position:relative;width:390px;height:844px;border-radius:50px;background:#000;overflow:hidden;
+  box-shadow:0 0 0 10px #1b1b1b,0 0 0 11px #3a3a3a,0 18px 40px rgba(0,0,0,.25);margin:11px}
+.phone.long{height:auto;padding-bottom:0}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;color:#fff;font-weight:600;font-size:16px;z-index:3}
+.sb .time{position:absolute;left:44px;top:15px}
+.sb .island{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;background:#000;border-radius:20px}
+.sb .ic{position:absolute;right:30px;top:17px;display:flex;gap:6px;align-items:center}
+.parent{position:absolute;top:49px;left:17px;right:17px;height:30px;border-radius:10px;background:#6f6b68}
+.sheet{position:absolute;top:59px;left:0;right:0;bottom:0;background:#F5EDE8;border-radius:10px 10px 0 0;overflow:hidden;
+  display:flex;flex-direction:column;padding-bottom:34px}
+.phone.long .sheet{position:relative;top:auto;margin-top:59px}
+.home{position:absolute;bottom:8px;left:50%;width:134px;margin-left:-67px;height:5px;border-radius:3px;background:#000;z-index:4}
+.scroll{flex:1 1 0%;overflow-y:auto;scrollbar-width:none;min-height:0}
+.scroll::-webkit-scrollbar{display:none}
+.phone.long .scroll{overflow:visible;flex:none}
+
+/* ===== React Native primitives ===== */
+.sheet,.sheet *{box-sizing:border-box}
+.sheet{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#2D2A26}
+.v{display:flex;flex-direction:column;position:relative;flex-shrink:0;min-width:0}
+.t{display:block;flex-shrink:0;font-size:14px;line-height:normal;white-space:pre-wrap}
+
+/* ===== NativeWind utilities, rem = 14px (NativeWind v4 default) ===== */
+.flex-1{flex:1 1 0%!important;min-width:0}
+.flex-row{flex-direction:row}.flex-wrap{flex-wrap:wrap}
+.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}
+.self-start{align-self:flex-start}.self-end{align-self:flex-end}.w-full{width:100%}
+.overflow-hidden{overflow:hidden}.text-center{text-align:center}
+/* spacing: 1 unit = 0.25rem = 3.5px */
+.p-1{padding:3.5px}.p-3{padding:10.5px}.p-4{padding:14px}
+.px-3{padding-left:10.5px;padding-right:10.5px}.px-4{padding-left:14px;padding-right:14px}.px-5{padding-left:17.5px;padding-right:17.5px}
+.px-6{padding-left:21px;padding-right:21px}.px-8{padding-left:28px;padding-right:28px}
+.py-0\.5{padding-top:1.75px;padding-bottom:1.75px}.py-1{padding-top:3.5px;padding-bottom:3.5px}.py-2{padding-top:7px;padding-bottom:7px}
+.py-3{padding-top:10.5px;padding-bottom:10.5px}.py-3\.5{padding-top:12.25px;padding-bottom:12.25px}.py-4{padding-top:14px;padding-bottom:14px}
+.py-5{padding-top:17.5px;padding-bottom:17.5px}.py-6{padding-top:21px;padding-bottom:21px}
+.pt-2{padding-top:7px}.pt-3{padding-top:10.5px}.pt-4{padding-top:14px}.pb-3{padding-bottom:10.5px}.pb-4{padding-bottom:14px}.pb-6{padding-bottom:21px}
+.mt-0\.5{margin-top:1.75px}.mt-1{margin-top:3.5px}.mt-2{margin-top:7px}.mt-3{margin-top:10.5px}.mt-4{margin-top:14px}.mt-6{margin-top:21px}.mt-8{margin-top:28px}
+.mb-1{margin-bottom:3.5px}.mb-2{margin-bottom:7px}.mb-3{margin-bottom:10.5px}.mb-4{margin-bottom:14px}.mb-5{margin-bottom:17.5px}
+.mb-6{margin-bottom:21px}.mb-8{margin-bottom:28px}
+.mr-1{margin-right:3.5px}.mr-2{margin-right:7px}.mr-3{margin-right:10.5px}.ml-2{margin-left:7px}.mx-4{margin-left:14px;margin-right:14px}
+.gap-2{gap:7px}.gap-3{gap:10.5px}.gap-4{gap:14px}
+/* sizes */
+.w-2{width:7px}.h-2{height:7px}.w-9{width:31.5px}.h-1{height:3.5px}.w-10{width:35px}.h-8{height:28px}.h-px{height:1px}
+.w-20{width:70px}.h-20{height:70px}.w-28{width:98px}.h-28{height:98px}.w-32{width:112px}.h-32{height:112px}.w-48{width:168px}.h-48{height:168px}
+.w-touch{width:44px}.h-touch{height:44px}
+.min-w-56{min-width:56px}.max-w-250{max-width:250px}
+/* radius (tailwind.config.js borderRadius; rounded-input is NOT defined there -> 0) */
+.rounded-full,.rounded-pill{border-radius:9999px}.rounded-card{border-radius:20px}.rounded-card-lg{border-radius:24px}
+.rounded-button-lg{border-radius:20px}.rounded-input{border-radius:0}
+.border-2{border-width:2px;border-style:solid}
+.border-b-subtle{border-bottom:1px solid #EDEAE6}.border-t-gray100{border-top:1px solid #F3F4F6}
+/* type: tailwind fontSize at rem 14 */
+.text-xs{font-size:10.5px;line-height:14px}.text-sm{font-size:12.25px;line-height:17.5px}.text-base{font-size:14px;line-height:21px}
+.text-lg{font-size:15.75px;line-height:24.5px}.text-xl{font-size:17.5px;line-height:24.5px}.text-2xl{font-size:21px;line-height:28px}
+.text-3xl{font-size:26.25px;line-height:31.5px}.text-4xl{font-size:31.5px;line-height:35px}.text-5xl{font-size:42px;line-height:1}.text-6xl{font-size:52.5px;line-height:1}
+.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}
+/* colors from src/constants/colors.js */
+.bg-surface{background:#F5EDE8}.bg-surface-secondary{background:#EFE7E2}.bg-surface-card{background:#FFFFFF}
+.bg-gray-300{background:#D1D5DB}.bg-border-subtle{background:#EDEAE6}.bg-white-20{background:rgba(255,255,255,.2)}
+.c-primary{color:#2D2A26}.c-secondary{color:#5C5752}.c-tertiary{color:#7A756E}.c-muted{color:#9A958E}.c-white{color:#fff}
+.ph{color:#9CA3AF}
+/* iOS UISwitch (no trackColor passed) */
+.sw{width:51px;height:31px;border-radius:16px;background:#E9E9EA;position:relative;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.disabled{opacity:.5}
+/* caret for edit state */
+.caret{display:inline-block;width:2px;height:1.1em;background:#007AFF;vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* proposal highlight */
+.newmark{outline:2px dashed #E08A00;outline-offset:-1px}
+.calloutpin{position:absolute;right:6px;top:52px;background:#E08A00;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;z-index:5}
+</style></head>
+<body><div class="wrap">
+
+<h1>Quick amounts: current screens and proposal</h1>
+<p class="lead">Every "Current" frame is rebuilt line by line from <code>origin/main</code> at <b>9b5e60ab</b>. Each NativeWind class is turned into CSS with <b>rem = 14px</b> (the NativeWind v4 default, so <code>p-4</code> = 14px and <code>text-base</code> = 14px/21px). Colors come from <code>src/constants/colors.js</code> and the per-file constants. These screens never use the <code>font-sans</code> class, so they draw in the <b>iOS system font</b>, not Nunito. The phone is iOS, light theme, 390×844. Each modal is an iOS page sheet: the top inset is 0 and the bottom inset is 34px. Frames with a scroll view scroll inside the phone.</p>
+
+<!-- ================================================================== -->
+<h2>a. Sleep modal, idle <span class="tag cur">Current</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <!-- Header with drag handle -->
+    <div class="v items-center pt-2 pb-3">
+      <div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl">⚙️</span></div>
+      </div>
+    </div>
+    <!-- SleepStartView -->
+    <div class="v flex-1 items-center justify-center px-6">
+      <div class="v items-center w-full">
+        <div class="v mb-6 py-3 px-5 rounded-full flex-row items-center border-2" style="border-color:#6B5B95;background:transparent">
+          <span class="t text-lg mr-2">🕐</span>
+          <span class="t text-base font-medium" style="color:#6B5B95">Started earlier?</span>
+        </div>
+        <div class="v w-48 h-48 rounded-full items-center justify-center mb-6" style="background:#6B5B95">
+          <span class="t text-4xl">😴</span>
+          <span class="t text-base font-semibold c-white mt-2">Start Sleep</span>
+        </div>
+        <span class="t text-sm c-tertiary mb-6 text-center">Sleep type detected based on time of day</span>
+        <div class="v py-3 px-6 rounded-button-lg" style="background:#E8E4F0">
+          <span class="t text-base font-medium" style="color:#6B5B95">Log Past Sleep</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Built from <code>app/sleep/index.tsx</code> (SleepScreen header + <code>SleepStartView</code>) and <code>src/components/ModalCloseButton.tsx</code>. Colors: <code>SLEEP_PURPLE #6B5B95</code>, <code>SLEEP_PURPLE_MUTED #E8E4F0</code>. The ⚙️ is a 44×44 <code>w-touch h-touch</code> button and opens <code>/sleep/settings</code>.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>b. Sleep Settings <span class="tag cur">Current</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone long">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <!-- Header -->
+    <div class="v items-center px-4 py-3 border-b-subtle">
+      <div class="v w-10 h-1 rounded-full mb-2 bg-gray-300"></div>
+      <span class="t text-lg font-semibold c-primary">Sleep Settings</span>
+    </div>
+    <div class="scroll"><div class="v px-4" style="padding-top:14px;padding-bottom:14px">
+      <!-- Current Goal Display -->
+      <div class="v rounded-card p-4 mb-6" style="background:#E8E4F0">
+        <span class="t text-sm c-secondary mb-1">Daily Goal</span>
+        <span class="t text-3xl font-bold mb-2" style="color:#6B5B95">13.5 hours</span>
+        <span class="t text-sm c-tertiary">Based on AAP/Sleep Foundation guidelines for 6-8 months</span>
+      </div>
+      <!-- Age Group Info -->
+      <div class="v mb-6">
+        <span class="t text-sm font-medium c-secondary mb-2">Baby's Age</span>
+        <div class="v bg-surface-secondary rounded-card p-4">
+          <span class="t text-base font-semibold c-primary mb-1">6-8 months</span>
+          <span class="t text-sm c-tertiary">Recommended: 12–16 hours/day</span>
+          <span class="t text-sm c-tertiary mt-1">2-3 naps per day</span>
+        </div>
+      </div>
+      <!-- Quick Goal Selection -->
+      <div class="v mb-6">
+        <span class="t text-sm font-medium c-secondary mb-3">Quick Select</span>
+        <div class="v flex-row flex-wrap gap-3">
+          <div class="v px-5 py-3 rounded-button-lg bg-surface-secondary"><span class="t text-base font-medium c-primary">11h</span></div>
+          <div class="v px-5 py-3 rounded-button-lg bg-surface-secondary"><span class="t text-base font-medium c-primary">12h</span></div>
+          <div class="v px-5 py-3 rounded-button-lg bg-surface-secondary"><span class="t text-base font-medium c-primary">13h</span></div>
+          <div class="v px-5 py-3 rounded-button-lg bg-surface-secondary"><span class="t text-base font-medium c-primary">14h</span></div>
+          <div class="v px-5 py-3 rounded-button-lg bg-surface-secondary"><span class="t text-base font-medium c-primary">15h</span></div>
+          <div class="v px-5 py-3 rounded-button-lg bg-surface-secondary"><span class="t text-base font-medium c-primary">16h</span></div>
+        </div>
+      </div>
+      <!-- Custom Goal Input -->
+      <div class="v mb-6">
+        <span class="t text-sm font-medium c-secondary mb-3">Custom (hours)</span>
+        <div class="v flex-row items-center gap-3">
+          <div class="v flex-1 bg-surface-secondary rounded-input px-4 py-3"><span class="t text-lg c-primary">13.5</span></div>
+          <div class="v px-6 py-3 rounded-button-lg" style="background:#6B5B95;opacity:.5"><span class="t text-base font-medium c-white">Save</span></div>
+        </div>
+      </div>
+      <!-- Divider -->
+      <div class="v h-px bg-border-subtle mb-6"></div>
+      <!-- Wake Windows -->
+      <span class="t text-sm font-medium c-secondary mb-3">Wake Windows</span>
+      <div class="v bg-surface-card rounded-card overflow-hidden mb-6">
+        <div class="v flex-row items-center py-4 px-4">
+          <div class="v flex-1">
+            <span class="t text-base c-primary">Track wake windows</span>
+            <span class="t text-sm c-tertiary mt-0.5">Show nap countdown on the dashboard</span>
+          </div>
+          <div class="sw"></div>
+        </div>
+      </div>
+      <!-- Day & Night Hours -->
+      <div class="v mb-6">
+        <span class="t text-sm font-medium c-secondary mb-3">Day &amp; Night Hours</span>
+        <div class="v flex-row h-2 rounded-full overflow-hidden mb-4">
+          <div style="flex:6;background:#6B5B95"></div><div style="flex:13;background:#E8E4F0"></div><div style="flex:5;background:#6B5B95"></div>
+        </div>
+        <div class="v mb-4">
+          <div class="v flex-row items-center mb-2"><span class="t text-base mr-2">☀️</span><span class="t text-xs c-tertiary">Day starts at</span></div>
+          <div class="v bg-surface-secondary rounded-input px-4 py-3 self-start"><span class="t text-base font-medium" style="color:#6B5B95">6 AM</span></div>
+        </div>
+        <div class="v mb-3">
+          <div class="v flex-row items-center mb-2"><span class="t text-base mr-2">🌙</span><span class="t text-xs c-tertiary">Night starts at</span></div>
+          <div class="v bg-surface-secondary rounded-input px-4 py-3 self-start"><span class="t text-base font-medium" style="color:#6B5B95">7 PM</span></div>
+        </div>
+        <span class="t text-xs c-tertiary">Night wakings won't show nap suggestions</span>
+      </div>
+      <!-- Nap Continuation -->
+      <div class="v mb-6">
+        <span class="t text-sm font-medium c-secondary mb-3">Nap Continuation</span>
+        <div class="v flex-row gap-2 mb-3">
+          <div class="v flex-1 py-3 items-center rounded-button-lg bg-surface-secondary"><span class="t text-sm font-medium c-primary">10m</span></div>
+          <div class="v flex-1 py-3 items-center rounded-button-lg bg-surface-secondary"><span class="t text-sm font-medium c-primary">15m</span></div>
+          <div class="v flex-1 py-3 items-center rounded-button-lg bg-surface-secondary"><span class="t text-sm font-medium c-primary">20m</span></div>
+          <div class="v flex-1 py-3 items-center rounded-button-lg" style="background:#6B5B95"><span class="t text-sm font-medium c-white">25m</span></div>
+          <div class="v flex-1 py-3 items-center rounded-button-lg bg-surface-secondary"><span class="t text-sm font-medium c-primary">30m</span></div>
+        </div>
+        <span class="t text-xs c-tertiary">If baby goes back to sleep within this time, it counts as the same nap or morning night continuation</span>
+      </div>
+      <div class="v h-8"></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Built from <code>app/sleep/settings.tsx</code>. The <b>whole scroll length</b> is shown. State: baby aged 6-8 months, age-based goal (13.5 h, so no Quick Select chip is selected), wake windows off (the default from <code>getDefaultWakeWindowConfig</code>), one caregiver, defaults 6 AM / 7 PM / 25m. Note: this header has <b>no close button and no baby name</b>, only a drag handle and the title. The inputs use <code>rounded-input</code>, which <code>tailwind.config.js</code> does not define, so their corners really are square.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>c. Feeding modal, Bottle tab <span class="tag cur">Current</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Feeding</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch"></div>
+      </div>
+    </div>
+    <!-- Tab bar -->
+    <div class="v px-4 mb-4">
+      <div class="v flex-row rounded-card-lg p-1" style="background:#F5F2F0">
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card"><span class="t text-lg mr-1">🤱</span><span class="t text-sm font-semibold" style="color:#8CB369">Breastfeed</span></div>
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card" style="background:#8CB369"><span class="t text-lg mr-1">🍼</span><span class="t text-sm font-semibold" style="color:#fff">Bottle</span></div>
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card"><span class="t text-lg mr-1">🥣</span><span class="t text-sm font-semibold" style="color:#8CB369">Solid Food</span></div>
+      </div>
+    </div>
+    <!-- BottleForm -->
+    <div class="scroll"><div class="v px-6 pb-6">
+      <div class="v items-center mt-2 mb-4">
+        <div class="v w-20 h-20 rounded-full items-center justify-center" style="background:#F5F2F0"><span class="t text-4xl">🍼</span></div>
+      </div>
+      <div class="v mb-5">
+        <span class="t text-base font-semibold c-primary mb-3">What's in the bottle?</span>
+        <div class="v flex-row gap-3">
+          <div class="v flex-1 items-center py-4 rounded-card-lg" style="background:#F5F2F0"><span class="t text-3xl mb-2">🤱</span><span class="t text-base font-medium" style="color:#2D2A26">Breast Milk</span></div>
+          <div class="v flex-1 items-center py-4 rounded-card-lg" style="background:#F5F2F0"><span class="t text-3xl mb-2">🧪</span><span class="t text-base font-medium" style="color:#2D2A26">Formula</span></div>
+        </div>
+      </div>
+      <div class="v mb-5">
+        <div class="v flex-row items-center justify-between mb-3">
+          <span class="t text-base font-semibold c-primary">Amount</span>
+          <div class="v flex-row rounded-pill p-1" style="background:#F5F2F0">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#8CB369">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#8CB369"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v flex-row items-center rounded-card-lg px-4 py-3 mb-3" style="background:#FFFFFF">
+          <span class="t flex-1 text-2xl font-semibold text-center ph">0</span>
+          <span class="t text-lg font-medium ml-2" style="color:#8CB369">ml</span>
+        </div>
+        <span class="t text-sm c-secondary mb-2">Quick Amounts</span>
+        <div class="v flex-row flex-wrap gap-2 qa-bottle">
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">30</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">60</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">90</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">120</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">150</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">180</span></div>
+        </div>
+      </div>
+      <div class="v mb-4">
+        <span class="t text-base font-semibold c-primary mb-3">Notes</span>
+        <div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:60px"><span class="t text-base ph">Add notes (optional)</span></div>
+      </div>
+      <div class="v items-center mt-4 mb-6">
+        <div class="v py-3 px-6 rounded-button-lg" style="background:#F5F2F0"><span class="t text-base font-medium" style="color:#8CB369">Log Past Bottle Feeding</span></div>
+      </div>
+    </div></div>
+    <!-- Bottom Save Button -->
+    <div class="v px-6 pb-6 pt-3 bg-surface border-t-gray100">
+      <div class="v py-4 rounded-button-lg items-center" style="background:#8CB369"><span class="t text-lg font-semibold c-white">Log Bottle Feeding</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Built from <code>app/feeding/index.tsx</code>: the header, <code>TabButton</code>, <code>BottleForm</code>, <code>ContentTypeButton</code>, <code>UnitToggle</code> and <code>QuickAmountButton</code>. State: empty form, unit ml. The chips are <code>min-w-[56px]</code> with a 7px gap. Six of them do not fit in 348px, so <b>180 wraps to a second row</b> in the real app too. The content is taller than the screen, so <b>scroll inside the frame</b> to reach Notes and "Log Past Bottle Feeding". The Save bar stays pinned. The Bottle tab has no ⚙️; its right side is an empty 44px spacer.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>d. Pumping modal <span class="tag cur">Current</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch"></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6">
+      <!-- SideSelectionView -->
+      <div class="v items-center w-full">
+        <div class="v w-32 h-32 rounded-full items-center justify-center mb-8" style="background:#E8EDF5"><span class="t text-6xl">🫙</span></div>
+        <span class="t text-2xl font-bold c-primary mb-2">Start Pumping</span>
+        <span class="t text-base c-secondary mb-6 text-center">Select a side to start the timer</span>
+        <div class="v mb-6 py-3 px-5 rounded-full flex-row items-center border-2" style="border-color:#7B9BC9;background:transparent">
+          <span class="t text-lg mr-2">🕐</span><span class="t text-base font-medium" style="color:#7B9BC9">Started earlier?</span>
+        </div>
+        <div class="v flex-row gap-4 mb-6 w-full">
+          <div class="v flex-1 items-center py-6 rounded-card-lg" style="background:#E8EDF5">
+            <span class="t text-4xl font-bold mb-2" style="color:#7B9BC9">L</span>
+            <span class="t text-base font-medium mb-1" style="color:#5A7AA8">Left Side</span>
+          </div>
+          <div class="v flex-1 items-center py-6 rounded-card-lg" style="background:#7B9BC9">
+            <span class="t text-4xl font-bold mb-2" style="color:#fff">R</span>
+            <span class="t text-base font-medium mb-1" style="color:#fff">Right Side</span>
+            <div class="v bg-white-20 px-3 py-1 rounded-pill mt-2"><span class="t text-xs font-semibold c-white">Suggested</span></div>
+          </div>
+        </div>
+        <div class="v py-4 px-8 rounded-button-lg" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">Both Sides</span></div>
+        <div class="v flex-row items-center mt-8">
+          <div class="v w-2 h-2 rounded-full mr-2" style="background:#7B9BC9"></div>
+          <span class="t text-sm c-tertiary">Right is suggested based on your last session</span>
+        </div>
+        <div class="v mt-8 py-3 px-6 rounded-button-lg" style="background:#E8EDF5"><span class="t text-base font-medium" style="color:#7B9BC9">Log Past Pumping</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Built from <code>app/pumping/index.tsx</code>: the header, <code>SideSelectionView</code> and <code>SideStartButton</code>. State: last session was Left, so Right is suggested. Colors: <code>PUMPING_BLUE #7B9BC9</code>, <code>_MUTED #E8EDF5</code>, <code>_DARK #5A7AA8</code>. These differ from the <code>ACTIVITY.pumping</code> token #6B99B0. The idle screen has <b>no volume field and no quick amounts</b>. Those appear only after Stop (next frame).</div>
+</div>
+
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch"></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6">
+      <!-- VolumeInputView -->
+      <div class="v items-center w-full">
+        <div class="v w-20 h-20 rounded-full items-center justify-center mb-6" style="background:#E8EDF5"><span class="t text-4xl">🫙</span></div>
+        <span class="t text-2xl font-bold c-primary mb-2">How much did you pump?</span>
+        <span class="t text-base c-secondary mb-8 text-center">Enter the volume pumped</span>
+        <div class="v mb-4">
+          <div class="v flex-row rounded-pill p-1" style="background:#E8EDF5">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#7B9BC9">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#7B9BC9"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v flex-row items-center rounded-card-lg px-4 py-3 mb-4 w-full max-w-250" style="background:#E8EDF5">
+          <span class="t flex-1 text-3xl font-semibold text-center ph">0</span>
+          <span class="t text-lg font-medium ml-2" style="color:#7B9BC9">ml</span>
+        </div>
+        <span class="t text-sm c-secondary mb-2">Quick Amounts</span>
+        <div class="v flex-row flex-wrap gap-2 justify-center mb-6">
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">30</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">60</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">90</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">120</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">150</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">180</span></div>
+        </div>
+        <div class="v flex-row gap-4 w-full">
+          <div class="v flex-1 py-4 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">Cancel</span></div>
+          <div class="v flex-1 py-4 rounded-button-lg items-center" style="background:#7B9BC9;opacity:.5"><span class="t text-base font-semibold c-white">Save</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Also from <code>app/pumping/index.tsx</code> (<code>VolumeInputView</code>, <code>UnitToggle</code>, <code>QuickAmountButton</code>). This is the screen after tapping Stop, and it is where the pumping quick amounts live. Save stays dimmed until there is an amount. The field has <code>autoFocus</code>, so the keyboard opens over the bottom part. It is drawn dismissed here (tapping the drag handle dismisses it).</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>e. Feeding header with ⚙️ <span class="tag new">Proposed</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Feeding</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full newmark"><span class="t text-xl">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v px-4 mb-4">
+      <div class="v flex-row rounded-card-lg p-1" style="background:#F5F2F0">
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card"><span class="t text-lg mr-1">🤱</span><span class="t text-sm font-semibold" style="color:#8CB369">Breastfeed</span></div>
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card" style="background:#8CB369"><span class="t text-lg mr-1">🍼</span><span class="t text-sm font-semibold" style="color:#fff">Bottle</span></div>
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card"><span class="t text-lg mr-1">🥣</span><span class="t text-sm font-semibold" style="color:#8CB369">Solid Food</span></div>
+      </div>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+      <div class="v items-center mt-2 mb-4">
+        <div class="v w-20 h-20 rounded-full items-center justify-center" style="background:#F5F2F0"><span class="t text-4xl">🍼</span></div>
+      </div>
+      <div class="v mb-5">
+        <span class="t text-base font-semibold c-primary mb-3">What's in the bottle?</span>
+        <div class="v flex-row gap-3">
+          <div class="v flex-1 items-center py-4 rounded-card-lg" style="background:#F5F2F0"><span class="t text-3xl mb-2">🤱</span><span class="t text-base font-medium" style="color:#2D2A26">Breast Milk</span></div>
+          <div class="v flex-1 items-center py-4 rounded-card-lg" style="background:#F5F2F0"><span class="t text-3xl mb-2">🧪</span><span class="t text-base font-medium" style="color:#2D2A26">Formula</span></div>
+        </div>
+      </div>
+      <div class="v mb-5">
+        <div class="v flex-row items-center justify-between mb-3">
+          <span class="t text-base font-semibold c-primary">Amount</span>
+          <div class="v flex-row rounded-pill p-1" style="background:#F5F2F0">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#8CB369">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#8CB369"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v flex-row items-center rounded-card-lg px-4 py-3 mb-3" style="background:#FFFFFF">
+          <span class="t flex-1 text-2xl font-semibold text-center ph">0</span>
+          <span class="t text-lg font-medium ml-2" style="color:#8CB369">ml</span>
+        </div>
+        <span class="t text-sm c-secondary mb-2">Quick Amounts</span>
+        <div class="v flex-row flex-wrap gap-2">
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">30</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">60</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">90</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">120</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">150</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">180</span></div>
+        </div>
+      </div>
+      <div class="v mb-4">
+        <span class="t text-base font-semibold c-primary mb-3">Notes</span>
+        <div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:60px"><span class="t text-base ph">Add notes (optional)</span></div>
+      </div>
+      <div class="v items-center mt-4 mb-6">
+        <div class="v py-3 px-6 rounded-button-lg" style="background:#F5F2F0"><span class="t text-base font-medium" style="color:#8CB369">Log Past Bottle Feeding</span></div>
+      </div>
+    </div></div>
+    <div class="v px-6 pb-6 pt-3 bg-surface border-t-gray100">
+      <div class="v py-4 rounded-button-lg items-center" style="background:#8CB369"><span class="t text-lg font-semibold c-white">Log Bottle Feeding</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>The only change from frame c:</b> the empty <code>&lt;View className="w-touch" /&gt;</code> becomes the Sleep modal's ⚙️ <code>Pressable</code> (same 44×44 round touch target, same <code>text-xl</code> emoji). The dashed outline marks the new button and is not part of the design. Since it sits in the shared header, it shows on all three tabs.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>f. Feeding Settings <span class="tag new">Proposed</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center px-4 py-3 border-b-subtle">
+      <div class="v w-10 h-1 rounded-full mb-2 bg-gray-300"></div>
+      <span class="t text-lg font-semibold c-primary">Feeding Settings</span>
+    </div>
+    <div class="scroll"><div class="v px-4" style="padding-top:14px;padding-bottom:14px">
+      <span class="t text-sm font-medium c-secondary mb-3">Quick Amounts</span>
+      <div class="v bg-surface-card rounded-card overflow-hidden mb-3">
+        <div class="v flex-row items-center py-4 px-4">
+          <div class="v flex-1">
+            <span class="t text-base c-primary">Bottle</span>
+            <span class="t text-sm c-tertiary mt-0.5">Tap an amount to change it</span>
+          </div>
+          <div class="v flex-row rounded-pill p-1" style="background:#F5F2F0">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#8CB369">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#8CB369"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v h-px bg-border-subtle mx-4"></div>
+        <div class="v px-4 pt-4 pb-3">
+          <div class="v flex-row flex-wrap gap-2">
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">30</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">60</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#8CB369"><span class="t text-base font-semibold" style="color:#fff">90</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">120</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">150</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">180</span></div>
+          </div>
+        </div>
+        <!-- inline edit row: same pattern as the wake-window slot editor in sleep/settings.tsx -->
+        <div class="v px-4 py-3 bg-surface-secondary">
+          <div class="v flex-row items-center gap-2">
+            <div class="v flex-1 flex-row items-center bg-surface-card rounded-input px-3 py-2"><span class="t text-sm c-primary">90<span class="caret"></span></span><span class="t text-sm c-tertiary" style="margin-left:auto">ml</span></div>
+            <div class="v px-4 py-2 rounded-button-lg" style="background:#8CB369"><span class="t text-sm font-medium c-white">Save</span></div>
+          </div>
+        </div>
+        <div class="v px-4 py-3 items-center"><span class="t text-sm font-medium" style="color:#8CB369">Reset to defaults</span></div>
+      </div>
+      <span class="t text-xs c-tertiary mb-6">ml and oz amounts are saved separately. Saved on this phone only.</span>
+      <div class="v h-8"></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">The header, scroll padding, section label (<code>text-sm font-medium</code>, secondary color), white card (<code>bg-surface-card rounded-card</code>), row, divider and the gray inline edit strip with Save all copy the Sleep Settings code (the wake-window slot editor). The chips are the Bottle tab's <code>QuickAmountButton</code>, unchanged. Shown: the user tapped <b>90</b>. It turns selected and the number field opens below, focused. New copy: "Feeding Settings", "Bottle", "Tap an amount to change it", "Reset to defaults" and the note. "Quick Amounts" reuses the existing <code>feeding.quickAmounts</code> string.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>g. Pumping: header ⚙️ and Pumping Settings <span class="tag new">Proposed</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full newmark"><span class="t text-xl">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6">
+      <div class="v items-center w-full">
+        <div class="v w-32 h-32 rounded-full items-center justify-center mb-8" style="background:#E8EDF5"><span class="t text-6xl">🫙</span></div>
+        <span class="t text-2xl font-bold c-primary mb-2">Start Pumping</span>
+        <span class="t text-base c-secondary mb-6 text-center">Select a side to start the timer</span>
+        <div class="v mb-6 py-3 px-5 rounded-full flex-row items-center border-2" style="border-color:#7B9BC9;background:transparent">
+          <span class="t text-lg mr-2">🕐</span><span class="t text-base font-medium" style="color:#7B9BC9">Started earlier?</span>
+        </div>
+        <div class="v flex-row gap-4 mb-6 w-full">
+          <div class="v flex-1 items-center py-6 rounded-card-lg" style="background:#E8EDF5">
+            <span class="t text-4xl font-bold mb-2" style="color:#7B9BC9">L</span>
+            <span class="t text-base font-medium mb-1" style="color:#5A7AA8">Left Side</span>
+          </div>
+          <div class="v flex-1 items-center py-6 rounded-card-lg" style="background:#7B9BC9">
+            <span class="t text-4xl font-bold mb-2" style="color:#fff">R</span>
+            <span class="t text-base font-medium mb-1" style="color:#fff">Right Side</span>
+            <div class="v bg-white-20 px-3 py-1 rounded-pill mt-2"><span class="t text-xs font-semibold c-white">Suggested</span></div>
+          </div>
+        </div>
+        <div class="v py-4 px-8 rounded-button-lg" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">Both Sides</span></div>
+        <div class="v flex-row items-center mt-8">
+          <div class="v w-2 h-2 rounded-full mr-2" style="background:#7B9BC9"></div>
+          <span class="t text-sm c-tertiary">Right is suggested based on your last session</span>
+        </div>
+        <div class="v mt-8 py-3 px-6 rounded-button-lg" style="background:#E8EDF5"><span class="t text-base font-medium" style="color:#7B9BC9">Log Past Pumping</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">The only change from frame d: the right-hand <code>w-touch</code> spacer becomes the same ⚙️ button. The dashed outline only marks it.</div>
+</div>
+
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center px-4 py-3 border-b-subtle">
+      <div class="v w-10 h-1 rounded-full mb-2 bg-gray-300"></div>
+      <span class="t text-lg font-semibold c-primary">Pumping Settings</span>
+    </div>
+    <div class="scroll"><div class="v px-4" style="padding-top:14px;padding-bottom:14px">
+      <span class="t text-sm font-medium c-secondary mb-3">Quick Amounts</span>
+      <div class="v bg-surface-card rounded-card overflow-hidden mb-3">
+        <div class="v flex-row items-center py-4 px-4">
+          <div class="v flex-1">
+            <span class="t text-base c-primary">Pumped amount</span>
+            <span class="t text-sm c-tertiary mt-0.5">Tap an amount to change it</span>
+          </div>
+          <div class="v flex-row rounded-pill p-1" style="background:#E8EDF5">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#7B9BC9">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#7B9BC9"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v h-px bg-border-subtle mx-4"></div>
+        <div class="v px-4 pt-4 pb-3">
+          <div class="v flex-row flex-wrap gap-2">
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">30</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">60</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">90</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#7B9BC9"><span class="t text-base font-semibold" style="color:#fff">120</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">150</span></div>
+            <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">180</span></div>
+          </div>
+        </div>
+        <div class="v px-4 py-3 bg-surface-secondary">
+          <div class="v flex-row items-center gap-2">
+            <div class="v flex-1 flex-row items-center bg-surface-card rounded-input px-3 py-2"><span class="t text-sm c-primary">120<span class="caret"></span></span><span class="t text-sm c-tertiary" style="margin-left:auto">ml</span></div>
+            <div class="v px-4 py-2 rounded-button-lg" style="background:#7B9BC9"><span class="t text-sm font-medium c-white">Save</span></div>
+          </div>
+        </div>
+        <div class="v px-4 py-3 items-center"><span class="t text-sm font-medium" style="color:#7B9BC9">Reset to defaults</span></div>
+      </div>
+      <span class="t text-xs c-tertiary mb-6">ml and oz amounts are saved separately. Saved on this phone only.</span>
+      <div class="v h-8"></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Same pattern as Feeding Settings, using the pumping screen's own colors (<code>PUMPING_BLUE</code> / <code>_MUTED</code>) and its own <code>QuickAmountButton</code> style. These chips feed the "How much did you pump?" screen (frame d, right). Shown: <b>120</b> being edited.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>h. Bottle tab after the change <span class="tag new">Proposed</span></h2>
+<div class="row">
+<div class="fig">
+<div class="phone">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Feeding</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v px-4 mb-4">
+      <div class="v flex-row rounded-card-lg p-1" style="background:#F5F2F0">
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card"><span class="t text-lg mr-1">🤱</span><span class="t text-sm font-semibold" style="color:#8CB369">Breastfeed</span></div>
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card" style="background:#8CB369"><span class="t text-lg mr-1">🍼</span><span class="t text-sm font-semibold" style="color:#fff">Bottle</span></div>
+        <div class="v flex-1 flex-row items-center justify-center py-3 rounded-card"><span class="t text-lg mr-1">🥣</span><span class="t text-sm font-semibold" style="color:#8CB369">Solid Food</span></div>
+      </div>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+      <div class="v items-center mt-2 mb-4">
+        <div class="v w-20 h-20 rounded-full items-center justify-center" style="background:#F5F2F0"><span class="t text-4xl">🍼</span></div>
+      </div>
+      <div class="v mb-5">
+        <span class="t text-base font-semibold c-primary mb-3">What's in the bottle?</span>
+        <div class="v flex-row gap-3">
+          <div class="v flex-1 items-center py-4 rounded-card-lg" style="background:#8CB369"><span class="t text-3xl mb-2">🤱</span><span class="t text-base font-medium" style="color:#fff">Breast Milk</span></div>
+          <div class="v flex-1 items-center py-4 rounded-card-lg" style="background:#F5F2F0"><span class="t text-3xl mb-2">🧪</span><span class="t text-base font-medium" style="color:#2D2A26">Formula</span></div>
+        </div>
+      </div>
+      <div class="v mb-5">
+        <div class="v flex-row items-center justify-between mb-3">
+          <span class="t text-base font-semibold c-primary">Amount</span>
+          <div class="v flex-row rounded-pill p-1" style="background:#F5F2F0">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#8CB369">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#8CB369"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v flex-row items-center rounded-card-lg px-4 py-3 mb-3" style="background:#FFFFFF">
+          <span class="t flex-1 text-2xl font-semibold text-center" style="color:#2D2A26">40</span>
+          <span class="t text-lg font-medium ml-2" style="color:#8CB369">ml</span>
+        </div>
+        <span class="t text-sm c-secondary mb-2">Quick Amounts</span>
+        <div class="v flex-row flex-wrap gap-2">
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">10</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">20</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">30</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#8CB369"><span class="t text-base font-semibold" style="color:#fff">40</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">50</span></div>
+          <div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">60</span></div>
+        </div>
+      </div>
+      <div class="v mb-4">
+        <span class="t text-base font-semibold c-primary mb-3">Notes</span>
+        <div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:60px"><span class="t text-base ph">Add notes (optional)</span></div>
+      </div>
+      <div class="v items-center mb-4">
+        <span class="t text-sm c-secondary">40 ml = 1.4 oz</span>
+      </div>
+      <div class="v items-center mt-4 mb-6">
+        <div class="v py-3 px-6 rounded-button-lg" style="background:#F5F2F0"><span class="t text-base font-medium" style="color:#8CB369">Log Past Bottle Feeding</span></div>
+      </div>
+    </div></div>
+    <div class="v px-6 pb-6 pt-3 bg-surface border-t-gray100">
+      <div class="v py-4 rounded-button-lg items-center" style="background:#8CB369"><span class="t text-lg font-semibold c-white">Log Bottle Feeding</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Same <code>BottleForm</code> layout. Only the chip values change, and they now come from settings: <b>10, 20, 30, 40, 50, 60</b>. Shown after tapping Breast Milk and then 40. The existing amount preview line appears. The chips still wrap 5 + 1, because each one is at least 56px wide.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>i. Option B: start + step <span class="tag new">Proposed, alternative</span></h2>
+<div class="row">
+<div class="fig small">
+<div style="width:390px;margin:0 10px;background:#F5EDE8;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.12)">
+  <div class="sheet" style="position:relative;top:auto;padding-bottom:0;border-radius:0">
+    <div class="v px-4" style="padding-top:14px;padding-bottom:14px">
+      <span class="t text-sm font-medium c-secondary mb-3">Quick Amounts</span>
+      <div class="v bg-surface-card rounded-card overflow-hidden mb-3">
+        <div class="v flex-row items-center py-4 px-4">
+          <span class="t flex-1 text-base c-primary">Start at</span>
+          <div class="v flex-row items-center gap-2">
+            <div class="v w-touch h-touch rounded-full items-center justify-center stepbtn" data-k="start" data-d="-1" style="background:#F5F2F0;cursor:pointer"><span class="t text-xl font-semibold" style="color:#8CB369">−</span></div>
+            <span class="t text-base font-semibold c-primary text-center" style="min-width:64px" id="startv">30 ml</span>
+            <div class="v w-touch h-touch rounded-full items-center justify-center stepbtn" data-k="start" data-d="1" style="background:#F5F2F0;cursor:pointer"><span class="t text-xl font-semibold" style="color:#8CB369">+</span></div>
+          </div>
+        </div>
+        <div class="v h-px bg-border-subtle mx-4"></div>
+        <div class="v flex-row items-center py-4 px-4">
+          <span class="t flex-1 text-base c-primary">Step</span>
+          <div class="v flex-row items-center gap-2">
+            <div class="v w-touch h-touch rounded-full items-center justify-center stepbtn" data-k="step" data-d="-1" style="background:#F5F2F0;cursor:pointer"><span class="t text-xl font-semibold" style="color:#8CB369">−</span></div>
+            <span class="t text-base font-semibold c-primary text-center" style="min-width:64px" id="stepv">30 ml</span>
+            <div class="v w-touch h-touch rounded-full items-center justify-center stepbtn" data-k="step" data-d="1" style="background:#F5F2F0;cursor:pointer"><span class="t text-xl font-semibold" style="color:#8CB369">+</span></div>
+          </div>
+        </div>
+        <div class="v h-px bg-border-subtle mx-4"></div>
+        <div class="v px-4 pt-4 pb-4">
+          <span class="t text-sm c-secondary mb-2">Preview</span>
+          <div class="v flex-row flex-wrap gap-2" id="preview"></div>
+        </div>
+        <div class="v px-4 pb-3 items-center"><span class="t text-sm font-medium" style="color:#8CB369;cursor:pointer" id="resetB">Reset to defaults</span></div>
+      </div>
+      <span class="t text-xs c-tertiary">ml and oz amounts are saved separately. Saved on this phone only.</span>
+    </div>
+  </div>
+</div>
+<div class="cap">This one works: tap − / + to change the start (steps of 5 ml, from 5 to 300) or the step (steps of 5 ml, from 5 to 60). The preview redraws the six Bottle chips. It replaces the six chips plus the inline editor in frame f with two steppers. It is less flexible (always evenly spaced) but quicker to set.</div>
+</div>
+</div>
+
+</div>
+<script>
+(function(){
+  var s={start:30,step:30};
+  var lim={start:[5,300],step:[5,60]};
+  function chip(n){return '<div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#F5F2F0"><span class="t text-base font-semibold" style="color:#8CB369">'+n+'</span></div>';}
+  function render(){
+    document.getElementById('startv').textContent=s.start+' ml';
+    document.getElementById('stepv').textContent=s.step+' ml';
+    var h='';for(var i=0;i<6;i++)h+=chip(s.start+i*s.step);
+    document.getElementById('preview').innerHTML=h;
+  }
+  document.querySelectorAll('.stepbtn').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-k'),d=+b.getAttribute('data-d');
+      s[k]=Math.min(lim[k][1],Math.max(lim[k][0],s[k]+d*5));render();
+    });
+  });
+  document.getElementById('resetB').addEventListener('click',function(){s={start:30,step:30};render();});
+  render();
+})();
+</script>
+</body></html>
