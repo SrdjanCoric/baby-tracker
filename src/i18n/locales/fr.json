@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Non renseignée",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "delete": "Supprimer",
@@ -695,7 +696,21 @@
     "timerRunningMessage": "Veuillez arrêter le chronomètre en cours avant de changer de bébé. Le chronomètre actif sera enregistré pour le bébé actuel.",
     "stopAndSwitch": "Arrêter et changer"
   },
+  "quickAmounts": {
+    "feedingSettings": "Réglages des repas",
+    "pumpingSettings": "Réglages du tire-lait",
+    "title": "Quantités prédéfinies",
+    "bottleAmount": "Biberon",
+    "pumpedAmount": "Quantité tirée",
+    "tapToChange": "Touchez une quantité pour la modifier",
+    "reset": "Rétablir les valeurs par défaut",
+    "deviceHint": "Les quantités en ml et en oz sont enregistrées séparément, uniquement sur ce téléphone.",
+    "invalidMl": "Saisissez un nombre entier de 1 à 500 ml.",
+    "invalidOz": "Saisissez une quantité entre 0,5 et 16 oz, par pas de 0,5.",
+    "duplicate": "Cette quantité figure déjà dans la liste."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Réglages",
     "preferences": "Préférences",
     "data": "Données",

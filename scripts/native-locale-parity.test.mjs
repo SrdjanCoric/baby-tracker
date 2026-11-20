@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath, URL } from "node:url";
 
 const SCRIPT = fileURLToPath(new URL("./check-native-locale-parity.mjs", import.meta.url));
-const LOCALES = ["en", "sr", "es", "es-ES", "fr", "pt-PT", "pt-BR", "de", "it"];
+const LOCALES = ["en", "sr", "es", "es-ES", "fr", "pt-PT", "pt-BR", "de", "it", "nb"];
 
 function scaffold({ keys, omit = {}, swift = null, extraLocaleFiles = {} }) {
   const root = mkdtempSync(join(tmpdir(), "native-locale-"));
@@ -41,7 +41,7 @@ function run({ stringsDir, targetsDir }) {
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
-test("passes when every referenced key resolves in all nine locales", () => {
+test("passes when every referenced key resolves in all shipped locales", () => {
   const fixture = scaffold({ keys: ["start", "pause", "confirmInSofiBaby"] });
   try {
     const { status } = run(fixture);
@@ -105,7 +105,7 @@ test("fails when a shipped locale file is absent entirely", () => {
   }
 });
 
-test("every string the shipped Watch and widget sources reference resolves in all nine locales", () => {
+test("every string the shipped Watch and widget sources reference resolves in all shipped locales", () => {
   const result = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8" });
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
 });

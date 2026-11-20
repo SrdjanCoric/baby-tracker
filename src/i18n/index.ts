@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import * as Localization from "expo-localization";
+import { getDeviceLanguage } from "./device-language";
+import nb from "./locales/nb.json";
 import en from "./locales/en.json";
 import sr from "./locales/sr.json";
 import es from "./locales/es.json";
@@ -13,6 +14,7 @@ import it from "./locales/it.json";
 
 const resources = {
   en: { translation: en },
+  nb: { translation: nb },
   sr: { translation: sr },
   es: { translation: es },
   "es-ES": { translation: esES },
@@ -25,7 +27,7 @@ const resources = {
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: Localization.getLocales()[0]?.languageCode ?? "en",
+  lng: getDeviceLanguage(),
   fallbackLng: "en",
   interpolation: {
     escapeValue: false,

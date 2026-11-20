@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Nije podešeno",
     "save": "Sačuvaj",
     "cancel": "Otkaži",
     "delete": "Obriši",
@@ -716,7 +717,21 @@
     "timerRunningMessage": "Molimo zaustavite trenutni tajmer pre promene bebe. Aktivni tajmer će biti sačuvan za trenutnu bebu.",
     "stopAndSwitch": "Zaustavi i promeni"
   },
+  "quickAmounts": {
+    "feedingSettings": "Podešavanja hranjenja",
+    "pumpingSettings": "Podešavanja izmlazanja",
+    "title": "Brzi izbor količine",
+    "bottleAmount": "Flašica",
+    "pumpedAmount": "Izmlazana količina",
+    "tapToChange": "Dodirnite količinu da je promenite",
+    "reset": "Vrati podrazumevane vrednosti",
+    "deviceHint": "Količine u ml i oz čuvaju se odvojeno. Čuvaju se samo na ovom telefonu.",
+    "invalidMl": "Unesite ceo broj od 1 do 500 ml.",
+    "invalidOz": "Unesite od 0,5 do 16 oz u koracima od 0,5.",
+    "duplicate": "Ova količina je već na listi."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Podešavanja",
     "preferences": "Podešavanja",
     "data": "Podaci",

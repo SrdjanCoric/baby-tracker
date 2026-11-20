@@ -50,6 +50,7 @@ const LANGUAGE_OPTIONS: LanguageOptionConfig[] = [
     value: "it",
     icon: "\u{1F1EE}\u{1F1F9}",
   },
+  { value: "nb", icon: "🇳🇴" },
 ];
 
 const LANGUAGE_LABELS = {
@@ -63,6 +64,7 @@ const LANGUAGE_LABELS = {
   "pt-BR": { label: "settings.portugueseBR", description: "Português (Brasil)" },
   de: { label: "settings.german", description: "Deutsch" },
   it: { label: "settings.italian", description: "Italiano" },
+  nb: { label: "settings.norwegian", description: "Norsk" },
 } as const;
 
 export default function LanguageSettingsScreen() {
@@ -88,7 +90,7 @@ export default function LanguageSettingsScreen() {
       <ScrollView className="flex-1 px-4 py-4">
         <View className="bg-surface-secondary dark:bg-surface-dark-secondary rounded-card p-4 mb-6">
           <Text className="text-sm text-content-secondary dark:text-content-dark-secondary mb-1">
-            {resolvedLanguage === "sr" ? "Srpski" : resolvedLanguage === "es" ? "Español (Latinoamérica)" : resolvedLanguage === "es-ES" ? "Español (España)" : resolvedLanguage === "fr" ? "Français" : resolvedLanguage === "pt-BR" ? "Português (Brasil)" : resolvedLanguage === "pt-PT" ? "Português (Portugal)" : resolvedLanguage === "de" ? "Deutsch" : resolvedLanguage === "it" ? "Italiano" : "English"}
+            {LANGUAGE_LABELS[resolvedLanguage].description}
           </Text>
         </View>
 

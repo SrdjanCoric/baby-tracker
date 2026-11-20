@@ -1,3 +1,5 @@
+import Settings from "./settings";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React from "react";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react-native";
 import { Alert, Platform } from "react-native";
@@ -218,6 +220,32 @@ describe("FeedingScreen", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it("shows the saved feeding amounts for the current unit", async () => {
+    await AsyncStorage.setItem("@quick_amounts/feeding/ml", JSON.stringify([10, 20, 40, 80, 100, 150]));
+    const ui = render(<FeedingScreen />);
+    fireEvent.press(ui.getByText("Bottle"));
+    expect(await ui.findByText("10")).toBeTruthy();
+    const settings = render(<Settings />);
+    const chip = await settings.findByRole("button", { name: "10 ml" });
+    fireEvent.press(chip);
+    fireEvent.changeText(settings.getByTestId("amount-input"), "15");
+    fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
+    await waitFor(() => expect(settings.queryByTestId("amount-input")).toBeNull());
+    settings.unmount();
+    expect(ui.getByText("15")).toBeTruthy();
+    expect(ui.queryByText("10")).toBeNull();
+    await AsyncStorage.removeItem("@quick_amounts/feeding/ml");
+  });
+
+  it("opens Feeding Settings from each tab", () => {
+    const ui = render(<FeedingScreen />);
+    for (const label of ["Breast", "Bottle", "Solids"]) {
+      fireEvent.press(ui.getByText(label));
+      fireEvent.press(ui.getByTestId("settings-button"));
+    }
+    expect(mockPush.mock.calls).toEqual(Array(3).fill(["/feeding/settings"]));
   });
 
   describe("running timer elapsed", () => {

@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath, URL } from "node:url";
 
 const SCRIPT = fileURLToPath(new URL("./generate-native-strings.mjs", import.meta.url));
-const LOCALES = ["en", "sr", "es", "es-ES", "fr", "pt-PT", "pt-BR", "de", "it"];
+const LOCALES = ["en", "sr", "es", "es-ES", "fr", "pt-PT", "pt-BR", "de", "it", "nb"];
 
 function scaffold(entriesByLocale) {
   const root = mkdtempSync(join(tmpdir(), "native-gen-"));
@@ -148,6 +148,22 @@ test("resolves the language once per lookup rather than rebuilding the suite", (
     const allocations = generated.match(/UserDefaults\(suiteName:/g) ?? [];
     assert.equal(allocations.length, 1);
     assert.match(generated, /static let defaults/);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("resolves Norwegian language variants to Bokmål and supplies both count forms", () => {
+  const fixture = scaffold((locale) => ({
+    napsCount: locale === "nb" ? { one: "%d lur", other: "%d lurer" } : { one: "%d nap", other: "%d naps" },
+  }));
+  try {
+    assert.equal(run(fixture).status, 0);
+    const generated = readFileSync(join(fixture.outDir, "GeneratedStrings.swift"), "utf8");
+    assert.match(generated, /case "nb", "no", "nn": return "nb"/);
+    assert.match(generated, /"nb": \[\s*"napsCount": \["one": "%d lur", "other": "%d lurer"\]/);
+    const rule = generated.slice(generated.indexOf("func pluralCategory"), generated.indexOf("static func p("));
+    assert.match(rule, /default:\s+return n == 1 \? "one" : "other"/);
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
   }

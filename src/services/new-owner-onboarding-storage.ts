@@ -24,6 +24,7 @@ const VALID_LANGUAGES: LanguageCode[] = [
   "pt-BR",
   "de",
   "it",
+  "nb",
   "system",
 ];
 const FIRST_ACTIVITY_TYPES: FirstActivityType[] = [

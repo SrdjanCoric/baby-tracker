@@ -65,17 +65,22 @@ export default function EditPumpingScreen() {
       const storedStart = new Date(pumping.startedAt);
       const storedDuration =
         pumping.durationSeconds ??
-        calculateActiveDurationSeconds(
+        (pumping.endedAt ? calculateActiveDurationSeconds(
           storedStart,
-          pumping.endedAt ? new Date(pumping.endedAt) : new Date(),
+          new Date(pumping.endedAt),
           getEditablePausedSeconds(pumping)
-        );
+        ) : 0);
       const storedSidesForm = initialSideDurationForm({
         side: pumping.side,
         durationSeconds: storedDuration,
         leftDurationSeconds: pumping.leftDurationSeconds,
         rightDurationSeconds: pumping.rightDurationSeconds,
       });
+      if (pumping.durationSeconds == null && !pumping.endedAt) {
+        storedSidesForm.durationText = "";
+        storedSidesForm.leftText = "";
+        storedSidesForm.rightText = "";
+      }
       setStartTime(storedStart);
       setInitialDurationSeconds(storedDuration);
       setInitialSidesForm(storedSidesForm);
@@ -106,10 +111,16 @@ export default function EditPumpingScreen() {
           sidesForm
         )
       : null;
+  const emptyDuration = sidesForm.bothAtOnce
+    ? sidesForm.durationText === ""
+    : sidesForm.leftText === "" && sidesForm.rightText === "";
   const side = sides?.side ?? pumping?.side ?? "left";
   const sidesChanged = Boolean(sides?.sidesChanged);
-  const enteredDurationSeconds = sides ? sides.durationSeconds : initialDurationSeconds;
-  const durationChanged = enteredDurationSeconds !== initialDurationSeconds;
+  const storedWithoutDuration = pumping?.durationSeconds == null && !pumping?.endedAt;
+  const amountOnly = storedWithoutDuration && emptyDuration;
+  const enteredDurationSeconds = emptyDuration ? undefined : sides?.durationSeconds;
+  const storedDurationSeconds = storedWithoutDuration ? undefined : initialDurationSeconds;
+  const durationChanged = enteredDurationSeconds !== storedDurationSeconds;
   const timeChanged = startChanged || durationChanged;
   const durationSeconds = enteredDurationSeconds ?? 0;
   const leftSeconds = sides?.leftSeconds;
@@ -157,7 +168,8 @@ export default function EditPumpingScreen() {
 
     setErrors({});
     const parsedVolume = volumeMl ? parseInt(volumeMl, 10) : undefined;
-    const volumeError = validatePumpingVolume(parsedVolume);
+    const volumeError = amountOnly && parsedVolume === undefined
+      ? "validation.volumeRequired" : validatePumpingVolume(parsedVolume);
     if (volumeError) {
       setErrors({ volumeMl: volumeError });
       return;
@@ -167,7 +179,7 @@ export default function EditPumpingScreen() {
         babyId: pumping.babyId,
         side,
         startedAt: startTime,
-        endedAt: writesEnd ? endTime : new Date(),
+        endedAt: amountOnly ? undefined : writesEnd ? endTime : new Date(),
         pausedSeconds,
       });
       const { volumeMl: _volumeError, ...timeErrors } = validation.errors;
@@ -205,8 +217,8 @@ export default function EditPumpingScreen() {
       };
       // Storage marks the sides not tracked on a time edit that does not resupply them.
       if (sidesChanged || timeChanged) {
-        input.leftDurationSeconds = leftSeconds ?? null;
-        input.rightDurationSeconds = rightSeconds ?? null;
+        input.leftDurationSeconds = amountOnly ? null : leftSeconds ?? null;
+        input.rightDurationSeconds = amountOnly ? null : rightSeconds ?? null;
       }
       if (timeChanged) {
         input.startedAt = startTime;
@@ -221,7 +233,7 @@ export default function EditPumpingScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, pumping, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sidesChanged, leftSeconds, rightSeconds, side, volumeMl, notes, checkAndConfirmPumping, pumpings, updatePumping, router]);
+  }, [selectedBaby, pumping, amountOnly, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sidesChanged, leftSeconds, rightSeconds, side, volumeMl, notes, checkAndConfirmPumping, pumpings, updatePumping, router]);
 
   const handleDelete = useCallback(() => {
     if (!pumping) return;
@@ -244,13 +256,14 @@ export default function EditPumpingScreen() {
   }, [pumping, deletePumping, router, t]);
 
   const startBounds = useCallback(() => {
+    if (amountOnly) return { maximumDate: new Date() };
     const lengthSeconds = writesEnd
       ? Math.max(durationSeconds, MINIMUM_PUMPING_MS / 1000)
       : MINIMUM_PUMPING_MS / 1000;
     return {
       maximumDate: new Date(Date.now() - (lengthSeconds + pausedSeconds) * 1000),
     };
-  }, [writesEnd, durationSeconds, pausedSeconds]);
+  }, [amountOnly, writesEnd, durationSeconds, pausedSeconds]);
 
   if (!selectedBaby || !pumping || !startTime || !endTime) {
     return (
@@ -265,12 +278,12 @@ export default function EditPumpingScreen() {
   const now = new Date();
   const durationMs = durationSeconds * 1000;
   const canSave =
-    !timeChanged ||
+    amountOnly ? startTime <= now : !timeChanged ||
     (durationMs >= MINIMUM_PUMPING_MS &&
       durationMs <= MAXIMUM_PUMPING_MS &&
       startTime <= now &&
       (!writesEnd || endTime <= now));
-  const durationErrorKey = timeChanged
+  const durationErrorKey = timeChanged && !amountOnly
     ? validateManualPumpingDuration(enteredDurationSeconds) ??
       (writesEnd && endTime > now ? "validation.endTimeNotInFuture" : null)
     : null;
@@ -330,15 +343,16 @@ export default function EditPumpingScreen() {
             durationInput={{
               minutes: sidesForm.bothAtOnce
                 ? sidesForm.durationText
-                : String(Math.floor(durationSeconds / 60)),
+                : emptyDuration ? "" : String(Math.floor(durationSeconds / 60)),
               onMinutesChange: (durationText) =>
                 setSidesForm((form) => ({ ...form, durationText })),
               unitLabel: t("common.min"),
               editable: sidesForm.bothAtOnce,
+              emptyLabel: t("common.notSet"),
             }}
             timeFormat={timeFormat}
             startLabel={t("pumping.startTime")}
-            durationLabel={t("pumping.duration")}
+            durationLabel={storedWithoutDuration ? `${t("pumping.duration")} (${t("common.optional")})` : t("pumping.duration")}
             doneLabel={t("common.done")}
             selectDateLabel={t("feeding.selectDate")}
             selectTimeLabel={t("feeding.selectTime")}
@@ -354,6 +368,7 @@ export default function EditPumpingScreen() {
           />
           {sidesForm.bothAtOnce ? null : (
             <BreastSideMinutesFields
+              placeholder=""
               label={t("feeding.minutesPerSide")}
               leftLabel={t("feeding.left")}
               rightLabel={t("feeding.right")}

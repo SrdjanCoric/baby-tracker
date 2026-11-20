@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Ikke angitt",
     "save": "Lagre",
     "cancel": "Avbryt",
     "delete": "Slett",
@@ -695,7 +696,21 @@
     "timerRunningMessage": "Stopp den aktive tidtakeren før du bytter baby. Den lagres for den nåværende babyen.",
     "stopAndSwitch": "Stopp og bytt"
   },
+  "quickAmounts": {
+    "feedingSettings": "Innstillinger for mating",
+    "pumpingSettings": "Innstillinger for pumping",
+    "title": "Hurtigvalg for mengde",
+    "bottleAmount": "Flaske",
+    "pumpedAmount": "Pumpet mengde",
+    "tapToChange": "Trykk på en mengde for å endre den",
+    "reset": "Tilbakestill til standardverdier",
+    "deviceHint": "Mengder i ml og oz lagres separat. Lagres bare på denne telefonen.",
+    "invalidMl": "Skriv inn et heltall fra 1 til 500 ml.",
+    "invalidOz": "Skriv inn 0,5 til 16 oz i trinn på 0,5.",
+    "duplicate": "Denne mengden finnes allerede i listen."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Innstillinger",
     "preferences": "Preferanser",
     "data": "Data",

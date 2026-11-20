@@ -3,7 +3,7 @@
 //
 // The phone falls back to English when a key is missing, which hides the defect.
 // The native targets have no such safety net worth relying on, so every key a
-// target actually references must exist in all nine shipped locales. This checks
+// target actually references must exist in all shipped locales. This checks
 // the keys the Swift sources use, not merely that a resource file exists.
 //
 //   node scripts/check-native-locale-parity.mjs [--strings <dir>] [--targets <dir>]

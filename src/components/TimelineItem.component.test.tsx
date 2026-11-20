@@ -30,9 +30,9 @@ describe("TimelineItem", () => {
 
     it("renders details when provided", () => {
       render(
-        <TimelineItem {...defaultProps} details="Good latch" testID="item" />
+        <TimelineItem {...defaultProps} details={"  \n Good latch  \nSecond line"} testID="item" />
       );
-      expect(screen.getByText("Good latch")).toBeTruthy();
+      expect(screen.getByText("Good latch").props.numberOfLines).toBe(1);
     });
 
     it("renders edit indicator", () => {

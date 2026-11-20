@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Sin especificar",
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
@@ -699,7 +700,21 @@
     "timerRunningMessage": "Por favor detén el temporizador actual antes de cambiar de bebé. El temporizador activo se guardará para el bebé actual.",
     "stopAndSwitch": "Detener y cambiar"
   },
+  "quickAmounts": {
+    "feedingSettings": "Ajustes de alimentación",
+    "pumpingSettings": "Ajustes de extracción",
+    "title": "Cantidades rápidas",
+    "bottleAmount": "Biberón",
+    "pumpedAmount": "Cantidad extraída",
+    "tapToChange": "Toca una cantidad para cambiarla",
+    "reset": "Restablecer valores predeterminados",
+    "deviceHint": "Las cantidades en ml y oz se guardan por separado y solo en este teléfono.",
+    "invalidMl": "Introduce un número entero entre 1 y 500 ml.",
+    "invalidOz": "Introduce entre 0,5 y 16 oz en incrementos de 0,5.",
+    "duplicate": "Esta cantidad ya está en la lista."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Ajustes",
     "preferences": "Preferencias",
     "data": "Datos",

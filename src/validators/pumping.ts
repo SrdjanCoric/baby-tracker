@@ -147,7 +147,7 @@ export function validateManualPumping(entry: Partial<PumpingEntry>): PumpingVali
     errors.side = "validation.invalidSide";
   }
 
-  const durationError = validateManualPumpingDuration(entry.durationSeconds);
+  const durationError = entry.durationSeconds === undefined ? null : validateManualPumpingDuration(entry.durationSeconds);
   if (durationError) errors.durationSeconds = durationError;
 
   const volumeError = validateManualPumpingVolume(entry.volumeMl);
@@ -175,6 +175,11 @@ export function validateManualPumpingTimes(
     ...entry,
     durationSeconds,
   });
+
+  if (!entry.endedAt && entry.startedAt && entry.startedAt.getTime() > Date.now()) {
+    result.errors.startedAt = "validation.startTimeNotInFuture";
+    result.isValid = false;
+  }
 
   if (entry.endedAt && validateStartTimeNotInFuture(entry.endedAt) !== null) {
     result.errors.endedAt = "validation.endTimeNotInFuture";

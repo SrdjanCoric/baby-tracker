@@ -1,9 +1,12 @@
+import Settings from "./settings";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Alert, Platform } from "react-native";
 import PumpingScreen from "./index";
 
 const mockDiscardPumping = jest.fn().mockResolvedValue(true);
+const mockPush = jest.fn();
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 let mockCanGoBack = false;
@@ -33,7 +36,7 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({
     back: mockBack,
     canGoBack: () => mockCanGoBack,
-    push: jest.fn(),
+    push: mockPush,
     replace: mockReplace,
     setParams: jest.fn(),
   }),
@@ -114,6 +117,24 @@ describe("PumpingScreen stop confirmation", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it("shows the saved pumping amounts for the current unit", async () => {
+    await AsyncStorage.setItem("@quick_amounts/pumping/ml", JSON.stringify([10, 20, 40, 80, 100, 150]));
+    const ui = render(<PumpingScreen />);
+    expect(await ui.findByText("10")).toBeTruthy();
+    fireEvent.press(ui.getByTestId("settings-button"));
+    expect(mockPush).toHaveBeenCalledWith("/pumping/settings");
+    const settings = render(<Settings />);
+    const chip = await settings.findByRole("button", { name: "10 ml" });
+    fireEvent.press(chip);
+    fireEvent.changeText(settings.getByTestId("amount-input"), "15");
+    fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
+    await waitFor(() => expect(settings.queryByTestId("amount-input")).toBeNull());
+    settings.unmount();
+    expect(ui.getByText("15")).toBeTruthy();
+    expect(ui.queryByText("10")).toBeNull();
+    await AsyncStorage.removeItem("@quick_amounts/pumping/ml");
   });
 
   it("freezes while paused and continues from the frozen value after resume", () => {

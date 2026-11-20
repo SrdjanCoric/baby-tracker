@@ -39,6 +39,7 @@ const TimelineItemInner = forwardRef<View, TimelineItemProps>(
     },
     ref
   ) => {
+    const noteLine = details?.trim().split(/\r\n|[\r\n]/, 1)[0]?.trim();
     const colorScheme = useColorScheme();
     const isDark = colorScheme === "dark";
     const config = ACTIVITY_CONFIG[activity];
@@ -71,7 +72,7 @@ const TimelineItemInner = forwardRef<View, TimelineItemProps>(
             borderLeftColor: config.accentColor,
           }}
           accessibilityRole="button"
-          accessibilityLabel={`${title} at ${time}. ${subtitle || ""}`}
+          accessibilityLabel={`${title} at ${time}. ${subtitle || ""}${noteLine ? ". " + noteLine : ""}`}
         >
           <View className="flex-row items-start p-3">
             {/* Activity icon */}
@@ -105,9 +106,9 @@ const TimelineItemInner = forwardRef<View, TimelineItemProps>(
               )}
 
               {/* Details */}
-              {details && (
-                <Text className="text-sm text-content-tertiary dark:text-content-dark-tertiary mt-1">
-                  {details}
+              {noteLine && (
+                <Text numberOfLines={1} ellipsizeMode="tail" className="text-sm text-content-tertiary dark:text-content-dark-tertiary mt-1">
+                  {noteLine}
                 </Text>
               )}
 

@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Nicht angegeben",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -695,7 +696,21 @@
     "timerRunningMessage": "Bitte stoppe den aktuellen Timer, bevor du das Baby wechselst. Der aktive Timer wird für das aktuelle Baby gespeichert.",
     "stopAndSwitch": "Stoppen & Wechseln"
   },
+  "quickAmounts": {
+    "feedingSettings": "Füttereinstellungen",
+    "pumpingSettings": "Abpumpeinstellungen",
+    "title": "Schnellauswahl für Mengen",
+    "bottleAmount": "Flasche",
+    "pumpedAmount": "Abgepumpte Menge",
+    "tapToChange": "Tippe auf eine Menge, um sie zu ändern",
+    "reset": "Auf Standardwerte zurücksetzen",
+    "deviceHint": "Mengen in ml und oz werden getrennt gespeichert. Die Werte werden nur auf diesem Telefon gespeichert.",
+    "invalidMl": "Gib eine ganze Zahl zwischen 1 und 500 ml ein.",
+    "invalidOz": "Gib eine Menge von 0,5 bis 16 oz in Schritten von 0,5 ein.",
+    "duplicate": "Diese Menge steht bereits in der Liste."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Einstellungen",
     "preferences": "Voreinstellungen",
     "data": "Daten",

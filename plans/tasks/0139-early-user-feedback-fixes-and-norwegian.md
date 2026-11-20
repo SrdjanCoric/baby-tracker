@@ -131,6 +131,8 @@ Rules:
 
 ## Clarifications
 
+- Average pumping duration uses only entries with a recorded duration. Session and volume totals include amount-only entries.
+
 ## Non-goals
 
 - Logging a 0 ml / 0 oz bottle feed. The current "more than 0" rule stays.
@@ -149,16 +151,24 @@ A parent of a premature newborn sent detailed feedback after backfilling several
 
 ## Implementation work
 
-- [ ] Timeline rows show the first line of a non-empty note, one line, ellipsised; rows without a note are unchanged — proven in `app/(tabs)/timeline.component.test.tsx` and `src/components/TimelineItem.component.test.tsx`
-- [ ] Bottle and solid feed edits change the start date and time under the bottle "Log past" start rules (latest start is now, future rejected) and run the duplicate check when the time changed — proven in `app/edit/feeding.component.test.tsx`
-- [ ] Pumping "Log past" restores the last saved "both sides at once" position on this phone and defaults to off — proven in `app/pumping/manual.component.test.tsx`
-- [ ] `/feeding/settings` and `/pumping/settings` open from a ⚙️ in their modal headers and edit four per-phone quick amount lists under the rules table, including the close actions and reset — proven in new `app/feeding/settings.component.test.tsx` and `app/pumping/settings.component.test.tsx`
-- [ ] The four in-scope screens with quick amount buttons use the saved list for their toggled unit — proven in `app/feeding/index.component.test.tsx`, `app/feeding/manual.component.test.tsx`, `app/pumping/index.component.test.tsx` and `app/pumping/manual.component.test.tsx`
-- [ ] Widget and Watch resolve a Norwegian device language to `nb` and show Norwegian plurals correctly — proven in `scripts/native-strings-generator.test.mjs`
-- [ ] Pumping "Log past" and edit save an entry with amount and no duration; the edit screen shows an empty duration for such entries; entered durations keep today's limits — proven in `src/validators/pumping.test.ts`, `app/pumping/manual.component.test.tsx` and `app/edit/pumping.component.test.tsx`
-- [ ] Nara and Huckleberry imports produce the same records as before, including pumping sessions without a duration — proven in `src/services/import/nara-reader.test.ts` and `src/services/import/huckleberry-reader.test.ts`
-- [ ] Norwegian Bokmål is selectable and complete in app strings, native strings and tips, with every locale carrying every new key — proven in a new `src/i18n/norwegian-locales.test.ts` plus the existing locale tests
-- [ ] A phone language of `nb`, `no` or `nn` picks Bokmål when no app language is chosen — proven in a new `src/contexts/language-context.test.ts`
+- [x] Timeline rows show the first line of a non-empty note, one line, ellipsised; rows without a note are unchanged — proven in `app/(tabs)/timeline.component.test.tsx` and `src/components/TimelineItem.component.test.tsx`
+- [x] Bottle and solid feed edits change the start date and time under the bottle "Log past" start rules (latest start is now, future rejected) and run the duplicate check when the time changed — proven in `app/edit/feeding.component.test.tsx`
+- [x] Pumping "Log past" restores the last saved "both sides at once" position on this phone and defaults to off — proven in `app/pumping/manual.component.test.tsx`
+- [x] `/feeding/settings` and `/pumping/settings` open from a ⚙️ in their modal headers and edit four per-phone quick amount lists under the rules table, including the close actions and reset — proven in new `app/feeding/settings.component.test.tsx` and `app/pumping/settings.component.test.tsx`
+- [x] The four in-scope screens with quick amount buttons use the saved list for their toggled unit — proven in `app/feeding/index.component.test.tsx`, `app/feeding/manual.component.test.tsx`, `app/pumping/index.component.test.tsx` and `app/pumping/manual.component.test.tsx`
+- [x] Widget and Watch resolve a Norwegian device language to `nb` and show Norwegian plurals correctly — proven in `scripts/native-strings-generator.test.mjs`
+- [x] Pumping "Log past" and edit save an entry with amount and no duration; the edit screen shows an empty duration for such entries; entered durations keep today's limits — proven in `src/validators/pumping.test.ts`, `app/pumping/manual.component.test.tsx` and `app/edit/pumping.component.test.tsx`
+- [x] Nara and Huckleberry imports produce the same records as before, including pumping sessions without a duration — proven in `src/services/import/nara-reader.test.ts` and `src/services/import/huckleberry-reader.test.ts`
+- [x] Norwegian Bokmål is selectable and complete in app strings, native strings and tips, with every locale carrying every new key — proven in a new `src/i18n/norwegian-locales.test.ts` plus the existing locale tests
+- [x] A phone language of `nb`, `no` or `nn` picks Bokmål when no app language is chosen — proven in a new `src/contexts/language-context.test.ts`
+
+## Implementation evidence
+
+- Mixed code and localization change, canonical validation tier, implemented test-first.
+- The feeding and pumping component tests save settings while a logging screen is mounted and assert that its buttons update. The settings tests exercise validation, persistence, reset, and draft dismissal.
+- The short-timer provider test passes the actual amount-only record through statistics, PDF reporting, and CSV, and verifies Live Activity cleanup. Timeline, widget snapshot, and duplicate detection tests cover their distinct handling of missing times.
+- Device-language, locale parity, native generator, onboarding, and tip selection tests cover Norwegian. All 14 relocated JSON files match the reviewed content except for new app labels.
+- The installed Xcode Swift 6.4.2 compiler crashes compiling the existing shared-session concurrency test on the base commit. The Swift gate passes using the installed Command Line Tools Swift 6.3.3 and its macOS 26.5 SDK for host tests. Widget and Watch production typechecks still use Xcode's platform SDKs.
 
 ## Human checkpoints
 
@@ -167,10 +177,12 @@ A parent of a premature newborn sent detailed feedback after backfilling several
 
 ## Acceptance criteria
 
-- [ ] `npm run test:unit` passes.
-- [ ] `npm run test:component` passes.
-- [ ] `npx vitest run src/services/import/` passes with no change to existing import test expectations.
-- [ ] `npm run native:strings:check` and `npm run audit:native-locales` pass with `nb` included.
-- [ ] `npm run test:widget:swift` passes.
-- [ ] No JSON files remain under `plans/translations/nb/` on the branch.
+- [x] Verify timeline, stats, reports, CSV export, duplicate detection, widget, and Live Activity with a pumping entry that has an amount but no duration or end time. Wherever the entry is displayed, exported, or counted, the missing duration produces no duration text, NaN, negative value, or spurious elapsed time.
+
+- [x] `npm run test:unit` passes.
+- [x] `npm run test:component` passes.
+- [x] `npx vitest run src/services/import/` passes with no change to existing import test expectations.
+- [x] `npm run native:strings:check` and `npm run audit:native-locales` pass with `nb` included.
+- [x] `npm run test:widget:swift` passes.
+- [x] No JSON files remain under `plans/translations/nb/` on the branch.
 - [ ] The [verify] checkpoint is confirmed by the owner.

@@ -1,3 +1,7 @@
+import { calculatePumpingStats } from "@/utils/statistics";
+import { aggregatePumping } from "@/utils/report-aggregator";
+import { formatPumpingAsCSV } from "@/utils/csv-generator";
+import { renderPumpingSection } from "@/utils/pdf-templates/pumping-section";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, render, screen, waitFor, within } from "@testing-library/react-native";
 import React from "react";
@@ -4560,6 +4564,15 @@ describe("external timer stops through production providers", () => {
         durationSeconds: undefined,
       })
     );
+    expect(savedPumping).toBeTruthy();
+    const records = [savedPumping!];
+    expect(calculatePumpingStats(records)).toMatchObject({ totalCount: 1, totalVolumeMl: 120, totalDurationSeconds: 0 });
+    const report = aggregatePumping(records, new Date(startedAt), new Date(stoppedAt));
+    expect(report).toMatchObject({ totalSessions: 1, totalMl: 120, timedSessions: 0 });
+    expect(renderPumpingSection(report)).not.toMatch(/0 min|NaN|totalDuration|Total Duration/i);
+    expect(formatPumpingAsCSV(records, false).split("\n")[1].split(",").slice(2, 5)).toEqual(["", "120", "left"]);
+    const live = jest.requireMock("@/services/live-activity-service");
+    expect(live.endLiveActivityByType).toHaveBeenCalledWith("pumping");
     expect(pumpingState?.activeTimer).toBeNull();
   });
 

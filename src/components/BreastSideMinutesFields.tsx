@@ -9,6 +9,7 @@ interface BreastSideMinutesFieldsProps {
   leftLabel: string;
   rightLabel: string;
   unitLabel: string;
+  placeholder?: string;
   left: string;
   right: string;
   onLeftChange(text: string): void;
@@ -24,6 +25,7 @@ export function BreastSideMinutesFields({
   leftLabel,
   rightLabel,
   unitLabel,
+  placeholder = "0",
   left,
   right,
   onLeftChange,
@@ -66,7 +68,7 @@ export function BreastSideMinutesFields({
                 onChangeText={(text) => field.onChange(text.replace(/\D/g, ""))}
                 keyboardType="number-pad"
                 maxLength={3}
-                placeholder="0"
+                placeholder={placeholder}
                 placeholderTextColor="#999"
                 accessibilityLabel={field.label}
                 className="flex-1 text-right font-semibold p-0"

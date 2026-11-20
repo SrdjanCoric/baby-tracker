@@ -76,6 +76,12 @@ describe("language context native publishing", () => {
     expect(mockPublish).not.toHaveBeenCalledWith("system");
   });
 
+  it.each(["nb", "no", "nn"])("publishes nb when the phone language is %s", async (languageCode) => {
+    mockGetLocales.mockReturnValue([{ languageCode, regionCode: "NO" }]);
+    renderProvider();
+    await waitFor(() => expect(mockPublish).toHaveBeenCalledWith("nb"));
+  });
+
   it("publishes the new language when the caregiver switches it", async () => {
     const { getByTestId } = renderProvider();
     await waitFor(() => expect(mockPublish).toHaveBeenCalled());

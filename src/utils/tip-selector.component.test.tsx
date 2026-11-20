@@ -4,6 +4,7 @@ jest.mock("@/services/tip-storage", () => ({
   resetShownTipIds: jest.fn(async () => undefined),
 }));
 
+import norwegianTips from "@/data/tips/nb/tips-6m.json";
 import { selectDailyTips } from "./tip-selector";
 
 describe("daily tip local calendar selection", () => {
@@ -14,6 +15,14 @@ describe("daily tip local calendar selection", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it("selects the reviewed Bokmål tips for a Norwegian parent", async () => {
+    const tips = await selectDailyTips("baby-1", new Date(2026, 3, 8, 12), new Date(), "nb");
+    expect(tips.length).toBeGreaterThan(0);
+    for (const tip of tips) {
+      expect(norwegianTips.find(candidate => candidate.id === tip.id)).toEqual(tip);
+    }
   });
 
   it("keeps the same tips throughout the caregiver's local day", async () => {

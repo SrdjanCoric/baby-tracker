@@ -97,6 +97,7 @@ const LANGUAGE_LABELS = {
   "pt-BR": "settings.portugueseBR",
   de: "settings.german",
   it: "settings.italian",
+  nb: "settings.norwegian",
 } as const;
 
 const IOS_REVIEW_URL =

@@ -217,7 +217,7 @@ describe("validateManualPumping", () => {
     expect(result.errors.volumeMl).toBe("validation.volumeRequired");
   });
 
-  it("returns error for missing duration in manual entry", () => {
+  it("accepts an amount-only manual entry", () => {
     const pastTime = new Date(Date.now() - 3600000);
     const result = validateManualPumping({
       babyId: "baby-1",
@@ -225,8 +225,7 @@ describe("validateManualPumping", () => {
       startedAt: pastTime,
       volumeMl: 120,
     });
-    expect(result.isValid).toBe(false);
-    expect(result.errors.durationSeconds).toBe("validation.durationRequired");
+    expect(result).toEqual({ isValid: true, errors: {} });
   });
 
   it("returns error for duration less than 1 minute", () => {
@@ -285,6 +284,13 @@ describe("validateManualPumpingTimes", () => {
     volumeMl: 120,
     startedAt: new Date("2026-08-05T10:00:00.000Z"),
   };
+
+  it("accepts an amount with no end, but requires an amount and a nonfuture start", () => {
+    expect(validateManualPumpingTimes(baseEntry)).toEqual({ isValid: true, errors: {} });
+    expect(validateManualPumpingTimes({ ...baseEntry, volumeMl: undefined }).errors)
+      .toEqual({ volumeMl: "validation.volumeRequired" });
+    expect(validateManualPumpingTimes({ ...baseEntry, startedAt: new Date(Date.now() + 5000) }).isValid).toBe(false);
+  });
 
   it("validates the duration derived from the entered start and end times", () => {
     expect(

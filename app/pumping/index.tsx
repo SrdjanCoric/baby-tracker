@@ -1,3 +1,4 @@
+import { useQuickAmounts } from "@/hooks/useQuickAmounts";
 import { DiscardTimerLink } from "@/components/timer/DiscardTimerLink";
 import { useConfirmDiscardTimer } from "@/hooks/useConfirmDiscardTimer";
 import { isTimerStarter } from "@/services/timer-starter";
@@ -28,8 +29,6 @@ const PUMPING_BLUE_MUTED = "#E8EDF5";
 const PUMPING_BLUE_DARK = "#5A7AA8";
 const PAUSED_AMBER = "#D4A017";
 
-const QUICK_AMOUNTS_OZ = [1, 2, 3, 4, 5, 6];
-const QUICK_AMOUNTS_ML = [30, 60, 90, 120, 150, 180];
 
 type VolumeUnit = "ml" | "oz";
 
@@ -250,7 +249,15 @@ export default function PumpingScreen() {
               {selectedBaby.name}
             </Text>
           </View>
-          <View className="w-touch" />
+          <Pressable
+            onPress={() => router.push("/pumping/settings")}
+            className="w-touch h-touch items-center justify-center rounded-full active:bg-surface-secondary dark:active:bg-surface-dark-secondary"
+            accessibilityRole="button"
+            accessibilityLabel={t("quickAmounts.pumpingSettings")}
+            testID="settings-button"
+          >
+            <Text className="text-xl">⚙️</Text>
+          </Pressable>
         </View>
       </View>
 
@@ -728,6 +735,7 @@ function VolumeInputView({
   onCancel,
 }: VolumeInputViewProps) {
   const { t } = useTranslation();
+  const { amounts: quickAmounts } = useQuickAmounts("pumping", unit);
   const canSave = volumeMl !== null && volumeMl > 0 && !isStopping;
 
   return (
@@ -780,7 +788,7 @@ function VolumeInputView({
         {t("feeding.quickAmounts")}
       </Text>
       <View className="flex-row flex-wrap gap-2 justify-center mb-6">
-        {(unit === "oz" ? QUICK_AMOUNTS_OZ : QUICK_AMOUNTS_ML).map((amount) => (
+        {quickAmounts.map((amount) => (
           <QuickAmountButton
             key={amount}
             amount={amount}

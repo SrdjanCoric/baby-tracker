@@ -129,6 +129,7 @@ export interface DiaperReportStats {
 }
 
 export interface PumpingReportStats {
+  timedSessions: number;
   totalSessions: number;
   totalMl: number;
   avgMlPerSession: number;
