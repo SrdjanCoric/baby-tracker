@@ -10,13 +10,18 @@
 
 Six behaviours, delivered together on one branch by owner choice.
 
+Screens with a visible change have decided mockups in light and dark. The implementer matches the "Proposed" frames exactly; "Today" frames are reference only. Each frame's dark twin sits to its right.
+
+- `docs/design/feedback-fixes.html`: frames B, D, E, G and H, plus their insets and the "Text" box.
+- `docs/design/quick-amounts.html`: frames e–h, plus the rules box.
+
 ### 1. Notes on timeline rows
 
-Every timeline row whose entry has a non-empty note shows that note under the row's existing title and subtitle. This covers every entry type that stores a note: feeding (breast, bottle, solids), sleep, diaper, pumping, health, growth and tummy time. The row shows the first non-blank line of the note, trimmed, and cut to a single line with an ellipsis when it does not fit. Rows whose note is missing, empty or only whitespace look exactly as today.
+Design: frame B of `docs/design/feedback-fixes.html`. Every timeline row whose entry has a non-empty note shows that note under the row's existing title and subtitle. This covers every entry type that stores a note: feeding (breast, bottle, solids), sleep, diaper, pumping, health, growth and tummy time. The row shows the first non-blank line of the note, trimmed, and cut to a single line with an ellipsis when it does not fit. Rows whose note is missing, empty or only whitespace look exactly as today.
 
 ### 2. Edit the time of bottle and solid feeds
 
-The feeding edit screen lets the user change the start date and time of bottle and solid feeds, in place of today's read-only date and time.
+The feeding edit screen lets the user change the start date and time of bottle and solid feeds, in place of today's read-only date and time. The design is frames D and E of `docs/design/feedback-fixes.html`. The control uses the edit screen's own colours.
 
 - **Picker:** the same date-and-time picker the bottle "Log past" screen uses. The breast start section is not the model: it pairs the start with a duration or end, and bottle and solid feeds have neither.
 - **Latest allowed start:** now. A future start is rejected with the same message bottle "Log past" shows. There is no one-minute floor.
@@ -43,7 +48,7 @@ Feeding and pumping each get a settings screen reached the same way Sleep Settin
 - **Reset to defaults:** restores the defaults for that activity in the unit currently shown.
   - It happens immediately, with no confirmation dialog.
   - Any open edit field closes and its typed value is discarded.
-- The decided look is frames e, f, g and h of `docs/design/quick-amounts.html`. Frames a–d show today's screens for reference. Frame i ("Option B: start + step") was rejected and is not built.
+- The decided look is frames e, f, g and h of `docs/design/quick-amounts.html`, in both light and dark (each frame's dark twin sits to its right). Frames a–d show today's screens for reference.
 
 Rules:
 
@@ -71,6 +76,9 @@ Rules:
 
 ### 5. Optional pumping duration on past and edited entries
 
+- Design: frames G (Log past) and H (edit) of `docs/design/feedback-fixes.html`.
+  - The duration label reads "Duration (Optional)", built from the existing duration and "optional" strings the same way "Notes (Optional)" is.
+  - An empty read-only Duration box is announced to screen readers as "Not set", a new key `common.notSet`, instead of "0 min".
 - Pumping "Log past" can save an entry with an amount and no duration. The amount stays required, with today's rules.
 - **Amount rule on the edit screen:**
 
@@ -154,6 +162,7 @@ A parent of a premature newborn sent detailed feedback after backfilling several
 
 ## Human checkpoints
 
+- [ ] [verify] On the iOS simulator, in light and in dark appearance, compare the changed screens with their "Proposed" frames in `docs/design/feedback-fixes.html` and `docs/design/quick-amounts.html` · Expected: they match · Failure: a visible difference in layout, colour or text · Reason: pixel layout and theming are not covered by component tests.
 - [ ] [verify] On the iOS simulator, set the app language to Norsk, then open Home, Timeline, the Feeding modal (each tab), Pumping (before and after Stop), Sleep, Settings, Feeding settings and Pumping settings · Expected: all visible text is Norwegian and nothing is cut off, overlapping or wrapped so it hides a control · Failure: English text on these screens, or clipped or overlapping labels · Reason: text fit on real screen sizes cannot be checked by unit or component tests.
 
 ## Acceptance criteria
