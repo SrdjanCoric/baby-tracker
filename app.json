@@ -104,6 +104,7 @@
       "./plugins/with-live-activity-controller",
       "./plugins/with-shared-supabase-session",
       "./plugins/with-switch-event-emitter-guard",
+      "./plugins/with-minimum-pod-deployment-target",
       [
         "@sentry/react-native/expo",
         {
