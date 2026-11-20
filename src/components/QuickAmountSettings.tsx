@@ -37,9 +37,9 @@ export function QuickAmountSettings({ activity }: { activity: AmountActivity }) 
   const [saving, setSaving] = useState(false);
   const dark = useColorScheme().colorScheme === "dark";
   const feeding = activity === "feeding";
-  const accent = feeding ? (dark ? ACTIVITY.feeding.accentDark : ACTIVITY.feeding.accent) : "#7B9BC9";
+  const accent = feeding ? (dark ? ACTIVITY.feeding.accentDark : ACTIVITY.feeding.accent) : ACTIVITY.pumping.screenBlue;
   const button = feeding && dark ? ACTIVITY.feeding.buttonDark : accent;
-  const muted = feeding ? (dark ? "#363330" : "#F5F2F0") : "#E8EDF5";
+  const muted = feeding ? (dark ? ACTIVITY.feeding.chipDark : ACTIVITY.feeding.chip) : ACTIVITY.pumping.screenBlueMuted;
 
   function edit(amount: number | null) {
     setEditing(amount);

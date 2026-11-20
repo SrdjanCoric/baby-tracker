@@ -333,7 +333,7 @@ export function aggregatePumping(
   const totalDays = getDaysBetween(startDate, endDate);
 
   const totalMl = filtered.reduce((sum, p) => sum + (p.volumeMl || 0), 0);
-  const timedSessions = filtered.filter((entry) => entry.durationSeconds != null).length;
+  const timedSessions = filtered.filter((entry) => entry.durationSeconds).length;
   const totalMinutes = filtered.reduce(
     (sum, p) => sum + (p.durationSeconds || 0) / 60,
     0

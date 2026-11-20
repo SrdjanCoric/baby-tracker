@@ -228,3 +228,9 @@ jest.mock("@sentry/react-native", () => ({
   captureMessage: jest.fn(),
   expoRouterIntegration: jest.fn(() => ({ name: "ExpoRouter" })),
 }));
+
+// Tests rewrite device storage directly, so the in-memory copies of per-phone preferences must not outlive a test.
+afterEach(() => {
+  require("@/hooks/useQuickAmounts").resetQuickAmountsCache();
+  require("@/services/pumping-manual-preference").resetBothAtOnceCache();
+});

@@ -454,6 +454,26 @@ describe("EditFeedingScreen clock-time editing", () => {
     expect(mockUpdateFeeding).not.toHaveBeenCalled();
   });
 
+  it("saves a notes-only edit of a bottle feed whose stored start is in the future", async () => {
+    mockFeedings = [
+      {
+        ...mockFeedings[0],
+        type: "bottle",
+        side: undefined,
+        endedAt: undefined,
+        durationSeconds: undefined,
+        amountMl: 120,
+        contentType: "formula",
+        startedAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+      },
+    ];
+    const screen = render(<EditFeedingScreen />);
+    fireEvent.changeText(await screen.findByPlaceholderText("feeding.notesPlaceholder"), "changed");
+    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() => expect(mockUpdateFeeding).toHaveBeenCalled());
+    expect(screen.queryByText("validation.startTimeNotInFuture")).toBeNull();
+  });
+
   it.each(["bottle", "solid"] as const)(
     "edits the %s start up to now without adding a duration",
     async (type) => {

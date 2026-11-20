@@ -176,6 +176,7 @@ export function validateManualPumpingTimes(
     durationSeconds,
   });
 
+  // An entry without an end has no end-time check to catch a near-future start, so the start itself is held to now.
   if (!entry.endedAt && entry.startedAt && entry.startedAt.getTime() > Date.now()) {
     result.errors.startedAt = "validation.startTimeNotInFuture";
     result.isValid = false;

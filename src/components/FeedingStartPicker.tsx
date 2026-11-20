@@ -107,7 +107,7 @@ export function FeedingStartPicker({ momentTime, setMomentTime, colors, timeForm
             <Text style={{ color: colors.accent }}>🕐</Text>
           </Pressable>
         </View>
-        {error && <Text className="text-red-500 text-sm mt-2">{error}</Text>}
+        {!!error && <Text className="text-red-500 text-sm mt-2">{error}</Text>}
       </View>
 
       {showDateTimePicker && Platform.OS === "ios" && (

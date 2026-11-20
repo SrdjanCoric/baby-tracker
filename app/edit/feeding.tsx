@@ -173,7 +173,7 @@ export default function EditFeedingScreen() {
     if (!selectedBaby || !feeding || !startTime) return;
 
     setErrors({});
-    if (feeding.type !== "breast" && startTime.getTime() > Date.now()) {
+    if (feeding.type !== "breast" && timeChanged && startTime.getTime() > Date.now()) {
       setErrors({ startedAt: "validation.startTimeNotInFuture" });
       return;
     }

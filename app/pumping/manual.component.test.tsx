@@ -175,6 +175,8 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     first.unmount();
 
     const second = render(<ManualPumpingScreen />);
+    // The first frame already shows the saved position.
+    expect(switchFor(second).props.value).toBe(true);
     await waitFor(() => expect(switchFor(second).props.value).toBe(true));
     flipBothSidesAtOnce(second);
     second.unmount();

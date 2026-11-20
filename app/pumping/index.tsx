@@ -23,10 +23,11 @@ import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboardin
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
 import { BoundedAndroidDateTimePicker } from "@/components/BoundedAndroidDateTimePicker";
 import { getPausedTimerStartUpperBound, getTimerStartBounds, normalizeTimerStartSelection, type TimerStartBounds } from "@/utils/timer-start-bounds";
+import { ACTIVITY } from "@/constants/colors";
 
-const PUMPING_BLUE = "#7B9BC9";
-const PUMPING_BLUE_MUTED = "#E8EDF5";
-const PUMPING_BLUE_DARK = "#5A7AA8";
+const PUMPING_BLUE = ACTIVITY.pumping.screenBlue;
+const PUMPING_BLUE_MUTED = ACTIVITY.pumping.screenBlueMuted;
+const PUMPING_BLUE_DARK = ACTIVITY.pumping.screenBlueDark;
 const PAUSED_AMBER = "#D4A017";
 
 

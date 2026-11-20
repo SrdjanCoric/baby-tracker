@@ -25,9 +25,10 @@ import {
 import { te } from "@/utils/translate-errors";
 import type { StoredPumpingEntry, UpdatePumpingInput } from "@/services/pumping-storage";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
+import { ACTIVITY } from "@/constants/colors";
 
-const PUMPING_BLUE = "#7B9BC9";
-const PUMPING_BLUE_MUTED = "#E8EDF5";
+const PUMPING_BLUE = ACTIVITY.pumping.screenBlue;
+const PUMPING_BLUE_MUTED = ACTIVITY.pumping.screenBlueMuted;
 const MINIMUM_PUMPING_MS = 60_000;
 const MAXIMUM_PUMPING_MS = 60 * 60 * 1000;
 
@@ -116,7 +117,7 @@ export default function EditPumpingScreen() {
     : sidesForm.leftText === "" && sidesForm.rightText === "";
   const side = sides?.side ?? pumping?.side ?? "left";
   const sidesChanged = Boolean(sides?.sidesChanged);
-  const storedWithoutDuration = pumping?.durationSeconds == null && !pumping?.endedAt;
+  const storedWithoutDuration = Boolean(pumping) && pumping?.durationSeconds == null && !pumping?.endedAt;
   const amountOnly = storedWithoutDuration && emptyDuration;
   const enteredDurationSeconds = emptyDuration ? undefined : sides?.durationSeconds;
   const storedDurationSeconds = storedWithoutDuration ? undefined : initialDurationSeconds;
@@ -277,12 +278,12 @@ export default function EditPumpingScreen() {
 
   const now = new Date();
   const durationMs = durationSeconds * 1000;
-  const canSave =
-    amountOnly ? startTime <= now : !timeChanged ||
-    (durationMs >= MINIMUM_PUMPING_MS &&
-      durationMs <= MAXIMUM_PUMPING_MS &&
-      startTime <= now &&
-      (!writesEnd || endTime <= now));
+  const timedEntryIsValid =
+    durationMs >= MINIMUM_PUMPING_MS &&
+    durationMs <= MAXIMUM_PUMPING_MS &&
+    startTime <= now &&
+    (!writesEnd || endTime <= now);
+  const canSave = amountOnly ? startTime <= now : !timeChanged || timedEntryIsValid;
   const durationErrorKey = timeChanged && !amountOnly
     ? validateManualPumpingDuration(enteredDurationSeconds) ??
       (writesEnd && endTime > now ? "validation.endTimeNotInFuture" : null)

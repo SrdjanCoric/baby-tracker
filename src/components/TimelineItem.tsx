@@ -72,7 +72,7 @@ const TimelineItemInner = forwardRef<View, TimelineItemProps>(
             borderLeftColor: config.accentColor,
           }}
           accessibilityRole="button"
-          accessibilityLabel={`${title} at ${time}. ${subtitle || ""}${noteLine ? ". " + noteLine : ""}`}
+          accessibilityLabel={noteLine ? [`${title} at ${time}`, subtitle, noteLine].filter(Boolean).join(". ") : `${title} at ${time}. ${subtitle || ""}`}
         >
           <View className="flex-row items-start p-3">
             {/* Activity icon */}

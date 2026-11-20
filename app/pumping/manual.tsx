@@ -11,7 +11,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { cachedBothAtOnce, loadBothAtOnce, saveBothAtOnce } from "@/services/pumping-manual-preference";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -37,7 +37,6 @@ import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboardin
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
 import type { StoredPumpingEntry } from "@/services/pumping-storage";
 
-const BOTH_AT_ONCE_KEY = "@pumping_manual_both_at_once";
 const MINIMUM_PUMPING_MS = 60_000;
 const MAXIMUM_PUMPING_MS = 60 * 60 * 1000;
 
@@ -64,7 +63,7 @@ export default function ManualPumpingScreen() {
     () => new Date(Date.now() - MINIMUM_PUMPING_MS)
   );
   const [sidesForm, setSidesForm] = useState<SideDurationForm>({
-    bothAtOnce: false,
+    bothAtOnce: cachedBothAtOnce(),
     durationText: "",
     leftText: "",
     rightText: "",
@@ -73,11 +72,15 @@ export default function ManualPumpingScreen() {
   const initialForm = useRef(sidesForm);
   useEffect(() => {
     let mounted = true;
-    void AsyncStorage.getItem(BOTH_AT_ONCE_KEY).then((value) => {
-      if (mounted && value === "true") {
-        setSidesForm((form) => form === initialForm.current ? { ...form, bothAtOnce: true } : form);
+    void loadBothAtOnce().then((bothAtOnce) => {
+      if (mounted) {
+        setSidesForm((form) =>
+          form === initialForm.current && form.bothAtOnce !== bothAtOnce
+            ? { ...form, bothAtOnce }
+            : form
+        );
       }
-    }).catch(() => {});
+    });
     return () => { mounted = false; };
   }, []);
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
@@ -188,7 +191,7 @@ export default function ManualPumpingScreen() {
         volumeMl: volumeMl ?? undefined,
         notes: notes || undefined,
       });
-      await AsyncStorage.setItem(BOTH_AT_ONCE_KEY, String(sidesForm.bothAtOnce)).catch(() => {});
+      await saveBothAtOnce(sidesForm.bothAtOnce);
       if (onboardingActivity === "first") {
         await NewOwnerOnboardingStorageService.markActivitySaved("pumping");
         router.replace("/onboarding/owner/saved");

@@ -236,6 +236,12 @@ describe("FeedingScreen", () => {
     settings.unmount();
     expect(ui.getByText("15")).toBeTruthy();
     expect(ui.queryByText("10")).toBeNull();
+    ui.unmount();
+    const reopened = render(<FeedingScreen />);
+    fireEvent.press(reopened.getByText("Bottle"));
+    // The first frame already shows the saved list, not the defaults.
+    expect(reopened.getByText("15")).toBeTruthy();
+    expect(reopened.queryByText("30")).toBeNull();
     await AsyncStorage.removeItem("@quick_amounts/feeding/ml");
   });
 

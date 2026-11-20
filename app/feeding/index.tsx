@@ -85,7 +85,7 @@ export default function FeedingScreen() {
   const accentColor = isDark ? FEEDING_GREEN_LIGHT : FEEDING_GREEN;
   const buttonBgColor = isDark ? FEEDING_GREEN_BUTTON_DARK : FEEDING_GREEN;
   const mutedBg = isDark ? "#2D2A28" : "#FFFFFF";
-  const secondaryBg = isDark ? "#363330" : "#F5F2F0";
+  const secondaryBg = isDark ? ACTIVITY.feeding.chipDark : ACTIVITY.feeding.chip;
 
   const [tick, setTick] = useState(0);
 
