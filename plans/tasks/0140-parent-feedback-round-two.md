@@ -43,6 +43,7 @@ Edges, for a 7:00 day start: a start at exactly 3:57 is in the window; 3:56 and 
 - The screen passes the morning state from the table to the save itself, so the save does not work out its own. Rows 2, 3 and 4 store a confirmed state, never the "automatic" or "unresolved" states, because those two are re-evaluated on every read and could start asking later (for example when a night sleep is logged afterwards, or the earlier first nap is deleted).
 - A sleep saved through "Log past" is therefore never left needing a morning answer: after any row above, the home sleep card and the sleep screen do not ask the morning question about that sleep, on this phone or on another household phone after sync, whatever is logged, edited or deleted around it later. Row 1 sleeps start outside the window and are never asked about, as today.
 - The same screen is used during new-owner onboarding; the rules apply there too.
+- "A first nap is set" must be answered correctly for any date the parent can pick on this screen, not only recent days.
 
 ### 2. Daily Overview on the sleep Summary
 
@@ -50,13 +51,33 @@ Stats → Sleep → Summary gets a "Daily Overview" card as its last card, direc
 
 - **Rows.** One row per day of the selected range, newest first. The days are exactly the days the Summary averages on the same screen already cover: finished days only, today left out.
 - **Columns.** Day, Nap Time, Night Sleep, number of naps, Total.
-- **Nap or night comes from the saved type.** Each sleep counts as a nap or as night sleep according to the type stored on the entry: the type the parent picked, answered in a morning question, or switched on the edit screen. It is not worked out again from the clock. This applies to the Daily Overview rows **and to the Summary averages on the same screen** (average total, night, naps per day, nap length and anything else on Summary that today re-derives nap or night per whole sleep). So a 5:55–8:21 sleep saved as night counts as night sleep in both.
+- **Nap or night comes from the saved type.** Each sleep counts as a nap or as night sleep according to the type stored on the entry. That type is set when the sleep is saved (a morning answer, or else the app's clock rule over the whole sleep at stop, at "Log past" or at import) and changes only when the parent edits the entry. Summary does not work it out again from the clock. So a 5:55–8:21 sleep saved as night counts as night sleep.
+- **Which Summary figures follow the saved type.** Every figure on Summary that sorts sleeps into nap and night, and the Daily Overview rows:
+
+  | Figure | After this task |
+  |---|---|
+  | Average night sleep, the night/nap split bar | Saved type |
+  | Naps per day, average nap time, average nap length, the count of days with naps | Saved type |
+  | Nap schedule card | Saved type |
+  | Average bedtime, average wake time, the bedtime and wake time trend, bedtime consistency, night wakings | Saved type (they are built from the night sleeps) |
+  | Daily Overview rows | Saved type |
+  | Average total sleep, longest stretch | Unchanged; they never looked at nap or night |
+  | Daily bars | Unchanged; they keep cutting by the clock |
+
+- **What follows from that, and is intended.**
+  - A morning sleep saved as night ("Back to sleep", or table row 4 of behaviour 1) belongs to the night before: its time is in that night's sleep, its end is that night's wake time, and the awake gap before it counts as a night waking.
+  - A morning sleep saved as a nap is a nap on its own date and does not move the wake time.
+  - If the parent changes day start or day end later, sleeps already saved keep their saved type in Summary. Today Summary re-sorts old sleeps by the new hours; that stops.
 - **What each number counts.** The rows are built from the same per-day figures the Summary averages are computed from (each day's nap time, night sleep time and nap count):
-  - A night sleep counts wholly on the day it started, including the part after midnight and after the next day start. A night that starts Monday evening and ends Tuesday morning is Monday's night sleep.
-  - A nap counts wholly on the date it started, for both its time and the nap count.
+  - A night sleep counts wholly on the day it started. A night that starts Monday evening and ends Tuesday morning is Monday's night sleep, including the part after midnight and after Tuesday's day start.
+  - A night sleep that starts after midnight but before day start counts on the day before. With a 7:00 day start, a night sleep starting Tuesday 1:00 or Tuesday 5:55 is Monday's night sleep.
+  - A nap counts wholly on the calendar date it started, for both its time and the nap count.
+  - Only time inside the finished days of the range counts. The part of a sleep after today's day start, or before the first day of the range, is left out, as the averages do today.
+  - Sleeps logged on top of each other are joined into one block first, as today. The block counts once, with the saved type of the sleep in it that starts earliest.
   - Total is Nap Time plus Night Sleep of that row.
-  - Range edges, overlapping logs and how naps are counted follow whatever the averages do today.
+  - How naps are counted otherwise follows whatever the averages do today.
   - A running sleep timer is not counted until it is stopped, as in the rest of Summary.
+- **When there is no nap schedule card** (too few naps to show one), the Daily Overview is still the last card.
 - **Rows versus averages.** In ordinary weeks each column averages out to the figure shown above it. This is not a guarantee: the averages keep their own divisors (they skip days without sleep, and the nap-time average skips days without naps) and their own handling of the range edges, and none of that changes here apart from the saved type.
 - **Box height and scrolling.** The rows sit in a box exactly seven rows tall in every range. At 7 days all rows fit and the box does not scroll. At 14 and 30 days the newest seven show and the rest scroll inside the box. Dragging inside the box scrolls the rows; dragging anywhere else scrolls the page as today. 14 and 30 days behave identically apart from the number of rows.
 - **Empty days.** Whenever Summary shows its existing "No Sleep Data" state, there is no card; when that state shows is unchanged. Whenever Summary shows its averages, the card shows with one row per finished day of the range, and a day with nothing logged shows zero values in the same format the Summary tiles use for zero. That includes the case where every finished day is empty and only today has sleep: all rows read zero, next to the zero averages.
@@ -94,7 +115,7 @@ Both values always come from this phone's settings after the change, never from 
 
 Design: `docs/design/notes-at-logging.html`.
 
-**Running timers** (sleep, breast feeding, tummy time, pumping): the running timer screen shows a collapsed "Add note" row directly under the start time row (frames 1b, 2b, 3b, 4b). Only the phone that started the timer has this screen: another household phone sees the timer on its home card with Stop and Pause and cannot open the running timer screen, so it cannot add a note. That stays as it is.
+**Running timers** (sleep, breast feeding, tummy time, pumping): the running timer screen shows a collapsed "Add note" row directly under the start time row (frames 1b, 2b, 3b, 4b). Who has this screen stays as it is today: a phone signed in as the parent who started the timer shows the running timer screen (the phone that started it, and any other phone signed in to the same account). A phone signed in as another household member sees the timer on its home card with Stop and Pause, cannot open the running timer screen, and so cannot add a note.
 
 - Tapping the row opens a notes field with the label "Notes" and a "Done" control (frame 1c). "Done" closes the keyboard and folds the field back into the row.
 - When a note exists, the row shows the note's first non-blank line, trimmed and cut to one line with an ellipsis (frame 1d). Tapping it reopens the field with the full text for editing. Clearing the text brings "Add note" back. A note that is only whitespace counts as no note.
@@ -108,10 +129,12 @@ Design: `docs/design/notes-at-logging.html`.
 | Leave the timer screen and reopen it | Note still there |
 | App closed or killed and reopened while the timer runs | Note still there |
 | Stop on this phone | Saved on the entry |
-| Timer stopped from another phone | Note is lost; the entry is saved without it |
+| Timer stopped from another phone | This phone's note is lost |
+| Two phones signed in to the same account each typed a note | Each phone keeps its own; the phone that stops the timer saves its own note, the other phone's note is lost |
 | A new timer for the same baby and activity starts later | Starts with no note |
 | Timer discarded | Note is dropped with the timer |
-| Breast feed or pumping session too short to be kept | Dropped with the session, as today |
+| Sleep, breast feed or pumping session under a minute, which is not kept today | Dropped with the session, as today |
+| Tummy time under a minute, which is kept today | Saved on the entry |
 | Switch baby while both babies have running timers | Each baby's timer keeps its own note |
 | Another household phone looks at the same running timer | Does not see the note |
 
@@ -151,9 +174,11 @@ Every new or changed string exists in all ten app languages: de, en, es, es-ES, 
 - The duplicate or overlap warning stays a warning the parent can continue through — owner choice.
 - Daily Overview lives on Summary, not on the Day view — owner choice; the Day view must not get shorter.
 - A night sleep counts on the day it started — owner choice; it matches the Summary averages and "Monday night".
-- Summary averages and Daily Overview rows use the saved nap/night type — owner choice; otherwise a parent's "Back to sleep" answer would still count as a nap there.
+- Summary figures and Daily Overview rows use the saved nap/night type — owner choice; otherwise a parent's "Back to sleep" answer would still count as a nap there.
+- Sleeps already saved keep their saved type in Summary after the parent changes day start or day end — owner choice; the history stays as it was logged.
+- Assumption the implementation may lean on: the saved type of a timer sleep is already decided at stop from the whole sleep (the clock rule, or the morning answer), and "Log past", imports and a time change on the edit screen use the same clock rule. Evidence: the stop, "Log past", import and edit code, read during planning.
 - Rows are not guaranteed to average out exactly to the figures above them — owner choice; the averages' divisors and range edges stay as they are.
-- Only the phone that started a timer can add a note to it — follows from today's screens; the owner confirmed it stays.
+- Only a phone that shows the running timer screen can add a note, and the phone that stops the timer saves its own note — follows from today's screens and from keeping the note on the phone; the owner confirmed other household members cannot add one.
 - Cancel on the pumping amount step keeps the note — owner choice.
 - 14 and 30 days scroll inside a seven-row box rather than expanding the page — owner choice.
 - Toast: tap to dismiss, 10 second fallback, no message history — owner choice.
@@ -171,7 +196,7 @@ Every new or changed string exists in all ten app languages: de, en, es, es-ES, 
 - The sleep edit screen (it already has a nap/night switch).
 - Re-typing sleeps saved before this change.
 - Blocking overlapping sleeps.
-- Changing the Day view, the Week view or the Summary daily bars, or making their day splits agree. The Summary averages change only in using the saved type.
+- Changing the Day view, the Week view or the Summary daily bars, or making their day splits agree. The Summary figures change only in using the saved type.
 - Showing today in the Daily Overview.
 - An achievement or message history.
 - Sharing a running timer's note with other household phones, or keeping it when another phone stops the timer.
@@ -189,29 +214,29 @@ Summary today shows 7/14/30-day averages, daily bars and a nap schedule, and exc
 
 The achievement toast is the only message on the home screen that closes by itself.
 
-Notes: no timer stop path writes a note today. Breast feeds and pumping sessions under a minute are discarded on stop. The pumping amount step may need to scroll and avoid the keyboard once it holds a note field. On the sleep screen, the morning question card plus an open note field can exceed the screen height.
+Notes: no timer stop path writes a note today. Sleep, breast feed and pumping sessions under a minute are discarded on stop; tummy time under a minute is kept. A running timer belongs to the signed-in user, so a second phone on the same account restores it and shows the running screen. Whether the "Log past" screen already holds sleeps from older dates in memory was not checked. The pumping amount step may need to scroll and avoid the keyboard once it holds a note field. On the sleep screen, the morning question card plus an open note field can exceed the screen height.
 
 Mockup sample numbers are illustrations; the rules in this file decide.
 
 ## Implementation work
 
 - [ ] "Log past" sleep follows the four-row decision table, including the 3:57, 7:00 and 7:01 edges, a first nap that starts later than the logged sleep, and a day start other than 7:00 — proven in `src/utils/__tests__/sleepPredictions.test.ts`
-- [ ] "Log past" sleep shows the question card in place of the button, saves the chosen type on an answer, hides the card when a time changes, saves nothing when left unanswered, and keeps the duplicate warning first — proven in `app/sleep/manual.component.test.tsx`
+- [ ] "Log past" sleep shows the question card in place of the button, saves the chosen type on an answer, hides the card when a time changes, saves nothing when left unanswered, keeps the duplicate warning first, disables both answers while the save is in flight, and behaves the same when opened from onboarding — proven in `app/sleep/manual.component.test.tsx`
 - [ ] A sleep saved through "Log past" under any table row is not reported as needing a morning answer afterwards — proven in `src/utils/__tests__/sleepPredictions.test.ts`
-- [ ] Summary averages count each sleep as nap or night by its saved type, including a morning sleep saved as night that the clock would call a nap — proven in `src/utils/sleep-patterns.test.ts`
-- [ ] Daily Overview rows: one per finished day, newest first, with nap time, night sleep, nap count and total taken from the per-day figures the averages use, by saved type — proven in `src/utils/sleep-patterns.test.ts`
-- [ ] Summary shows the Daily Overview card below the nap schedule in all three ranges, in a seven-row box that scrolls only at 14 and 30 days, with zero rows and the empty state as specified — proven in `src/components/sleep-patterns/SummaryView.component.test.tsx`
-- [ ] The achievement toast closes on tap and after 10 seconds, and both clear the pending achievement — proven in `src/components/MilestoneToast.component.test.tsx`
-- [ ] Switching feeding reminders off or on, or changing the interval, writes the chosen value for every baby in the user's list, continues past a failed write, and writes nothing when signed out — proven in `src/contexts/notification-context.component.test.tsx`
-- [ ] Each running timer (sleep, breast feeding, tummy time, pumping) keeps a per-baby note on the phone through leaving the screen and restarting the app, saves it on a stop from this phone, drops it on discard and when another phone stops the timer, and never shows it on a later timer; the pumping amount step shows and saves it and keeps it on Cancel — proven in `app/sleep/index.component.test.tsx`, `app/feeding/index.component.test.tsx`, `app/tummyTime/index.component.test.tsx`, `app/pumping/index.component.test.tsx`
+- [ ] Every Summary figure listed as "Saved type" counts each sleep by its saved type: a morning sleep saved as night that the clock would call a nap counts on the night before and sets that night's wake time; saved types survive a change of day start or day end; joined overlapping sleeps take the earliest sleep's type — proven in `src/utils/sleep-patterns.test.ts`
+- [ ] Daily Overview rows: one per finished day, newest first, with nap time, night sleep, nap count and total taken from the per-day figures the averages use, by saved type, including a night that starts after midnight and a sleep that runs past today's day start — proven in `src/utils/sleep-patterns.test.ts`
+- [ ] Summary shows the Daily Overview card below the nap schedule in all three ranges, in a seven-row box that scrolls only at 14 and 30 days, with zero rows and the empty state as specified, and as the last card when there is no nap schedule card — proven in `src/components/sleep-patterns/SummaryView.component.test.tsx`
+- [ ] The achievement toast closes on tap and after 10 seconds with the same exit animation, any progress indicator runs over the 10 seconds, and both clear the pending achievement once — proven in `src/components/MilestoneToast.component.test.tsx`
+- [ ] Switching feeding reminders off or on, or changing the interval, writes the chosen value for every baby in the user's list, continues past a failed write, and writes nothing when signed out; the sync the feeding screens do on open sends the phone's current value too — proven in `src/contexts/notification-context.component.test.tsx`
+- [ ] Each running timer (sleep, breast feeding, tummy time, pumping) keeps a per-baby note on the phone through leaving the screen and restarting the app, lets it be edited while paused, saves it on a stop from this phone (timer screen and home card), drops it on discard and when another phone stops the timer, and never shows it on a later timer; the pumping amount step shows and saves it and keeps it on Cancel — proven in `app/sleep/index.component.test.tsx`, `app/feeding/index.component.test.tsx`, `app/tummyTime/index.component.test.tsx`, `app/pumping/index.component.test.tsx`
 - [ ] The note row shows "Add note", the first line of a note, and returns to "Add note" when cleared — proven in `app/sleep/index.component.test.tsx`
 - [ ] Diaper quick log and diaper "Log past" save a typed note on the entry and save none when empty — proven in `app/diaper/index.component.test.tsx`, `app/diaper/manual.component.test.tsx`
-- [ ] Every new or changed string exists in all ten languages with the nap continuation text replaced in each — proven in `src/i18n/parent-feedback-round-two-locales.test.ts`
+- [ ] Every new or changed string exists in all ten languages with the nap continuation text replaced in each and its example times written in that language's clock style — proven in `src/i18n/parent-feedback-round-two-locales.test.ts`
 
 ## Human checkpoints
 
 - [ ] [verify] On an iOS and an Android device, open Stats → Sleep → Summary at 14 days with at least 10 days of sleep logged. Drag inside the Daily Overview box, then drag outside it. · Expected: inside, the rows scroll and the page stays; outside, the page scrolls; seven rows are visible. · Failure: the page scrolls while dragging rows, the rows cannot be reached, or the box is not seven rows tall. · Reason: nested scroll gestures are not exercised by component tests.
-- [ ] [verify] On an iOS and an Android device, start each of the four timers, tap "Add note", type two lines, tap "Done", then Stop. On the sleep timer repeat while the morning question card is showing. · Expected: the keyboard never hides the field being typed in, Stop is reachable after "Done", and the saved entry shows the note in the timeline. · Failure: the field or Stop is covered or off screen, or the note is missing from the entry. · Reason: keyboard and layout behaviour on real devices is not covered by component tests.
+- [ ] [verify] On an iOS and an Android device, start each of the four timers, tap "Add note", type two lines, tap "Done", then Stop. On the sleep timer repeat while the morning question card is showing. Then, on iOS, type a note on a sleep timer and a pumping timer and stop each from the widget or the Lock Screen, and stop one from the watch. · Expected: the keyboard never hides the field being typed in, Stop is reachable after "Done", and the saved entry shows the note in the timeline, including after the widget, Lock Screen and watch stops. · Failure: the field or Stop is covered or off screen, or the note is missing from the entry. · Reason: keyboard and layout behaviour on real devices, and stops from the widget, Lock Screen and watch, are not covered by component tests.
 - [ ] [verify] Signed in with at least two babies, switch Feeding Reminders off, log a feed for each baby, and wait past the reminder interval. · Expected: no feeding reminder arrives. · Failure: a reminder arrives for either baby. · Reason: delivery depends on the deployed reminder job and real push tokens.
 
 ## Acceptance criteria
@@ -221,11 +246,11 @@ Mockup sample numbers are illustrations; the rules in this file decide.
 - [ ] With a confirmed first nap at 4:00–5:00, logging 5:40–8:00 and logging 5:30–6:30 each save a nap without a question.
 - [ ] Logging 13:00–14:00 and 2:30–7:30 behave exactly as before this task.
 - [ ] Summary at 7, 14 and 30 days shows the Daily Overview below the nap schedule; today has no row.
-- [ ] A 5:55–8:21 sleep saved as night counts as night sleep in that day's Daily Overview row and in the Summary averages; saved as a nap, it counts as a nap in both.
+- [ ] With a 7:00 day start, a Tuesday 5:55–8:21 sleep saved as night counts as night sleep in Monday's Daily Overview row and in the Summary averages; saved as a nap, it counts as a nap in Tuesday's row and in the averages.
 - [ ] The achievement toast closes on tap, and closes by itself after 10 seconds when not tapped.
 - [ ] The nap continuation help line shows the new text in each of the ten languages.
 - [ ] After switching feeding reminders off, the server preference is disabled for every baby in the user's list.
 - [ ] A note typed on each running timer is on the saved entry after Stop on the same phone, survives an app restart mid-timer, and is gone after a discard.
 - [ ] A note typed on the diaper quick-log and diaper "Log past" screens is on the saved entry.
-- [ ] `npm run test:unit` and `npm run test:component` pass, and the existing locale parity checks pass with the new keys.
+- [ ] `npm run test:unit`, `npm run test:component` and `npm run test:sleep-summary` pass, and the existing locale parity checks pass with the new keys.
 - [ ] All three `[verify]` checkpoints are confirmed by the owner.
