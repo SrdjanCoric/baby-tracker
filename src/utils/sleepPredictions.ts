@@ -212,6 +212,56 @@ export function findPendingMorningConfirmations<T extends MorningSleepSession>(
   );
 }
 
+export interface LogPastSleepDecision {
+  action: "save" | "ask";
+  /** Absent means the clock rule decides, as for any other sleep. */
+  sleepType?: "nap" | "night";
+  /** Absent means the save works out the morning state itself. */
+  morningClassification?: MorningClassificationState;
+}
+
+/** The morning window on the calendar date of `startedAt`, end exclusive. */
+export function getMorningWindow(
+  startedAt: Date,
+  dayStartHour: number
+): { start: Date; end: Date } {
+  const end = hourToDate(dayStartHour, startedAt);
+  return { start: new Date(end.getTime() - 183 * 60 * 1000), end };
+}
+
+export function decideLogPastSleep<T extends MorningSleepSession>(
+  sleeps: readonly T[],
+  candidate: { startedAt: Date; endedAt: Date },
+  dayStartHour: number
+): LogPastSleepDecision {
+  const window = getMorningWindow(candidate.startedAt, dayStartHour);
+  const startMs = candidate.startedAt.getTime();
+  if (startMs < window.start.getTime() || startMs >= window.end.getTime()) {
+    return { action: "save" };
+  }
+
+  const firstNapIsSet = sleeps.some((sleep) => {
+    const otherStartMs = new Date(sleep.startedAt).getTime();
+    return !sleep.deleted
+      && sleep.morningClassification === "confirmed_first_nap"
+      && otherStartMs >= window.start.getTime()
+      && otherStartMs < startMs;
+  });
+  if (firstNapIsSet) {
+    return {
+      action: "save",
+      sleepType: "nap",
+      morningClassification: "confirmed_first_nap",
+    };
+  }
+  if (candidate.endedAt.getTime() > window.end.getTime()) return { action: "ask" };
+  return {
+    action: "save",
+    sleepType: "night",
+    morningClassification: "confirmed_night_continuation",
+  };
+}
+
 export function classifyNewMorningSleep<T extends MorningSleepSession>(
   sleeps: readonly T[],
   candidate: MorningSleepSession,

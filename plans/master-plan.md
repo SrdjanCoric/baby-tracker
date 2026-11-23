@@ -365,7 +365,7 @@ Since Task 0103, `hotfix/4.9` is folded into `main`; new work branches off `main
 - [x] 0137 · Show paused time on the tummy time edit screen (after 0132) → tasks/done/0137-show-paused-time-on-tummy-time-edit.md
 - [ ] 0138 · Prove multi-baby and two-member household behaviour on device (after 0129, 0135) → tasks/0138-prove-multi-baby-and-household-on-device.md
 - [x] 0139 · Early-user feedback fixes and Norwegian → tasks/done/0139-early-user-feedback-fixes-and-norwegian.md
-- [ ] 0140 · Parent feedback round two: morning sleep question, daily sleep overview, notes while logging, and three fixes (after 0139) → tasks/0140-parent-feedback-round-two.md
+- [x] 0140 · Parent feedback round two: morning sleep question, daily sleep overview, notes while logging, and three fixes (after 0139) → tasks/done/0140-parent-feedback-round-two.md
 
 ## Workflow status
 

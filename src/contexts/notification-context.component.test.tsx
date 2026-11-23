@@ -5,6 +5,16 @@ jest.mock("@/services/push-token-service", () => ({
   removePushToken: jest.fn().mockResolvedValue({ error: null }),
   getActivityNotificationsEnabled: jest.fn().mockResolvedValue(false),
   setActivityNotificationsEnabled: jest.fn().mockResolvedValue({ error: null }),
+  saveDeviceToken: jest.fn().mockResolvedValue({ error: null }),
+  upsertFeedingReminderPreference: jest.fn().mockResolvedValue({ error: null }),
+  upsertWakeWindowPreference: jest.fn().mockResolvedValue({ error: null }),
+}));
+
+jest.mock("@/contexts/baby-context", () => ({
+  useBaby: () => ({
+    selectedBaby: { id: "baby-1", name: "Sofi" },
+    babies: [{ id: "baby-1", name: "Sofi" }, { id: "baby-2", name: "Luka" }],
+  }),
 }));
 
 jest.mock("@/utils/retry", () => ({
@@ -65,6 +75,7 @@ jest.mock("@/services/notification-service", () => ({
     cancelAllNotifications: jest.fn(),
     getAllScheduledNotifications: jest.fn(),
     getNavigationRoute: jest.fn(),
+    getExpoPushToken: jest.fn().mockResolvedValue(null),
   },
 }));
 
@@ -86,6 +97,8 @@ jest.mock("@/utils/notification-sanitizer", () => ({
 }));
 
 import { NotificationProvider, useNotifications } from "./notification-context";
+import { upsertFeedingReminderPreference } from "@/services/push-token-service";
+import { useNotificationIntegration } from "@/hooks/useNotificationIntegration";
 
 function TestConsumer({ testID }: { testID: string }) {
   const notifications = useNotifications();
@@ -830,6 +843,150 @@ describe("NotificationContext", () => {
       expect(typeof contextValue.scheduleFeedingReminder).toBe("function");
       expect(typeof contextValue.cancelFeedingReminder).toBe("function");
       expect(typeof contextValue.checkTimerAlert).toBe("function");
+    });
+  });
+
+  describe("feeding reminder preference sync", () => {
+    const mockUpsert = upsertFeedingReminderPreference as jest.Mock;
+    let api: ReturnType<typeof useNotifications>;
+
+    function ApiConsumer() {
+      api = useNotifications();
+      return <Text testID="loading">{api.isLoading ? "loading" : "ready"}</Text>;
+    }
+
+    async function renderSignedIn(userId: string | null) {
+      render(
+        <NotificationProvider>
+          <ApiConsumer />
+        </NotificationProvider>
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("loading").props.children).toBe("ready");
+      });
+      await act(async () => {
+        await api.registerPushTokenForUser(userId);
+      });
+    }
+
+    beforeEach(() => {
+      mockUpsert.mockResolvedValue({ error: null });
+      mockGetSettings.mockResolvedValue({
+        ...DEFAULT_NOTIFICATION_SETTINGS,
+        feedingReminders: { enabled: true, intervalHours: 3 },
+      });
+    });
+
+    it("writes the value just chosen, not the one from before the change", async () => {
+      await renderSignedIn("user-1");
+
+      await act(async () => {
+        await api.updateSettings({ feedingReminders: { enabled: false, intervalHours: 3 } });
+        await Promise.all(["baby-1", "baby-2"].map((id) => api.syncFeedingPreferenceForBaby(id)));
+      });
+      expect(mockUpsert.mock.calls).toEqual([
+        ["baby-1", false, 3],
+        ["baby-2", false, 3],
+      ]);
+
+      mockUpsert.mockClear();
+      await act(async () => {
+        await api.updateSettings({ feedingReminders: { enabled: false, intervalHours: 4 } });
+        await api.syncFeedingPreferenceForBaby("baby-1");
+      });
+      expect(mockUpsert.mock.calls).toEqual([["baby-1", false, 4]]);
+    });
+
+    it("keeps writing the other babies and logs when one write fails", async () => {
+      const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+      mockUpsert.mockImplementation(async (babyId: string) => {
+        if (babyId === "baby-1") throw new Error("offline");
+        return { error: babyId === "baby-2" ? new Error("denied") : null };
+      });
+      await renderSignedIn("user-1");
+
+      await act(async () => {
+        await Promise.all(
+          ["baby-1", "baby-2", "baby-3"].map((id) => api.syncFeedingPreferenceForBaby(id))
+        );
+      });
+
+      expect(mockUpsert.mock.calls.map(([babyId]) => babyId)).toEqual(["baby-1", "baby-2", "baby-3"]);
+      expect(errorSpy).toHaveBeenCalledTimes(2);
+      errorSpy.mockRestore();
+    });
+
+    it("writes nothing while signed out", async () => {
+      await renderSignedIn(null);
+
+      await act(async () => {
+        await api.updateSettings({ feedingReminders: { enabled: false, intervalHours: 3 } });
+        await api.syncFeedingPreferenceForBaby("baby-1");
+      });
+
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it("still writes the choice to the server when rescheduling this phone's reminders fails", async () => {
+      const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+      mockGetPermissionStatus.mockResolvedValue("granted");
+      await renderSignedIn("user-1");
+      await act(async () => {
+        await api.scheduleFeedingReminder("baby-1", new Date(), "Sofi");
+      });
+      mockGetFeedingReminderNotificationId.mockResolvedValue("scheduled-id");
+      mockCancelNotification.mockRejectedValue(new Error("scheduler unavailable"));
+
+      await act(async () => {
+        await api.updateSettings({ feedingReminders: { enabled: false, intervalHours: 3 } });
+        await api.syncFeedingPreferenceForBaby("baby-1");
+      });
+
+      expect(mockUpsert.mock.calls).toEqual([["baby-1", false, 3]]);
+      expect(mockSaveSettings).toHaveBeenCalled();
+      errorSpy.mockRestore();
+    });
+
+    it("sends the stored value, never the default, for every baby when a feeding screen opens", async () => {
+      let finishLoading: (settings: NotificationSettings) => void = () => {};
+      mockGetSettings.mockReturnValue(
+        new Promise<NotificationSettings>((resolve) => {
+          finishLoading = resolve;
+        })
+      );
+      function FeedingScreen() {
+        useNotificationIntegration();
+        return null;
+      }
+      function Harness() {
+        const { registerPushTokenForUser } = useNotifications();
+        const [signedIn, setSignedIn] = React.useState(false);
+        useEffect(() => {
+          void registerPushTokenForUser("user-1").then(() => setSignedIn(true));
+        }, [registerPushTokenForUser]);
+        return signedIn ? <FeedingScreen /> : null;
+      }
+
+      render(
+        <NotificationProvider>
+          <Harness />
+        </NotificationProvider>
+      );
+      await act(async () => {});
+      expect(mockUpsert).not.toHaveBeenCalled();
+
+      await act(async () => {
+        finishLoading({
+          ...DEFAULT_NOTIFICATION_SETTINGS,
+          feedingReminders: { enabled: false, intervalHours: 4 },
+        });
+      });
+
+      await waitFor(() => expect(mockUpsert).toHaveBeenCalled());
+      expect(mockUpsert.mock.calls).toEqual([
+        ["baby-1", false, 4],
+        ["baby-2", false, 4],
+      ]);
     });
   });
 });

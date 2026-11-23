@@ -610,6 +610,22 @@ describe("AuthContext", () => {
       ]);
     });
 
+    it("removes the signed-in user's running timer notes on sign-out and keeps a guest's", async () => {
+      const activities = ["sleep", "feeding", "tummyTime", "pumping"];
+      const accountNotes = activities.map((activity) => `@active_timer_note:${activity}:account-baby:user-1`);
+      const guestNotes = activities.map((activity) => `@active_timer_note:${activity}:guest-baby`);
+      jest.spyOn(AsyncStorage, "getAllKeys").mockResolvedValue([...accountNotes, ...guestNotes]);
+      const remove = jest.spyOn(AsyncStorage, "multiRemove").mockResolvedValue(undefined);
+      let signOutFn: ((options?: { preserveGuestData?: boolean }) => Promise<unknown>) | undefined;
+      function Consumer() { const auth = useAuth(); useEffect(() => { signOutFn = auth.signOut; }, [auth.signOut]); return null; }
+      render(<AuthProvider><Consumer /></AuthProvider>);
+      await waitFor(() => expect(signOutFn).toBeDefined());
+
+      await act(async () => { await signOutFn!({ preserveGuestData: true }); });
+
+      expect(remove).toHaveBeenCalledWith(accountNotes);
+    });
+
     it("should clear storage user ID on signOut", async () => {
       let signOutFn: (() => Promise<{ error: Error | null }>) | undefined;
 

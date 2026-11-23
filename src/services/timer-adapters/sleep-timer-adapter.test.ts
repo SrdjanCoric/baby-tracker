@@ -34,8 +34,37 @@ describe("sleep timer adapter", () => {
       babyId: "baby-1",
       resolveMorningClassification,
       dispatchRestoreTimer: vi.fn(),
+      dayStartHour: 7,
+      dayEndHour: 20,
     });
   }
+
+  it.each([
+    ["first nap answer", "night", "confirmed_first_nap", [6, 19, 40], [7, 6, 30], "nap"],
+    ["back to sleep answer", "nap", "confirmed_night_continuation", [6, 5, 55], [6, 8, 21], "night"],
+    ["bedtime guessed as a nap from its start hour", "nap", "automatic", [5, 19, 40], [6, 6, 30], "night"],
+    ["daytime sleep guessed as night", "night", "automatic", [5, 13, 0], [5, 14, 0], "nap"],
+    ["unanswered morning sleep", "nap", "unresolved", [6, 5, 55], [6, 6, 40], "night"],
+  ] as const)(
+    "decides the saved type at stop: %s",
+    (_name, guessedType, morningClassification, start, end, expectedType) => {
+      const record = createAdapter().buildRecord(
+        new Date(2026, 7, start[0], start[1], start[2]),
+        new Date(2026, 7, end[0], end[1], end[2]),
+        {
+          timerInstanceId: "timer-1",
+          activityId: "activity-1",
+          type: guessedType,
+          isPaused: false,
+          totalPausedMs: 0,
+          morningClassification,
+          morningClassificationVersion: 1,
+        }
+      );
+
+      expect(record.type).toBe(expectedType);
+    }
+  );
 
   it("counts a resumed pause in the classified sleep span", () => {
     const adapter = createAdapter();
@@ -55,7 +84,7 @@ describe("sleep timer adapter", () => {
     ).toEqual({
       id: "activity-1",
       babyId: "baby-1",
-      type: "night",
+      type: "nap",
       startedAt,
       endedAt,
       durationSeconds: 123,

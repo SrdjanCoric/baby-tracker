@@ -85,12 +85,13 @@ function localISO(
 function makeSleep(
   id: string,
   startedAt: string,
-  endedAt: string
+  endedAt: string,
+  type: "nap" | "night" = "nap"
 ): StoredSleepEntry {
   return {
     id,
     babyId: "baby-1",
-    type: "nap",
+    type,
     startedAt,
     endedAt,
     durationSeconds: Math.floor(
@@ -105,12 +106,14 @@ const sleeps = [
   makeSleep(
     "evening-fragment",
     localISO(2026, 7, 31, 20, 35),
-    localISO(2026, 8, 1, 0, 20)
+    localISO(2026, 8, 1, 0, 20),
+    "night"
   ),
   makeSleep(
     "morning-fragment",
     localISO(2026, 8, 1, 2, 15),
-    localISO(2026, 8, 1, 6, 55)
+    localISO(2026, 8, 1, 6, 55),
+    "night"
   ),
   makeSleep(
     "incomplete-current-day",
@@ -193,7 +196,8 @@ describe("SummaryView", () => {
       makeSleep(
         "night-only",
         localISO(2025, 3, 4, 20),
-        localISO(2025, 3, 4, 23)
+        localISO(2025, 3, 4, 23),
+    "night"
       ),
       makeSleep(
         "first-short-nap",
@@ -229,7 +233,7 @@ describe("SummaryView", () => {
 
     expect(screen.getByText("sleepPatterns.avgNapTime")).toBeTruthy();
     expect(screen.getByText("1h 30m")).toBeTruthy();
-    expect(screen.getByText("2h")).toBeTruthy();
+    expect(screen.getAllByText("2h").length).toBeGreaterThan(0);
     expect(screen.getByText("per napping day · 2 of 7")).toBeTruthy();
   });
 
@@ -263,7 +267,8 @@ describe("SummaryView", () => {
           makeSleep(
             "night-only",
             localISO(2025, 3, 6, 20),
-            localISO(2025, 3, 6, 23)
+            localISO(2025, 3, 6, 23),
+    "night"
           ),
         ]}
         now={new Date(2025, 2, 8, 12, 0, 0)}
@@ -324,7 +329,7 @@ describe("SummaryView", () => {
     expect(screen.getByText("sleepPatterns.napSchedule")).toBeTruthy();
     expect(screen.getByText("Nap 1")).toBeTruthy();
     expect(screen.getByText("3 of 3 days")).toBeTruthy();
-    expect(screen.getByText("1h")).toBeTruthy();
+    expect(screen.getAllByText("1h").length).toBeGreaterThan(0);
     expect(screen.getByText("9:00")).toBeTruthy();
     expect(screen.queryByText("Nap 2")).toBeNull();
   });
@@ -385,5 +390,137 @@ describe("SummaryView", () => {
     );
 
     expect(screen.queryByText("sleepPatterns.napSchedule")).toBeNull();
+  });
+
+  describe("Daily Overview", () => {
+    const now = new Date(2026, 2, 11, 10, 0, 0);
+    const weekSleeps = [
+      makeSleep("nap-a", localISO(2026, 3, 10, 13), localISO(2026, 3, 10, 13, 40)),
+      makeSleep("nap-b", localISO(2026, 3, 10, 13, 50), localISO(2026, 3, 10, 14, 30)),
+      makeSleep("night", localISO(2026, 3, 10, 20), localISO(2026, 3, 11, 6), "night"),
+      makeSleep("old-nap", localISO(2026, 2, 20, 10), localISO(2026, 2, 20, 11, 30)),
+    ];
+
+    function renderOverview(
+      props: Partial<React.ComponentProps<typeof SummaryView>> = {}
+    ) {
+      return render(
+        <SummaryView
+          sleeps={weekSleeps}
+          now={now}
+          timeFormat="24h"
+          dayStartHour={7}
+          dayEndHour={20}
+          colors={colors}
+          isNewborn={false}
+          locale="en"
+          period={7}
+          onPeriodChange={() => {}}
+          {...props}
+        />
+      );
+    }
+    const rowTexts = (dateKey: string) =>
+      within(screen.getByTestId(`daily-overview-row-${dateKey}`))
+        .getAllByText(/.*/)
+        .map((node) => node.props.children);
+    const isLastCard = () => {
+      const card = screen.getByTestId("daily-overview-card");
+      const siblings = card.parent!.children;
+      return siblings[siblings.length - 1] === card;
+    };
+
+    it("lists each finished day, newest first, under five column headers", () => {
+      renderOverview();
+      const card = within(screen.getByTestId("daily-overview-card"));
+
+      expect(card.getByText("sleepPatterns.dailyOverview")).toBeTruthy();
+      for (const header of [
+        "sleepPatterns.day",
+        "sleepPatterns.napTime",
+        "sleepPatterns.nightSleep",
+        "sleepPatterns.napCountColumn",
+        "sleepPatterns.totalSleep",
+      ]) {
+        expect(card.getByText(header)).toBeTruthy();
+      }
+      expect(
+        card.getAllByTestId(/^daily-overview-row-/).map((row) => row.props.testID)
+      ).toEqual(
+        [10, 9, 8, 7, 6, 5, 4].map(
+          (day) => `daily-overview-row-2026-03-${String(day).padStart(2, "0")}`
+        )
+      );
+      expect(rowTexts("2026-03-10")).toEqual(["Tue", "Mar 10", "1h 20m", "10h", "1", "11h 20m"]);
+      expect(rowTexts("2026-03-09")).toEqual(["Mon", "Mar 9", "0m", "0m", "0", "0m"]);
+      expect(screen.queryByTestId("daily-overview-row-2026-03-11")).toBeNull();
+    });
+
+    it("counts naps with the baby's nap continuation time", () => {
+      renderOverview({ napContinuationMinutes: 5 });
+
+      expect(rowTexts("2026-03-10")[4]).toBe("2");
+    });
+
+    it.each([
+      [7, 7, false],
+      [14, 14, true],
+      [30, 30, true],
+    ] as const)(
+      "keeps a seven-row box at %i days with %i rows",
+      (period, rowCount, scrolls) => {
+        renderOverview({ period });
+        const box = screen.getByTestId("daily-overview-rows");
+
+        expect(screen.getAllByTestId(/^daily-overview-row-/)).toHaveLength(rowCount);
+        expect(box.props.scrollEnabled).toBe(scrolls);
+        expect(box.props.nestedScrollEnabled).toBe(true);
+        expect(box.props.style).toEqual(expect.objectContaining({ height: 7 * 53 }));
+        expect(
+          screen.getByTestId("daily-overview-row-2026-03-10").props.style
+        ).toEqual(expect.objectContaining({ height: 53 }));
+        expect(isLastCard()).toBe(true);
+      }
+    );
+
+    it("sits below the nap schedule card when there is one", () => {
+      const scheduleSleeps = [8, 9, 10].map((day) =>
+        makeSleep(`nap-${day}`, localISO(2026, 3, day, 9), localISO(2026, 3, day, 10))
+      );
+      renderOverview({ sleeps: scheduleSleeps });
+
+      expect(screen.getByText("sleepPatterns.napSchedule")).toBeTruthy();
+      expect(isLastCard()).toBe(true);
+    });
+
+    it("is still the last card without a nap schedule card", () => {
+      renderOverview();
+
+      expect(screen.queryByText("sleepPatterns.napSchedule")).toBeNull();
+      expect(isLastCard()).toBe(true);
+    });
+
+    it("shows zero rows when only today has sleep", () => {
+      renderOverview({
+        sleeps: [makeSleep("today", localISO(2026, 3, 11, 8), localISO(2026, 3, 11, 9))],
+      });
+
+      const rows = screen.getAllByTestId(/^daily-overview-row-/);
+      expect(rows).toHaveLength(7);
+      for (const row of rows) {
+        expect(
+          within(row).getAllByText(/.*/).slice(2).map((node) => node.props.children)
+        ).toEqual(["0m", "0m", "0", "0m"]);
+      }
+    });
+
+    it("keeps all five columns, night sleep included, for a baby under three months", () => {
+      renderOverview({ isNewborn: true });
+      const card = within(screen.getByTestId("daily-overview-card"));
+
+      expect(screen.queryByText("sleepPatterns.avgNightSleep")).toBeNull();
+      expect(card.getByText("sleepPatterns.nightSleep")).toBeTruthy();
+      expect(rowTexts("2026-03-10")).toEqual(["Tue", "Mar 10", "1h 20m", "10h", "1", "11h 20m"]);
+    });
   });
 });

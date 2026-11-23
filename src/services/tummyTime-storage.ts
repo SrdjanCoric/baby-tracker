@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { withStorageLock } from "./activity-storage-lock";
 import { settleImportJournal } from "./import/import-journal";
 import { getUserScopedKey } from "./storage-prefix";
+import { TimerNoteStorage } from "./timer-note-storage";
 import type { TimerIdentity } from "./timer-completion-service";
 import type { TimerLockReconciliationSnapshot } from "./timer-lock-reconciliation";
 
@@ -233,6 +234,7 @@ export const TummyTimeStorageService = {
 
   async clearActiveTimer(babyId: string): Promise<void> {
     await AsyncStorage.removeItem(getActiveTimerKey(babyId));
+    await TimerNoteStorage.clear("tummyTime", babyId);
   },
 
   async getDailyGoal(babyId: string): Promise<number> {

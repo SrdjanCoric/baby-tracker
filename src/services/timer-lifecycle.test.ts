@@ -1542,6 +1542,8 @@ describe("restoreTimerLifecycle", () => {
       resolveMorningClassification: (_startedAt, stored) =>
         stored ?? derivedClassification,
       dispatchRestoreTimer,
+      dayStartHour: 6,
+      dayEndHour: 19,
     });
     adapter.storage.getActiveTimer = vi.fn(async () => storedActiveTimer);
     adapter.storage.setActiveTimer = vi.fn(async (_babyId, activeTimer) => {
@@ -1732,6 +1734,74 @@ describe("stopRemoteTimerLifecycle", () => {
     );
   });
 });
+describe("stopRemoteTimerLifecycle sleep type", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each([
+    ["no morning answer", "automatic", "night"],
+    ["a first nap answer", "confirmed_first_nap", "nap"],
+  ] as const)(
+    "saves another member's stop of a 19:40 bedtime with %s by the whole sleep",
+    async (_name, morningClassification, expectedType) => {
+      const startedAt = new Date(2026, 7, 5, 19, 40).toISOString();
+      const stoppedAt = new Date(2026, 7, 6, 6, 30).toISOString();
+      const adapter = createSleepTimerAdapter({
+        babyId: "baby-1",
+        resolveMorningClassification: (_startedAt, stored) => stored ?? "automatic",
+        dispatchRestoreTimer: vi.fn(),
+        dayStartHour: 7,
+        dayEndHour: 20,
+      });
+      adapter.storage.getRecordById = vi.fn().mockResolvedValue(null);
+      vi.mocked(resolveTimerIdentity).mockResolvedValue({
+        timerInstanceId: "timer-remote",
+        activityId: "activity-remote",
+      });
+      vi.mocked(acceptTimerCompletion).mockResolvedValue({
+        babyId: "baby-1",
+        activityType: "sleep",
+        timerInstanceId: "timer-remote",
+        activityId: "activity-remote",
+        startedAt,
+        stoppedAt,
+        status: "pending",
+      });
+      vi.mocked(releaseTimerLockDurably).mockResolvedValue(true);
+      const persistRecord = vi.fn(async (input: { id?: string }) => ({ id: input.id }));
+
+      await stopRemoteTimerLifecycle({
+        adapter,
+        babyId: "baby-1",
+        userId: "stopper-1",
+        lock: {
+          id: "lock-1",
+          babyId: "baby-1",
+          activityType: "sleep",
+          startedBy: "starter-1",
+          startedByName: "Starter",
+          startedAt,
+          timerData: {
+            timerInstanceId: "timer-remote",
+            type: "nap",
+            morningClassification,
+            morningClassificationVersion: 1,
+          },
+        },
+        requestedStopTime: new Date(stoppedAt),
+        persistRecord: persistRecord as never,
+        dispatchAddRecord: vi.fn(),
+      });
+
+      expect(persistRecord).toHaveBeenCalledWith(
+        expect.objectContaining({ type: expectedType, morningClassification }),
+        expect.anything()
+      );
+    }
+  );
+});
+
 describe("observed timer payload decoding", () => {
   it("delivers decoded feeding side fields instead of raw lock JSON", async () => {
     const { createFeedingTimerAdapter } =

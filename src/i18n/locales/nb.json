@@ -36,6 +36,8 @@
     "tapToResume": "Trykk for å fortsette",
     "noBabySelected": "Ingen baby valgt",
     "notes": "Notater",
+    "addNote": "Legg til notat",
+    "editNote": "Rediger notat",
     "optional": "Valgfritt",
     "ok": "OK",
     "reset": "Tilbakestill",
@@ -180,6 +182,9 @@
     "periodDays": "{{count}} d",
     "recommended": "{{range}} t anbefalt",
     "dailySleep": "Daglig søvn",
+    "dailyOverview": "Daglig oversikt",
+    "napTime": "Lurtid",
+    "napCountColumn": "Lurer",
     "sleepSplit": "Søvnfordeling",
     "consistency": "± {{minutes}} min"
   },
@@ -353,7 +358,7 @@
     "nightStartsAt": "Natten starter",
     "dayNightExplainer": "Oppvåkninger om natten gir ikke lurforslag",
     "napContinuation": "Fortsatt lur",
-    "napContinuationDesc": "Sovner babyen igjen innen denne tiden, regnes det som samme lur eller samme nattesøvn om morgenen",
+    "napContinuationDesc": "Hvis babyen våkner og sovner igjen innen denne tiden, regnes begge søvnene som én lur. Eksempel: sover 13:00–13:40, våken i 10 min, sover igjen 13:50–14:30 = én lur. Dette påvirker antall lurer og prognosene for lurer. Begge søvnene vises fortsatt i tidslinjen din.",
     "morningConfirmationQuestion": "Var dette første lur, eller sovnet babyen igjen?",
     "firstNap": "Første lur",
     "backToSleep": "Sovnet igjen",
@@ -543,6 +548,7 @@
   },
   "pumping": {
     "title": "Pumping",
+    "notesPlaceholder": "Legg til notat (valgfritt)",
     "startPumping": "Start pumping",
     "stopPumping": "Stopp pumping",
     "stopError": "Kunne ikke stoppe pumpingen. Prøv igjen.",
@@ -1960,6 +1966,7 @@
     "unlocked": "Prestasjon låst opp",
     "allMilestonesComplete": "Alle milepæler er nådd",
     "tapToContinue": "Trykk hvor som helst for å fortsette",
+    "tapToDismiss": "Trykk for å lukke",
     "title": {
       "sleep_6h": "Første søvn på 6 timer!",
       "sleep_8h": "Første søvn på 8 timer!",

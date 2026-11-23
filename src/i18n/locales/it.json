@@ -36,6 +36,8 @@
     "tapToResume": "Tocca per riprendere",
     "noBabySelected": "Nessun bambino selezionato",
     "notes": "Note",
+    "addNote": "Aggiungi nota",
+    "editNote": "Modifica nota",
     "optional": "Facoltativo",
     "ok": "OK",
     "reset": "Ripristina",
@@ -184,6 +186,9 @@
     "periodDays": "{{count}}g",
     "recommended": "{{range}}h raccomandate",
     "dailySleep": "Sonno giornaliero",
+    "dailyOverview": "Riepilogo giornaliero",
+    "napTime": "Tempo di pisolino",
+    "napCountColumn": "Pisolini",
     "sleepSplit": "Composizione del sonno",
     "consistency": "± {{minutes}}m"
   },
@@ -357,7 +362,7 @@
     "nightStartsAt": "La notte inizia alle",
     "dayNightExplainer": "I risvegli notturni non mostreranno suggerimenti per il pisolino",
     "napContinuation": "Continuazione pisolino",
-    "napContinuationDesc": "Se il bambino si riaddormenta entro questo tempo, conta come lo stesso pisolino o come continuazione mattutina del sonno notturno",
+    "napContinuationDesc": "Se il tuo bambino si sveglia e si riaddormenta entro questo tempo, i due sonni contano come un solo pisolino. Esempio: dorme 13:00–13:40, sveglio 10 min, dorme di nuovo 13:50–14:30 = un pisolino. Questo incide sul numero di pisolini e sulle previsioni dei pisolini. Entrambi i sonni restano visibili nella tua cronologia.",
     "morningConfirmationQuestion": "Era il primo pisolino o si è riaddormentato?",
     "firstNap": "Primo pisolino",
     "backToSleep": "Si è riaddormentato",
@@ -547,6 +552,7 @@
   },
   "pumping": {
     "title": "Tiralatte",
+    "notesPlaceholder": "Aggiungi note (facoltativo)",
     "startPumping": "Avvia tiralatte",
     "stopPumping": "Ferma tiralatte",
     "stopError": "Impossibile fermare il tiralatte. Riprova.",
@@ -1964,6 +1970,7 @@
     "unlocked": "Traguardo sbloccato",
     "allMilestonesComplete": "Tutti i traguardi completati",
     "tapToContinue": "Tocca ovunque per continuare",
+    "tapToDismiss": "Tocca per chiudere",
     "title": {
       "sleep_6h": "Primo sonno di 6 ore!",
       "sleep_8h": "Primo sonno di 8 ore!",

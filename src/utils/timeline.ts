@@ -8,11 +8,12 @@ import type { StoredSleepEntry } from "@/services/sleep-storage";
 import type { StoredDiaperEntry } from "@/services/diaper-storage";
 import type { StoredPumpingEntry } from "@/services/pumping-storage";
 import type { StoredGrowthEntry } from "@/services/growth-storage";
-import { formatDurationShort } from "@/utils/time";
 import type { StoredTummyTimeEntry } from "@/services/tummyTime-storage";
-import type { ActivityType } from "@/constants/activities";
 import { classifySleepByTimeRange, localDateKey, splitSleepAtDayBoundary } from "@/utils/sleep-patterns";
-import { unionCompletedSleepIntervals } from "@/utils/sleep-intervals";
+import {
+  joinContinuedNaps,
+  unionCompletedSleepIntervals,
+} from "@/utils/sleep-intervals";
 
 export interface DailySummary {
   date: Date;
@@ -65,7 +66,8 @@ export function calculateDailySummary(
   date: Date,
   data: TimelineDataByDate,
   dayStartHour: number = 6,
-  dayEndHour: number = 19
+  dayEndHour: number = 19,
+  napContinuationMinutes: number = 25
 ): DailySummary {
   const targetDate = new Date(date);
   targetDate.setHours(0, 0, 0, 0);
@@ -112,7 +114,7 @@ export function calculateDailySummary(
   );
 
   let sleepSeconds = 0;
-  let napCount = 0;
+  const dayNaps: StoredSleepEntry[] = [];
   let nightSleepCount = 0;
 
   // Only sleeps touching the day before through the day after can put seconds in this day,
@@ -151,9 +153,12 @@ export function calculateDailySummary(
       dayStartHour,
       dayEndHour
     );
-    if (type === "nap") napCount++;
+    if (type === "nap") dayNaps.push(sleep);
     else nightSleepCount++;
   }
+  const napCount = joinContinuedNaps(dayNaps, napContinuationMinutes).filter(
+    (nap) => nap.isCounted
+  ).length;
   const sleepMinutes = Math.round(sleepSeconds / 60);
 
   // Calculate diaper counts
@@ -199,85 +204,6 @@ export function calculateDailySummary(
     tummyTimeMinutes,
     tummyTimeCount: dayTummyTimes.length,
   };
-}
-
-export function formatDailySummaryText(
-  summary: DailySummary,
-  filter: ActivityType | "all",
-  t: (key: string, options?: Record<string, unknown>) => string
-): string[] {
-  const lines: string[] = [];
-
-  if (filter === "all" || filter === "feeding") {
-    if (summary.nursingCount > 0) {
-      lines.push(
-        `${t("feeding.breastfeeding")} ${summary.nursingMinutes}m · ${summary.nursingCount}×`
-      );
-    }
-    if (summary.bottleBreastMilkCount > 0) {
-      lines.push(
-        `${t("feeding.bottleBreastMilk")} ${summary.bottleBreastMilkMl}ml · ${summary.bottleBreastMilkCount}×`
-      );
-    }
-    if (summary.bottleFormulaCount > 0) {
-      lines.push(
-        `${t("feeding.bottleFormula")} ${summary.bottleFormulaMl}ml · ${summary.bottleFormulaCount}×`
-      );
-    }
-    if (summary.bottleCount > 0 && summary.bottleBreastMilkCount === 0 && summary.bottleFormulaCount === 0) {
-      lines.push(
-        `${t("feeding.bottle")} ${summary.feedingTotalMl}ml · ${summary.bottleCount}×`
-      );
-    }
-    if (summary.solidCount > 0) {
-      lines.push(`${t("feeding.solid")} · ${summary.solidCount}×`);
-    }
-  }
-
-  if (filter === "all" || filter === "sleep") {
-    if (summary.napCount > 0 || summary.nightSleepCount > 0) {
-      const hours = Math.floor(summary.sleepMinutes / 60);
-      const mins = summary.sleepMinutes % 60;
-      const timeStr = formatDurationShort(hours, mins, t);
-      const totalCount = summary.napCount + summary.nightSleepCount;
-      lines.push(`${t("sleep.title")} ${timeStr} · ${totalCount}×`);
-    }
-  }
-
-  if (filter === "all" || filter === "diaper") {
-    if (summary.diaperCount.total > 0) {
-      const parts: string[] = [];
-      if (summary.diaperCount.wet > 0) parts.push(`${summary.diaperCount.wet} ${t("diaper.wet").toLowerCase()}`);
-      if (summary.diaperCount.dirty > 0) parts.push(`${summary.diaperCount.dirty} ${t("diaper.dirty").toLowerCase()}`);
-      if (summary.diaperCount.mixed > 0) parts.push(`${summary.diaperCount.mixed} ${t("diaper.mixed").toLowerCase()}`);
-      if (summary.diaperCount.dry > 0) parts.push(`${summary.diaperCount.dry} ${t("diaper.dry").toLowerCase()}`);
-      lines.push(`${t("diaper.title")} · ${parts.join(", ")}`);
-    }
-  }
-
-  if (filter === "all" || filter === "pumping") {
-    if (summary.pumpingCount > 0) {
-      lines.push(
-        `${t("pumping.title")} ${summary.pumpingTotalMl}ml · ${summary.pumpingCount}×`
-      );
-    }
-  }
-
-  if (filter === "all" || filter === "growth") {
-    if (summary.growthCount > 0) {
-      lines.push(`${t("growth.title")} · ${summary.growthCount}×`);
-    }
-  }
-
-  if (filter === "all" || filter === "tummyTime") {
-    if (summary.tummyTimeCount > 0) {
-      lines.push(
-        `${t("tummyTime.title")} ${summary.tummyTimeMinutes}m · ${summary.tummyTimeCount}×`
-      );
-    }
-  }
-
-  return lines;
 }
 
 export function formatRelativeDate(date: Date, t: (key: string) => string): string {

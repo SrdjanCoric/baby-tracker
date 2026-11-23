@@ -37,6 +37,11 @@ const APP_STORAGE_PREFIXES = [
   "@selected_baby_id",
   "@feedings:",
   "@active_feeding_timer:",
+  // One prefix per activity, so what follows is the baby id alone for a guest, like the timer keys.
+  "@active_timer_note:sleep:",
+  "@active_timer_note:feeding:",
+  "@active_timer_note:tummyTime:",
+  "@active_timer_note:pumping:",
   "@sleeps:",
   "@active_sleep_timer:",
   "@sleep_goal:",

@@ -146,6 +146,7 @@ export default function SleepPatternsScreen() {
             timeFormat={timeFormat}
             dayStartHour={dayStartHour}
             dayEndHour={dayEndHour}
+            napContinuationMinutes={wakeWindowConfig?.napContinuationMinutes ?? 25}
             colors={colors}
             isNewborn={isNewborn}
             locale={locale}

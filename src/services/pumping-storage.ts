@@ -6,6 +6,7 @@ import { withStorageLock } from "./activity-storage-lock";
 import { settleImportJournal } from "./import/import-journal";
 import type { BreastSide } from "@/constants/activities";
 import { getUserScopedKey } from "./storage-prefix";
+import { TimerNoteStorage } from "./timer-note-storage";
 import type { TimerIdentity } from "./timer-completion-service";
 import type { TimerLockReconciliationSnapshot } from "./timer-lock-reconciliation";
 
@@ -266,5 +267,6 @@ export const PumpingStorageService = {
 
   async clearActiveTimer(babyId: string): Promise<void> {
     await AsyncStorage.removeItem(getActiveTimerKey(babyId));
+    await TimerNoteStorage.clear("pumping", babyId);
   },
 };

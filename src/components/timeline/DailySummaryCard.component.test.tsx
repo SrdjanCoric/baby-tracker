@@ -53,7 +53,10 @@ function dataWith(sleeps: StoredSleepEntry[]): TimelineDataByDate {
   return { feedings: [], sleeps, diapers: [], pumpings: [], growths: [], tummyTimes: [] };
 }
 
-function renderCard(data: TimelineDataByDate, props: { dayEndHour?: number } = {}) {
+function renderCard(
+  data: TimelineDataByDate,
+  props: { dayEndHour?: number; napContinuationMinutes?: number } = {}
+) {
   return render(
     <DailySummaryCard
       filter="sleep"
@@ -93,5 +96,29 @@ describe("DailySummaryCard sleep summary", () => {
 
     expect(screen.getByText(/Naps/)).toBeTruthy();
     expect(screen.queryByText(/Night/)).toBeNull();
+  });
+
+  it("counts a continued nap as one nap", () => {
+    const sleeps = [
+      makeSleep("a", localISO(13, 0), localISO(13, 40)),
+      makeSleep("b", localISO(13, 50), localISO(14, 30)),
+    ];
+    const { unmount } = renderCard(dataWith(sleeps));
+
+    expect(screen.getByText("1×")).toBeTruthy();
+    expect(screen.getByText("1h 20m")).toBeTruthy();
+    unmount();
+
+    renderCard(dataWith(sleeps), { napContinuationMinutes: 5 });
+    expect(screen.getByText("2×")).toBeTruthy();
+  });
+
+  it("shows the sleep time without a nap count when the only sleep is a too-short nap", () => {
+    renderCard(dataWith([makeSleep("a", localISO(15, 0), localISO(15, 10))]));
+
+    expect(screen.queryByText(/Naps/)).toBeNull();
+    expect(screen.getByText(/Total/)).toBeTruthy();
+    expect(screen.getByText("10m")).toBeTruthy();
+    expect(screen.queryByText("No data")).toBeNull();
   });
 });

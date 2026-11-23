@@ -87,4 +87,22 @@ describe("DiaperScreen exits", () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["a typed note, trimmed", "  green and runny \n", "green and runny"],
+    ["no note when the field is empty", "", undefined],
+    ["no note when it is only whitespace", "  \n ", undefined],
+  ])("saves {'screen': 'DiaperScreen'}", async (_name, typed, expected) => {
+    render(<DiaperScreen />);
+    fireEvent.press(screen.getByTestId("type-dirty"));
+    const field = screen.getByTestId("diaper-notes-input");
+    expect(screen.getByText("diaper.notes")).toBeTruthy();
+    expect(field.props.placeholder).toBe("diaper.notesPlaceholder");
+    fireEvent.changeText(field, typed);
+    fireEvent.press(screen.getByTestId("save-button"));
+
+    await waitFor(() => expect(mockAddDiaper).toHaveBeenCalledTimes(1));
+    expect(mockAddDiaper.mock.calls[0][0].notes).toBe(expected);
+    expect(mockAddDiaper.mock.calls[0][0]).toMatchObject({ babyId: "baby-1", type: "dirty" });
+  });
 });

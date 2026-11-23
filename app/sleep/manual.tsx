@@ -19,8 +19,13 @@ import { StartEndTimeSection } from "@/components/StartEndTimeSection";
 import { te } from "@/utils/translate-errors";
 import { validateManualSleepTimes } from "@/validators/sleep";
 import { classifySleepByTimeRange } from "@/utils/sleep-patterns";
+import { decideLogPastSleep, getMorningWindow } from "@/utils/sleepPredictions";
+import { MorningSleepConfirmation } from "@/components/MorningSleepConfirmation";
+import { SleepStorageService } from "@/services/sleep-storage";
+import type { MorningClassificationState } from "@/types/sleep";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
 import type { StoredSleepEntry } from "@/services/sleep-storage";
+import type { SleepType } from "@/constants/activities";
 import { ACTIVITY } from "@/constants/colors";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 
@@ -33,7 +38,7 @@ export default function ManualSleepScreen() {
   const { onboardingActivity } = useLocalSearchParams<{ onboardingActivity?: string }>();
   const { selectedBaby } = useBaby();
   const { timeFormat } = useTimeFormat();
-  const { addSleep, sleeps, wakeWindowConfig } = useSleep();
+  const { addSleep, sleeps, wakeWindowConfig, loadSleepRange } = useSleep();
   const { checkAndConfirmSleep } = useDuplicateCheck();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -51,6 +56,61 @@ export default function ManualSleepScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isAskingMorningQuestion, setIsAskingMorningQuestion] = useState(false);
+
+  const handleStartTimeChange = useCallback((value: Date) => {
+    setIsAskingMorningQuestion(false);
+    setStartTime(value);
+  }, []);
+  const handleEndTimeChange = useCallback((value: Date) => {
+    setIsAskingMorningQuestion(false);
+    setEndTime(value);
+  }, []);
+
+  const saveSleep = useCallback(
+    async (
+      sleepType: SleepType,
+      morningClassification?: MorningClassificationState
+    ) => {
+      if (!selectedBaby) return;
+      await addSleep({
+        babyId: selectedBaby.id,
+        type: sleepType,
+        startedAt: startTime,
+        endedAt: endTime,
+        durationSeconds: Math.floor(
+          (endTime.getTime() - startTime.getTime()) / 1000
+        ),
+        notes: notes || undefined,
+        ...(morningClassification ? { morningClassification } : {}),
+      });
+      if (onboardingActivity === "first") {
+        await NewOwnerOnboardingStorageService.markActivitySaved("sleep");
+        router.replace("/onboarding/owner/saved");
+      } else {
+        router.replace("/(tabs)");
+      }
+    },
+    [selectedBaby, addSleep, startTime, endTime, notes, onboardingActivity, router]
+  );
+
+  const handleMorningAnswer = useCallback(
+    async (
+      sleepType: SleepType,
+      morningClassification: MorningClassificationState
+    ) => {
+      if (isSavingRef.current) return;
+      isSavingRef.current = true;
+      setIsSaving(true);
+      try {
+        await saveSleep(sleepType, morningClassification);
+      } finally {
+        isSavingRef.current = false;
+        setIsSaving(false);
+      }
+    },
+    [saveSleep]
+  );
 
   const handleSave = useCallback(async () => {
     if (isSavingRef.current || !selectedBaby) return;
@@ -98,20 +158,44 @@ export default function ManualSleepScreen() {
       );
       if (!shouldSave) return;
 
-      await addSleep({
-        babyId: selectedBaby.id,
-        type: sleepType,
-        startedAt: startTime,
-        endedAt: endTime,
-        durationSeconds,
-        notes: notes || undefined,
-      });
-      if (onboardingActivity === "first") {
-        await NewOwnerOnboardingStorageService.markActivitySaved("sleep");
-        router.replace("/onboarding/owner/saved");
-      } else {
-        router.replace("/(tabs)");
+      const morningWindow = getMorningWindow(startTime, dayStartHour);
+      const startsInMorningWindow =
+        startTime >= morningWindow.start && startTime < morningWindow.end;
+      let morningSleeps: StoredSleepEntry[] = [];
+      let firstNapLookupFailed = false;
+      if (startsInMorningWindow) {
+        try {
+          await loadSleepRange(
+            {
+              start: morningWindow.start.toISOString(),
+              end: startTime.toISOString(),
+            },
+            { failureState: "caller" }
+          );
+        } catch (error) {
+          console.error("[ManualSleep] Failed to load morning sleeps:", error);
+          firstNapLookupFailed = true;
+        }
+        // Read from storage: the range load lands there before this screen re-renders.
+        morningSleeps = await SleepStorageService.getAllSleeps(selectedBaby.id);
       }
+      const decision = decideLogPastSleep(
+        morningSleeps,
+        { startedAt: startTime, endedAt: endTime },
+        dayStartHour
+      );
+      // Without the lookup an earlier first nap may exist unseen, so "night" would be a guess that is never re-checked.
+      const isUncheckedNight =
+        firstNapLookupFailed &&
+        decision.morningClassification === "confirmed_night_continuation";
+      if (decision.action === "ask" || isUncheckedNight) {
+        setIsAskingMorningQuestion(true);
+        return;
+      }
+      await saveSleep(
+        decision.sleepType ?? sleepType,
+        decision.morningClassification
+      );
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);
@@ -121,11 +205,10 @@ export default function ManualSleepScreen() {
     startTime,
     endTime,
     notes,
-    addSleep,
     sleeps,
     checkAndConfirmSleep,
-    onboardingActivity,
-    router,
+    loadSleepRange,
+    saveSleep,
     wakeWindowConfig?.dayStartHour,
     wakeWindowConfig?.dayEndHour,
   ]);
@@ -185,8 +268,8 @@ export default function ManualSleepScreen() {
           <StartEndTimeSection
             startTime={startTime}
             endTime={endTime}
-            onStartTimeChange={setStartTime}
-            onEndTimeChange={setEndTime}
+            onStartTimeChange={handleStartTimeChange}
+            onEndTimeChange={handleEndTimeChange}
             startBounds={startBounds}
             endBounds={endBounds}
             timeFormat={timeFormat}
@@ -225,6 +308,16 @@ export default function ManualSleepScreen() {
         </ScrollView>
 
         <View className="px-6 pb-6 pt-2 bg-surface dark:bg-surface-dark border-t border-gray-100 dark:border-gray-800">
+          {isAskingMorningQuestion ? (
+            <MorningSleepConfirmation
+              startedAt={startTime}
+              disabled={isSaving}
+              onFirstNap={() => handleMorningAnswer("nap", "confirmed_first_nap")}
+              onBackToSleep={() =>
+                handleMorningAnswer("night", "confirmed_night_continuation")
+              }
+            />
+          ) : (
           <Pressable
             onPress={handleSave}
             disabled={!canSave || isSaving}
@@ -240,6 +333,7 @@ export default function ManualSleepScreen() {
               {isSaving ? t("common.loading") : t("sleep.logManualSleep")}
             </Text>
           </Pressable>
+          )}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

@@ -1,4 +1,5 @@
 import { useTimerMutationAccessError } from "@/hooks/useTimerMutationAccessError";
+import { TimerNoteStorage } from "@/services/timer-note-storage";
 import React, {
   createContext,
   useContext,
@@ -27,7 +28,6 @@ import { useSync } from "./sync-context";
 import { useAuth } from "./auth-context";
 import { useActiveTimers } from "./active-timers-context";
 import { RemoteChange, tombstonedId, upsertById } from "@/services/sync";
-import { classifySleepByTimeRange } from "@/utils/sleep-patterns";
 import {
   acquireTimerLock,
   releaseTimerLockDurably,
@@ -105,7 +105,10 @@ import {
   syncObservedOwnedTimerLock,
   stopRemoteTimerLifecycle,
 } from "@/services/timer-lifecycle";
-import { createSleepTimerAdapter } from "@/services/timer-adapters/sleep-timer-adapter";
+import {
+  createSleepTimerAdapter,
+  createSleepTimerDataCodec,
+} from "@/services/timer-adapters/sleep-timer-adapter";
 import {
   MORNING_CLASSIFICATION_VERSION,
   type MorningClassificationState,
@@ -697,6 +700,8 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         dispatchRestoreTimer: (restoredTimer) => {
           dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
         },
+        dayStartHour: wakeConfig?.dayStartHour ?? 6,
+        dayEndHour: wakeConfig?.dayEndHour ?? 19,
       });
 
       await restoreTimerLifecycle({
@@ -1030,12 +1035,9 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const babyId = selectedBaby?.id;
     void syncObservedOwnedTimerLock({
-      timerDataCodec: createSleepTimerAdapter({
-        babyId: babyId ?? "",
-        resolveMorningClassification: (_startedAt, stored) =>
-          stored ?? "unresolved",
-        dispatchRestoreTimer: () => {},
-      }).timerDataCodec,
+      timerDataCodec: createSleepTimerDataCodec(
+        (_startedAt, stored) => stored ?? "unresolved"
+      ),
       activityType: "sleep",
       babyId,
       userId: user?.id,
@@ -1525,18 +1527,6 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         }
 
         const effectiveTimer = getEffectiveTimer();
-        const sleepType =
-          effectiveTimer.morningClassification === "confirmed_first_nap"
-            ? "nap"
-            : effectiveTimer.morningClassification ===
-                "confirmed_night_continuation"
-              ? "night"
-              : classifySleepByTimeRange(
-                  timerStartTime,
-                  endTime,
-                  state.wakeWindowConfig?.dayStartHour ?? 6,
-                  state.wakeWindowConfig?.dayEndHour ?? 19
-                );
         const adapter = createSleepTimerAdapter({
           babyId,
           resolveMorningClassification: (_startedAt, stored) =>
@@ -1544,11 +1534,13 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
           dispatchRestoreTimer: (restoredTimer) => {
             dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
           },
+          dayStartHour: state.wakeWindowConfig?.dayStartHour ?? 6,
+          dayEndHour: state.wakeWindowConfig?.dayEndHour ?? 19,
         });
         const sleepInput = adapter.buildRecord(timerStartTime, endTime, {
           timerInstanceId: effectiveTimer.timerInstanceId,
           activityId: completion.activityId,
-          type: sleepType,
+          type: effectiveTimer.sleepType,
           isPaused: effectiveTimer.isPaused,
           totalPausedMs: effectiveTimer.totalPausedMs,
           pausedAt: effectiveTimer.pausedAt?.toISOString(),
@@ -1556,6 +1548,8 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
           morningClassificationVersion:
             effectiveTimer.morningClassificationVersion,
         });
+        const notes = await TimerNoteStorage.getForEntry("sleep", babyId);
+        if (notes) sleepInput.notes = notes;
 
         let lastSleep: StoredSleepEntry;
         try {
@@ -1630,6 +1624,8 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
             ),
           dispatchRestoreTimer: restoredTimer =>
             dispatch({ type: "RESTORE_TIMER", payload: restoredTimer }),
+          dayStartHour: state.wakeWindowConfig?.dayStartHour ?? 6,
+          dayEndHour: state.wakeWindowConfig?.dayEndHour ?? 19,
         });
         return await stopRemoteTimerLifecycle({
           adapter,
@@ -1656,6 +1652,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       selectedBaby,
       state.sleeps,
       state.wakeWindowConfig?.dayStartHour,
+      state.wakeWindowConfig?.dayEndHour,
       state.wakeWindowConfig?.napContinuationMinutes,
       user?.householdId,
       user?.id,
@@ -1713,6 +1710,8 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         dispatchRestoreTimer: (restoredTimer) => {
           dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
         },
+        dayStartHour: state.wakeWindowConfig?.dayStartHour ?? 6,
+        dayEndHour: state.wakeWindowConfig?.dayEndHour ?? 19,
       });
 
       await editRunningTimerStartTime({
@@ -1752,7 +1751,14 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       });
       await refreshLocks();
     },
-    [refreshLocks, selectedBaby, state.activeTimer, user?.id]
+    [
+      refreshLocks,
+      selectedBaby,
+      state.activeTimer,
+      state.wakeWindowConfig?.dayStartHour,
+      state.wakeWindowConfig?.dayEndHour,
+      user?.id,
+    ]
   );
 
   const pauseSleep = useCallback(

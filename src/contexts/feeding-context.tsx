@@ -1,4 +1,5 @@
 import { useTimerMutationAccessError } from "@/hooks/useTimerMutationAccessError";
+import { TimerNoteStorage } from "@/services/timer-note-storage";
 import React, {
   createContext,
   useContext,
@@ -904,6 +905,11 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
             pausedAt: activeTimer.pausedAt?.toISOString(),
           }
         );
+        const notes = await TimerNoteStorage.getForEntry(
+          "feeding",
+          selectedBaby.id
+        );
+        if (notes) feedingInput.notes = notes;
 
         let feeding: StoredFeedingEntry;
         try {

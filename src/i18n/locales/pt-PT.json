@@ -36,6 +36,8 @@
     "tapToResume": "Toque para retomar",
     "noBabySelected": "Nenhum bebé selecionado",
     "notes": "Notas",
+    "addNote": "Adicionar nota",
+    "editNote": "Editar nota",
     "optional": "Opcional",
     "ok": "OK",
     "reset": "Repor",
@@ -182,6 +184,9 @@
     "periodDays": "{{count}}d",
     "recommended": "{{range}}h recomendado",
     "dailySleep": "Sono Diário",
+    "dailyOverview": "Resumo Diário",
+    "napTime": "Tempo de Sesta",
+    "napCountColumn": "Sestas",
     "sleepSplit": "Composição do Sono",
     "consistency": "± {{minutes}}m"
   },
@@ -355,7 +360,7 @@
     "nightStartsAt": "A noite começa às",
     "dayNightExplainer": "Despertares noturnos não mostrarão sugestões de sesta",
     "napContinuation": "Continuação da Sesta",
-    "napContinuationDesc": "Se o bebé voltar a dormir nesse intervalo, conta como a mesma sesta ou como continuação do sono noturno de manhã",
+    "napContinuationDesc": "Se o bebé acordar e voltar a adormecer dentro deste tempo, os dois sonos contam como uma só sesta. Exemplo: dormiu 13:00–13:40, acordado 10 min, voltou a dormir 13:50–14:30 = uma sesta. Isto afeta a contagem de sestas e as previsões de sesta. Os dois sonos continuam a aparecer na sua cronologia.",
     "morningConfirmationQuestion": "Foi esta a primeira sesta ou voltou a adormecer?",
     "firstNap": "Primeira sesta",
     "backToSleep": "Voltou a adormecer",
@@ -545,6 +550,7 @@
   },
   "pumping": {
     "title": "Extração",
+    "notesPlaceholder": "Adicionar notas (opcional)",
     "startPumping": "Iniciar Extração",
     "stopPumping": "Parar Extração",
     "stopError": "Não foi possível parar a extração. Tente novamente.",
@@ -1962,6 +1968,7 @@
     "unlocked": "Conquista Desbloqueada",
     "allMilestonesComplete": "Todos os Marcos Completos",
     "tapToContinue": "Toque em qualquer lugar para continuar",
+    "tapToDismiss": "Toque para fechar",
     "title": {
       "sleep_6h": "Primeiro Sono de 6 Horas!",
       "sleep_8h": "Primeiro Sono de 8 Horas!",

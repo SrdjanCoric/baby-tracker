@@ -1,10 +1,14 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View, Pressable } from "react-native";
 import { SURFACE } from "@/constants/colors";
 import { formatDuration, formatTime, formatDurationShort, type TranslateFn } from "@/utils/time";
 import type { TimeFormat } from "@/utils/time";
-import { calculateSleepSummary, buildDailySleepBars } from "@/utils/sleep-patterns";
+import {
+  calculateSleepSummary,
+  buildDailySleepBars,
+  type DailySleepOverviewRow,
+} from "@/utils/sleep-patterns";
 import type { StoredSleepEntry } from "@/services/sleep-storage";
 import { formatSleepHoursRange, getDefaultSleepGoalForAge } from "@/utils/sleepGoals";
 import { SleepDailyChart } from "./SleepDailyChart";
@@ -149,12 +153,142 @@ function SleepSplitBar({
   );
 }
 
+const DAILY_OVERVIEW_ROW_HEIGHT = 53;
+const DAILY_OVERVIEW_VISIBLE_ROWS = 7;
+const DAILY_OVERVIEW_COLUMNS = [
+  { key: "napTime", flex: 1 },
+  { key: "nightSleep", flex: 1.15 },
+  { key: "napCountColumn", flex: 0.65 },
+  { key: "totalSleep", flex: 1.1 },
+] as const;
+
+function DailyOverviewCard({
+  rows,
+  colors,
+  locale,
+}: {
+  rows: DailySleepOverviewRow[];
+  colors: SleepPatternColors;
+  locale: string;
+}) {
+  const { t } = useTranslation();
+  const scrollRef = useRef<ScrollView>(null);
+  const scrolls = rows.length > DAILY_OVERVIEW_VISIBLE_ROWS;
+
+  useEffect(() => {
+    if (scrolls) scrollRef.current?.flashScrollIndicators?.();
+  }, [scrolls, rows.length]);
+
+  return (
+    <View
+      testID="daily-overview-card"
+      style={{ backgroundColor: colors.cardBg, borderRadius: 12, padding: 16 }}
+    >
+      <Text
+        style={{
+          fontSize: 15,
+          fontWeight: "600",
+          color: colors.textPrimary,
+          marginBottom: 12,
+        }}
+      >
+        {t("sleepPatterns.dailyOverview")}
+      </Text>
+      <View
+        style={{
+          flexDirection: "row",
+          paddingBottom: 6,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.borderSubtle,
+        }}
+      >
+        <Text style={{ flex: 1, fontSize: 11, color: colors.textTertiary }}>
+          {t("sleepPatterns.day")}
+        </Text>
+        {DAILY_OVERVIEW_COLUMNS.map((column) => (
+          <Text
+            key={column.key}
+            style={{
+              flex: column.flex,
+              fontSize: 11,
+              color: colors.textTertiary,
+              textAlign: "right",
+            }}
+          >
+            {t(`sleepPatterns.${column.key}`)}
+          </Text>
+        ))}
+      </View>
+      <ScrollView
+        ref={scrollRef}
+        testID="daily-overview-rows"
+        style={{ height: DAILY_OVERVIEW_ROW_HEIGHT * DAILY_OVERVIEW_VISIBLE_ROWS }}
+        scrollEnabled={scrolls}
+        nestedScrollEnabled
+        indicatorStyle={colors.isDark ? "white" : "default"}
+      >
+        {rows.map((row, index) => {
+          const values = [
+            formatDuration(row.napSeconds, "short"),
+            formatDuration(row.nightSeconds, "short"),
+            String(row.napCount),
+            formatDuration(row.totalSeconds, "short"),
+          ];
+          return (
+            <View
+              key={row.dateKey}
+              testID={`daily-overview-row-${row.dateKey}`}
+              style={{
+                height: DAILY_OVERVIEW_ROW_HEIGHT,
+                flexDirection: "row",
+                alignItems: "center",
+                borderBottomWidth: index === rows.length - 1 ? 0 : 1,
+                borderBottomColor: colors.borderSubtle,
+              }}
+            >
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 14, color: colors.textPrimary }}>
+                  {row.date.toLocaleDateString(locale, { weekday: "short" })}
+                </Text>
+                <Text
+                  style={{ fontSize: 11, color: colors.textTertiary, marginTop: 2 }}
+                >
+                  {row.date.toLocaleDateString(locale, {
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </Text>
+              </View>
+              {values.map((value, valueIndex) => (
+                <Text
+                  key={DAILY_OVERVIEW_COLUMNS[valueIndex].key}
+                  style={{
+                    flex: DAILY_OVERVIEW_COLUMNS[valueIndex].flex,
+                    minWidth: 0,
+                    fontSize: 14,
+                    fontWeight: "600",
+                    color: colors.textPrimary,
+                    textAlign: "right",
+                  }}
+                >
+                  {value}
+                </Text>
+              ))}
+            </View>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
 export function SummaryView({
   sleeps,
   now,
   timeFormat,
   dayStartHour,
   dayEndHour,
+  napContinuationMinutes = 25,
   colors,
   isNewborn,
   locale,
@@ -167,6 +301,7 @@ export function SummaryView({
   timeFormat: TimeFormat;
   dayStartHour: number;
   dayEndHour: number;
+  napContinuationMinutes?: number;
   colors: SleepPatternColors;
   isNewborn: boolean;
   locale: string;
@@ -179,7 +314,14 @@ export function SummaryView({
 
   const { data, dailyBars } = useMemo(() => {
     return {
-      data: calculateSleepSummary(sleeps, period, now, dayStartHour, dayEndHour),
+      data: calculateSleepSummary(
+        sleeps,
+        period,
+        now,
+        dayStartHour,
+        dayEndHour,
+        napContinuationMinutes
+      ),
       dailyBars: buildDailySleepBars(
         sleeps,
         period,
@@ -189,7 +331,7 @@ export function SummaryView({
         locale
       ),
     };
-  }, [sleeps, period, now, dayStartHour, dayEndHour, locale]);
+  }, [sleeps, period, now, dayStartHour, dayEndHour, napContinuationMinutes, locale]);
 
   const goalRange = useMemo(
     () => (birthDate ? getDefaultSleepGoalForAge(new Date(birthDate)) : null),
@@ -490,6 +632,8 @@ export function SummaryView({
           ))}
         </View>
       )}
+
+      <DailyOverviewCard rows={data.dailyOverview} colors={colors} locale={locale} />
     </ScrollView>
   );
 }

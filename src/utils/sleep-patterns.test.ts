@@ -559,7 +559,7 @@ describe("calculateSleepSummary", () => {
     expect(result.napSchedule[1].avgStartTime.getMinutes()).toBe(30);
   });
 
-  it("orders naps within the sleep-day without changing calendar-day nap metrics", () => {
+  it("numbers a nap before day start as the first nap of its calendar date", () => {
     const now = new Date(2025, 2, 8, 12, 0, 0);
     const sleeps = [3, 4, 5].flatMap((day) => [
       makeSleep({
@@ -579,16 +579,16 @@ describe("calculateSleepSummary", () => {
     const result = calculateSleepSummary(sleeps, 7, now, 6, 19);
 
     expect(result.nappingDays).toBe(4);
-    expect(result.napScheduleNappingDays).toBe(3);
+    expect(result.napScheduleNappingDays).toBe(4);
     expect(result.napSchedule).toMatchObject([
-      { ordinal: 1, avgDurationSeconds: 30 * 60, occurrenceCount: 3 },
-      { ordinal: 2, avgDurationSeconds: 90 * 60, occurrenceCount: 3 },
+      { ordinal: 1, avgDurationSeconds: 75 * 60, occurrenceCount: 4 },
     ]);
+    expect(result.napSchedule[0].avgStartTime.getHours()).toBeLessThan(10);
   });
 
-  it("uses a nap's full duration when its sleep-day is inside the range", () => {
+  it("uses a nap's full duration when its calendar date is inside the range", () => {
     const now = new Date(2025, 2, 8, 12, 0, 0);
-    const sleeps = [6, 7, 8].map((day) =>
+    const sleeps = [5, 6, 7].map((day) =>
       makeSleep({
         startedAt: localISO(2025, 3, day, 5, 30),
         endedAt: localISO(2025, 3, day, 7, 0),
@@ -957,13 +957,13 @@ describe("calculateSleepSummary", () => {
       makeSleep({
         startedAt: localISO(2026, 7, 31, 20, 35),
         endedAt: localISO(2026, 8, 1, 0, 20),
-        type: "nap",
+        type: "night",
         durationSeconds: 3 * 3600 + 45 * 60,
       }),
       makeSleep({
         startedAt: localISO(2026, 8, 1, 2, 15),
         endedAt: localISO(2026, 8, 1, 6, 55),
-        type: "nap",
+        type: "night",
         durationSeconds: 4 * 3600 + 40 * 60,
       }),
     ];
@@ -1010,7 +1010,7 @@ describe("calculateSleepSummary", () => {
     expect(result.avgWakeTime?.getHours()).toBe(7);
   });
 
-  it("assigns an oldest-boundary overlap to the selected window without an eighth night", () => {
+  it("leaves a night sleep that started before the range out of the bedtime trend", () => {
     const now = new Date(2026, 7, 1, 18, 0, 0);
     const sleeps = Array.from({ length: 6 }, (_, index) => {
       const start = new Date(2026, 6, 26 + index, 21, 0, 0);
@@ -1035,9 +1035,9 @@ describe("calculateSleepSummary", () => {
 
     const result = calculateSleepSummary(sleeps, 7, now, 9, 21);
 
-    expect(result.bedtimeTrend).toHaveLength(7);
+    expect(result.bedtimeTrend).toHaveLength(6);
     expect(result.bedtimeTrend[0].date).toEqual(
-      new Date(2026, 6, 25, 12, 0, 0)
+      new Date(2026, 6, 26, 12, 0, 0)
     );
   });
 
@@ -1046,7 +1046,7 @@ describe("calculateSleepSummary", () => {
     const sleep = makeSleep({
       startedAt: localISO(2026, 7, 25, 8, 30),
       endedAt: localISO(2026, 7, 25, 10, 0),
-      type: "night",
+      type: "nap",
       durationSeconds: 90 * 60,
     });
 
@@ -1600,5 +1600,238 @@ describe("getSleepDate", () => {
     const at4am = new Date(2025, 2, 7, 4, 0, 0);
     expect(getSleepDate(at4am, 5).getDate()).toBe(6);
     expect(getSleepDate(at4am, 4).getDate()).toBe(7);
+  });
+});
+
+describe("calculateSleepSummary by saved type", () => {
+  // Finished days are Wed 4 March to Tue 10 March 2026, with a 7:00–20:00 day.
+  const now = new Date(2026, 2, 11, 10, 0, 0);
+  const sleep = (
+    type: "nap" | "night",
+    start: [number, number, number?],
+    end: [number, number, number?]
+  ) => {
+    const startedAt = localISO(2026, 3, start[0], start[1], start[2] ?? 0);
+    const endedAt = localISO(2026, 3, end[0], end[1], end[2] ?? 0);
+    return makeSleep({
+      type,
+      startedAt,
+      endedAt,
+      durationSeconds: (new Date(endedAt).getTime() - new Date(startedAt).getTime()) / 1000,
+    });
+  };
+  const summarize = (sleeps: StoredSleepEntry[], dayStartHour = 7, dayEndHour = 20) =>
+    calculateSleepSummary(sleeps, 7, now, dayStartHour, dayEndHour);
+  const row = (summary: ReturnType<typeof summarize>, day: number) =>
+    summary.dailyOverview.find((r) => r.dateKey === `2026-03-${String(day).padStart(2, "0")}`)!;
+  const clock = (date: Date) => `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
+  const mondayNight = sleep("night", [9, 20], [10, 5, 30]);
+
+  it("counts a morning sleep saved as night on the night before and as its wake time", () => {
+    const summary = summarize([mondayNight, sleep("night", [10, 5, 55], [10, 8, 21])]);
+
+    expect(row(summary, 9)).toMatchObject({ nightSeconds: 34200 + 8760, napSeconds: 0, napCount: 0 });
+    expect(row(summary, 10)).toMatchObject({ nightSeconds: 0, napSeconds: 0, napCount: 0 });
+    expect(summary.avgNapsPerDay).toBe(0);
+    expect(summary.bedtimeTrend.map((p) => clock(p.time))).toEqual(["20:00"]);
+    expect(summary.wakeTimeTrend.map((p) => clock(p.time))).toEqual(["8:21"]);
+    expect(clock(summary.avgWakeTime!)).toBe("8:21");
+    expect(summary.nightWakingsPerNight).toBe(1);
+  });
+
+  it("counts the same morning sleep saved as a nap on its own date without moving the wake time", () => {
+    const summary = summarize([mondayNight, sleep("nap", [10, 5, 55], [10, 8, 21])]);
+
+    expect(row(summary, 9)).toMatchObject({ nightSeconds: 34200, napSeconds: 0 });
+    expect(row(summary, 10)).toMatchObject({ nightSeconds: 0, napSeconds: 8760, napCount: 1 });
+    expect(summary.wakeTimeTrend.map((p) => clock(p.time))).toEqual(["5:30"]);
+    expect(summary.nightWakingsPerNight).toBe(0);
+    expect(summary.napSchedule).toEqual([]);
+    expect(summary.napScheduleNappingDays).toBe(1);
+  });
+
+  it("gives a night sleep that started before the range no bedtime, wake time or waking", () => {
+    const summary = summarize([sleep("night", [4, 5, 55], [4, 8, 21])]);
+
+    expect(summary.bedtimeTrend).toEqual([]);
+    expect(summary.wakeTimeTrend).toEqual([]);
+    expect(summary.avgBedtime).toBeNull();
+    expect(summary.avgWakeTime).toBeNull();
+    expect(summary.nightWakingsPerNight).toBe(0);
+    expect(row(summary, 4).nightSeconds).toBe(81 * 60);
+  });
+
+  it("keeps saved types when day start and day end change", () => {
+    const sleeps = [sleep("night", [6, 13], [6, 14]), sleep("nap", [6, 21], [6, 22])];
+
+    for (const [dayStartHour, dayEndHour] of [[7, 20], [9, 18], [5, 23]]) {
+      const summary = summarize(sleeps, dayStartHour, dayEndHour);
+      expect(row(summary, 6)).toMatchObject({ nightSeconds: 3600, napSeconds: 3600, napCount: 1 });
+      expect(summary.avgNightSleepSeconds).toBe(3600);
+      expect(summary.avgNapTimeSeconds).toBe(3600);
+    }
+  });
+
+  it("gives joined overlapping sleeps the type of the earliest one", () => {
+    const summary = summarize([sleep("night", [9, 20], [10, 6]), sleep("nap", [10, 5], [10, 6, 30])]);
+
+    expect(row(summary, 9)).toMatchObject({ nightSeconds: 10.5 * 3600, napSeconds: 0, napCount: 0 });
+    expect(row(summary, 10)).toMatchObject({ nightSeconds: 0, napSeconds: 0, napCount: 0 });
+  });
+});
+
+describe("calculateSleepSummary daily overview", () => {
+  const now = new Date(2026, 2, 11, 10, 0, 0);
+  const sleep = (type: "nap" | "night", start: [number, number, number?], end: [number, number, number?]) =>
+    makeSleep({
+      type,
+      startedAt: localISO(2026, 3, start[0], start[1], start[2] ?? 0),
+      endedAt: localISO(2026, 3, end[0], end[1], end[2] ?? 0),
+    });
+  const zero = { napSeconds: 0, nightSeconds: 0, napCount: 0, totalSeconds: 0 };
+
+  it("has one row per finished day, newest first, without today", () => {
+    const summary = calculateSleepSummary(
+      [
+        sleep("nap", [9, 13], [9, 14, 30]),
+        sleep("night", [9, 20], [10, 0, 30]),
+        sleep("night", [10, 1], [10, 5]),
+        sleep("nap", [10, 9], [10, 10]),
+        sleep("nap", [10, 14], [10, 14, 45]),
+        sleep("night", [10, 21], [11, 9]),
+        sleep("nap", [11, 9, 30], [11, 9, 50]),
+      ],
+      7,
+      now,
+      7,
+      20
+    );
+
+    expect(summary.dailyOverview.map((r) => r.dateKey)).toEqual([
+      "2026-03-10", "2026-03-09", "2026-03-08", "2026-03-07", "2026-03-06", "2026-03-05", "2026-03-04",
+    ]);
+    expect(summary.dailyOverview[0]).toMatchObject({
+      napSeconds: 105 * 60,
+      nightSeconds: 10 * 3600,
+      napCount: 2,
+      totalSeconds: 105 * 60 + 10 * 3600,
+    });
+    expect(summary.dailyOverview[0].date).toEqual(new Date(2026, 2, 10, 12, 0, 0));
+    expect(summary.dailyOverview[1]).toMatchObject({
+      napSeconds: 90 * 60,
+      nightSeconds: 8.5 * 3600,
+      napCount: 1,
+      totalSeconds: 90 * 60 + 8.5 * 3600,
+    });
+    expect(summary.dailyOverview[2]).toMatchObject(zero);
+  });
+
+  it.each([7, 14, 30])("has %i zero rows when only today has sleep", (days) => {
+    const summary = calculateSleepSummary([sleep("nap", [11, 8], [11, 9])], days, now, 7, 20);
+
+    expect(summary.dailyOverview).toHaveLength(days);
+    expect(summary.dailyOverview[0].dateKey).toBe("2026-03-10");
+    for (const overviewRow of summary.dailyOverview) expect(overviewRow).toMatchObject(zero);
+  });
+});
+
+describe("calculateSleepSummary continued naps", () => {
+  const now = new Date(2026, 2, 11, 10, 0, 0);
+  type Clock = [number, number];
+  const sleep = (type: "nap" | "night", start: Clock, end: Clock, day = 6, endDay = day) =>
+    makeSleep({
+      type,
+      startedAt: localISO(2026, 3, day, start[0], start[1]),
+      endedAt: localISO(2026, 3, endDay, end[0], end[1]),
+    });
+  const nap = (start: Clock, end: Clock, day = 6) => sleep("nap", start, end, day);
+  const summarize = (sleeps: StoredSleepEntry[], napContinuationMinutes?: number) =>
+    calculateSleepSummary(sleeps, 7, now, 7, 20, napContinuationMinutes);
+  const row = (summary: ReturnType<typeof summarize>, day = 6) =>
+    summary.dailyOverview.find((r) => r.dateKey === `2026-03-0${day}`)!;
+
+  it.each([
+    ["awake 10 min", [nap([13, 0], [13, 40]), nap([13, 50], [14, 30])], 1],
+    ["awake exactly 25 min", [nap([13, 0], [13, 40]), nap([14, 5], [14, 30])], 1],
+    ["awake 26 min", [nap([13, 0], [13, 40]), nap([14, 6], [14, 30])], 2],
+    ["a chain of three", [nap([9, 0], [9, 30]), nap([9, 40], [10, 0]), nap([10, 10], [10, 40])], 1],
+    ["a single 14 minute nap", [nap([15, 0], [15, 14])], 0],
+    ["a single 15 minute nap", [nap([15, 0], [15, 15])], 1],
+    ["two short sleeps spanning 21 minutes", [nap([15, 0], [15, 8]), nap([15, 13], [15, 21])], 1],
+    ["a short nap followed by a night sleep", [nap([15, 0], [15, 10]), sleep("night", [15, 20], [16, 0])], 0],
+  ])("counts %s", (_name, sleeps, expectedNaps) => {
+    const summary = summarize(sleeps);
+    const napSeconds = sleeps
+      .filter((s) => s.type === "nap")
+      .reduce((sum, s) => sum + (new Date(s.endedAt!).getTime() - new Date(s.startedAt).getTime()) / 1000, 0);
+
+    expect(row(summary).napCount).toBe(expectedNaps);
+    expect(summary.avgNapsPerDay).toBe(expectedNaps);
+    expect(row(summary).napSeconds).toBe(napSeconds);
+    expect(summary.avgNapTimeSeconds).toBe(napSeconds);
+    expect(summary.nappingDays).toBe(1);
+  });
+
+  it("follows a nap continuation setting other than 25", () => {
+    expect(row(summarize([nap([13, 0], [13, 40]), nap([13, 50], [14, 30])], 10)).napCount).toBe(1);
+    expect(row(summarize([nap([13, 0], [13, 40]), nap([13, 51], [14, 30])], 10)).napCount).toBe(2);
+    expect(row(summarize([nap([13, 0], [13, 40]), nap([14, 20], [14, 50])], 40)).napCount).toBe(1);
+  });
+
+  it("leaves a too-short nap out of the count and the average length but not out of the time", () => {
+    const summary = summarize([
+      nap([9, 0], [10, 0]),
+      nap([12, 0], [13, 0]),
+      nap([15, 0], [15, 10]),
+      sleep("night", [20, 0], [6, 0], 6, 7),
+    ]);
+
+    expect(row(summary)).toMatchObject({
+      napCount: 2,
+      napSeconds: 130 * 60,
+      nightSeconds: 10 * 3600,
+      totalSeconds: 130 * 60 + 10 * 3600,
+    });
+    expect(summary.avgNapsPerDay).toBe(2);
+    expect(summary.avgNapTimeSeconds).toBe(130 * 60);
+    expect(summary.avgNapDurationSeconds).toBe(60 * 60);
+  });
+
+  it("measures a joined nap's length by its asleep time, without the awake gap", () => {
+    const summary = summarize([nap([13, 0], [13, 40]), nap([13, 50], [14, 30])]);
+
+    expect(summary.avgNapDurationSeconds).toBe(80 * 60);
+    expect(row(summary).totalSeconds).toBe(80 * 60);
+  });
+
+  it("builds the nap schedule from counted, joined naps", () => {
+    const summary = summarize([
+      ...[5, 6, 7].flatMap((day) => [
+        nap([7, 30], [7, 40], day),
+        nap([9, 0], [9, 30], day),
+        nap([9, 40], [10, 0], day),
+        nap([13, 0], [14, 0], day),
+      ]),
+      nap([15, 0], [15, 10], 8),
+    ]);
+
+    expect(summary.napSchedule).toMatchObject([
+      { ordinal: 1, avgDurationSeconds: 50 * 60, occurrenceCount: 3 },
+      { ordinal: 2, avgDurationSeconds: 60 * 60, occurrenceCount: 3 },
+    ]);
+    expect(summary.napSchedule[0].avgStartTime.getHours()).toBe(9);
+    expect(summary.napSchedule[0].avgStartTime.getMinutes()).toBe(0);
+    expect(summary.napScheduleNappingDays).toBe(3);
+    expect(summary.nappingDays).toBe(4);
+  });
+
+  it("counts a joined nap on the date its first sleep started", () => {
+    const summary = summarize([
+      sleep("nap", [23, 40], [23, 58], 6),
+      sleep("nap", [0, 5], [0, 40], 7),
+    ]);
+
+    expect(row(summary, 6)).toMatchObject({ napCount: 1, napSeconds: 18 * 60 });
+    expect(row(summary, 7)).toMatchObject({ napCount: 0, napSeconds: 35 * 60 });
   });
 });

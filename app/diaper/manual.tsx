@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { NotesField } from "@/components/NotesField";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -45,6 +46,7 @@ export default function ManualDiaperScreen() {
   const [showDateTimePicker, setShowDateTimePicker] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
@@ -99,6 +101,7 @@ export default function ManualDiaperScreen() {
         type: selectedType,
         stoolColor: selectedType !== "wet" ? selectedColor ?? undefined : undefined,
         changedAt: changeTime,
+        notes: notes.trim() || undefined,
       });
       if (onboardingActivity === "first") {
         await NewOwnerOnboardingStorageService.markActivitySaved("diaper");
@@ -110,7 +113,7 @@ export default function ManualDiaperScreen() {
       isSavingRef.current = false;
       setIsSaving(false);
     }
-  }, [selectedBaby, selectedType, selectedColor, changeTime, addDiaper, onboardingActivity, router]);
+  }, [selectedBaby, selectedType, selectedColor, changeTime, notes, addDiaper, onboardingActivity, router]);
 
   const formatDate = (date: Date) => {
     return date.toLocaleDateString(undefined, {
@@ -295,6 +298,14 @@ export default function ManualDiaperScreen() {
             </View>
           </>
         )}
+
+        <NotesField
+          testID="diaper-notes-input"
+          label={t("diaper.notes")}
+          value={notes}
+          onChangeText={setNotes}
+          placeholder={t("diaper.notesPlaceholder")}
+        />
       </ScrollView>
 
       {/* Save Button */}

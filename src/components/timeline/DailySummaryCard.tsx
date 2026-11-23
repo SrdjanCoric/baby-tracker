@@ -14,6 +14,7 @@ interface DailySummaryCardProps {
   birthDate?: string;
   dayStartHour?: number;
   dayEndHour?: number;
+  napContinuationMinutes?: number;
   timeFormat?: TimeFormat;
   t: (key: string, options?: Record<string, unknown>) => string;
   selectedDate: Date;
@@ -26,6 +27,7 @@ export function DailySummaryCard({
   birthDate,
   dayStartHour = 6,
   dayEndHour = 19,
+  napContinuationMinutes = 25,
   timeFormat = "12h",
   t,
   selectedDate,
@@ -37,8 +39,15 @@ export function DailySummaryCard({
   const [showInfo, setShowInfo] = useState(false);
 
   const summary = useMemo(
-    () => calculateDailySummary(selectedDate, allData, dayStartHour, dayEndHour),
-    [selectedDate, allData, dayStartHour, dayEndHour]
+    () =>
+      calculateDailySummary(
+        selectedDate,
+        allData,
+        dayStartHour,
+        dayEndHour,
+        napContinuationMinutes
+      ),
+    [selectedDate, allData, dayStartHour, dayEndHour, napContinuationMinutes]
   );
 
   const [pickerDate, setPickerDate] = useState(selectedDate);

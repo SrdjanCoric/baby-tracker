@@ -107,7 +107,7 @@ export default function NotificationSettingsScreen() {
     setActivityNotificationsEnabled,
     syncFeedingPreferenceForBaby,
   } = useNotifications();
-  const { selectedBaby } = useBaby();
+  const { babies } = useBaby();
 
   const [showIntervalPicker, setShowIntervalPicker] = useState(false);
   const [showStartTimePicker, setShowStartTimePicker] = useState(false);
@@ -220,16 +220,20 @@ export default function NotificationSettingsScreen() {
     }
   }, [permissionStatus, requestPermissions]);
 
+  const syncFeedingPreferenceForAllBabies = useCallback(
+    () =>
+      Promise.all(babies.map((baby) => syncFeedingPreferenceForBaby(baby.id))),
+    [babies, syncFeedingPreferenceForBaby]
+  );
+
   const handleToggleFeedingReminders = useCallback(
     async (enabled: boolean) => {
       await updateSettings({
         feedingReminders: { ...settings.feedingReminders, enabled },
       });
-      if (selectedBaby?.id) {
-        syncFeedingPreferenceForBaby(selectedBaby.id);
-      }
+      await syncFeedingPreferenceForAllBabies();
     },
-    [settings.feedingReminders, updateSettings, selectedBaby?.id, syncFeedingPreferenceForBaby]
+    [settings.feedingReminders, updateSettings, syncFeedingPreferenceForAllBabies]
   );
 
   const handleToggleTimerAlerts = useCallback(
@@ -256,11 +260,9 @@ export default function NotificationSettingsScreen() {
         feedingReminders: { ...settings.feedingReminders, intervalHours: interval },
       });
       setShowIntervalPicker(false);
-      if (selectedBaby?.id) {
-        syncFeedingPreferenceForBaby(selectedBaby.id);
-      }
+      await syncFeedingPreferenceForAllBabies();
     },
-    [settings.feedingReminders, updateSettings, selectedBaby?.id, syncFeedingPreferenceForBaby]
+    [settings.feedingReminders, updateSettings, syncFeedingPreferenceForAllBabies]
   );
 
   const handleToggleInAppReminders = useCallback(
@@ -408,6 +410,7 @@ export default function NotificationSettingsScreen() {
                   rightElement={
                     <Switch
                       value={settings.feedingReminders.enabled}
+                      testID="feeding-reminders-switch"
                       onValueChange={handleToggleFeedingReminders}
                       disabled={!hasPermission}
                     />

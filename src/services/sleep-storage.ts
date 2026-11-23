@@ -7,6 +7,7 @@ import { settleImportJournal } from "./import/import-journal";
 import type { SleepType } from "@/constants/activities";
 import type { WakeWindowConfig } from "@/types/wake-windows";
 import { getUserScopedKey } from "./storage-prefix";
+import { TimerNoteStorage } from "./timer-note-storage";
 import type { TimerIdentity } from "./timer-completion-service";
 import type { TimerLockReconciliationSnapshot } from "./timer-lock-reconciliation";
 import type { MorningClassificationState } from "@/types/sleep";
@@ -273,6 +274,7 @@ export const SleepStorageService = {
 
   async clearActiveTimer(babyId: string): Promise<void> {
     await AsyncStorage.removeItem(getActiveTimerKey(babyId));
+    await TimerNoteStorage.clear("sleep", babyId);
   },
 
   async getDailyGoal(babyId: string): Promise<number> {

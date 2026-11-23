@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useRef } from "react";
+import { Pressable, View } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -23,7 +23,7 @@ interface MilestoneToastProps {
   onDismiss: () => void;
 }
 
-const AUTO_DISMISS_MS = 4000;
+const AUTO_DISMISS_MS = 10_000;
 
 function getToastTheme(achievementId: AchievementId, isDark: boolean) {
   if (achievementId.startsWith("tummy_")) {
@@ -59,8 +59,21 @@ export function MilestoneToast({
   const opacity = useSharedValue(0);
   const progressWidth = useSharedValue(100);
 
+  const isDismissingRef = useRef(false);
+
+  const dismiss = useCallback(() => {
+    if (isDismissingRef.current) return;
+    isDismissingRef.current = true;
+    translateY.value = withTiming(-120, { duration: 300 });
+    opacity.value = withDelay(100, withTiming(0, { duration: 200 }));
+    setTimeout(() => {
+      runOnJS(onDismiss)();
+    }, 350);
+  }, [translateY, opacity, onDismiss]);
+
   useEffect(() => {
     if (visible) {
+      isDismissingRef.current = false;
       translateY.value = withSpring(0, { damping: 14, stiffness: 200 });
       opacity.value = withTiming(1, { duration: 200 });
       progressWidth.value = withTiming(0, {
@@ -68,13 +81,7 @@ export function MilestoneToast({
         easing: Easing.linear,
       });
 
-      const timer = setTimeout(() => {
-        translateY.value = withTiming(-120, { duration: 300 });
-        opacity.value = withDelay(100, withTiming(0, { duration: 200 }));
-        setTimeout(() => {
-          runOnJS(onDismiss)();
-        }, 350);
-      }, AUTO_DISMISS_MS);
+      const timer = setTimeout(dismiss, AUTO_DISMISS_MS);
 
       return () => clearTimeout(timer);
     } else {
@@ -82,7 +89,7 @@ export function MilestoneToast({
       opacity.value = 0;
       progressWidth.value = 100;
     }
-  }, [visible, translateY, opacity, progressWidth, onDismiss]);
+  }, [visible, translateY, opacity, progressWidth, dismiss]);
 
   useEffect(() => {
     return () => {
@@ -131,6 +138,12 @@ export function MilestoneToast({
         containerStyle,
       ]}
     >
+      <Pressable
+        onPress={dismiss}
+        accessibilityRole="button"
+        accessibilityLabel={`${titleText} ${subtitleText}`}
+        accessibilityHint={t("achievements.tapToDismiss")}
+      >
       {/* Inner tint */}
       <View
         style={{
@@ -210,6 +223,7 @@ export function MilestoneToast({
           ]}
         />
       </View>
+      </Pressable>
     </Animated.View>
   );
 }

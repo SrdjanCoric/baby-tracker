@@ -21,6 +21,7 @@ import type { BreastSide } from "@/constants/activities";
 import { getOppositeSide } from "@/constants/activities";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
+import { TimerNoteRow } from "@/components/TimerNoteRow";
 import { BoundedAndroidDateTimePicker } from "@/components/BoundedAndroidDateTimePicker";
 import { getPausedTimerStartUpperBound, getTimerStartBounds, normalizeTimerStartSelection, type TimerStartBounds } from "@/utils/timer-start-bounds";
 import { ACTIVITY } from "@/constants/colors";
@@ -272,6 +273,7 @@ export default function PumpingScreen() {
             onUnitToggle={handleUnitToggle}
             onQuickAmountSelect={handleQuickAmountSelect}
             isStopping={isStopping}
+            noteTimerKey={activeTimer?.startTime.toISOString()}
             onConfirm={handleConfirmStop}
             onCancel={handleCancelStop}
           />
@@ -578,6 +580,7 @@ function RunningTimerView({
   onEditStart,
 }: RunningTimerViewProps) {
   const { t } = useTranslation();
+  const { selectedBaby } = useBaby();
   const { timeFormat } = useTimeFormat();
   const formattedTime = formatDuration(elapsedSeconds);
 
@@ -625,6 +628,16 @@ function RunningTimerView({
         mutedBackgroundColor={PUMPING_BLUE_MUTED}
         onEdit={onEditStart}
       />
+      {selectedBaby && (
+        <TimerNoteRow
+          activity="pumping"
+          babyId={selectedBaby.id}
+          timerKey={startedAt.toISOString()}
+          placeholder={t("pumping.notesPlaceholder")}
+          accentColor={PUMPING_BLUE}
+          mutedBackgroundColor={PUMPING_BLUE_MUTED}
+        />
+      )}
 
       <View
         testID="running-timer-elapsed"
@@ -720,6 +733,8 @@ interface VolumeInputViewProps {
   onUnitToggle: () => void;
   onQuickAmountSelect: (amount: number) => void;
   isStopping: boolean;
+  /** Identifies the running timer whose note this step edits; absent without one. */
+  noteTimerKey?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -732,10 +747,12 @@ function VolumeInputView({
   onUnitToggle,
   onQuickAmountSelect,
   isStopping,
+  noteTimerKey,
   onConfirm,
   onCancel,
 }: VolumeInputViewProps) {
   const { t } = useTranslation();
+  const { selectedBaby } = useBaby();
   const { amounts: quickAmounts } = useQuickAmounts("pumping", unit);
   const canSave = volumeMl !== null && volumeMl > 0 && !isStopping;
 
@@ -811,6 +828,18 @@ function VolumeInputView({
             {formatVolume(volumeMl, "ml")} = {formatVolume(volumeMl, "oz")}
           </Text>
         </View>
+      )}
+
+      {noteTimerKey && selectedBaby && (
+        <TimerNoteRow
+          activity="pumping"
+          babyId={selectedBaby.id}
+          timerKey={noteTimerKey}
+          placeholder={t("pumping.notesPlaceholder")}
+          accentColor={PUMPING_BLUE}
+          mutedBackgroundColor={PUMPING_BLUE_MUTED}
+          className="mb-6"
+        />
       )}
 
       {/* Action buttons */}

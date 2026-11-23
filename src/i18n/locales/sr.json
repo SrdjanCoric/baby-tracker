@@ -36,6 +36,8 @@
     "tapToResume": "Dodirni za nastavak",
     "noBabySelected": "Beba nije izabrana",
     "notes": "Beleške",
+    "addNote": "Dodaj belešku",
+    "editNote": "Izmeni belešku",
     "optional": "Opciono",
     "ok": "U redu",
     "reset": "Resetuj",
@@ -188,6 +190,9 @@
     "periodDays": "{{count}}d",
     "recommended": "{{range}}h preporučeno",
     "dailySleep": "Dnevni san",
+    "dailyOverview": "Dnevni pregled",
+    "napTime": "Vreme dremanja",
+    "napCountColumn": "Dremke",
     "sleepSplit": "Sastav sna",
     "consistency": "± {{minutes}}m"
   },
@@ -361,7 +366,7 @@
     "nightStartsAt": "Noć počinje u",
     "dayNightExplainer": "Noćna buđenja neće prikazivati predloge za dremku",
     "napContinuation": "Nastavak dremke",
-    "napContinuationDesc": "Ako beba ponovo zaspi u okviru ovog vremena, računa se kao ista dremka ili jutarnji nastavak noćnog sna",
+    "napContinuationDesc": "Ako se beba probudi i ponovo zaspi u okviru ovog vremena, oba spavanja se računaju kao jedna dremka. Primer: spava 13:00–13:40, budna 10 min, ponovo spava 13:50–14:30 = jedna dremka. Ovo utiče na broj dremki i na predviđanja dremki. Oba spavanja se i dalje prikazuju na vremenskoj liniji.",
     "morningConfirmationQuestion": "Da li je ovo bila prva dremka ili je beba ponovo zaspala?",
     "firstNap": "Prva dremka",
     "backToSleep": "Ponovo je zaspala",
@@ -552,6 +557,7 @@
   },
   "pumping": {
     "title": "Izmlazanje",
+    "notesPlaceholder": "Dodajte beleške (opciono)",
     "startPumping": "Započni izmlazanje",
     "stopPumping": "Završi izmlazanje",
     "stopError": "Izmlazanje nije moglo da se zaustavi. Pokušajte ponovo.",
@@ -2053,6 +2059,7 @@
     "unlocked": "Dostignuće Otključano",
     "allMilestonesComplete": "Sve razvojne prekretnice završene",
     "tapToContinue": "Dodirni bilo gde da nastaviš",
+    "tapToDismiss": "Dodirni da zatvoriš",
     "title": {
       "sleep_6h": "Prvi 6-Satni San!",
       "sleep_8h": "Prvi 8-Satni San!",

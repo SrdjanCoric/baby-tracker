@@ -36,6 +36,8 @@
     "tapToResume": "Tippe zum Fortsetzen",
     "noBabySelected": "Kein Baby ausgewählt",
     "notes": "Notizen",
+    "addNote": "Notiz hinzufügen",
+    "editNote": "Notiz bearbeiten",
     "optional": "Optional",
     "ok": "OK",
     "reset": "Zurücksetzen",
@@ -180,6 +182,9 @@
     "periodDays": "{{count}}T",
     "recommended": "{{range}}h empfohlen",
     "dailySleep": "Täglicher Schlaf",
+    "dailyOverview": "Tagesübersicht",
+    "napTime": "Nickerchenzeit",
+    "napCountColumn": "Nickerchen",
     "sleepSplit": "Schlafzusammensetzung",
     "consistency": "± {{minutes}}m"
   },
@@ -353,7 +358,7 @@
     "nightStartsAt": "Nacht beginnt um",
     "dayNightExplainer": "Nächtliches Aufwachen zeigt keine Nickerchen-Vorschläge",
     "napContinuation": "Nickerchen-Fortsetzung",
-    "napContinuationDesc": "Wenn das Baby innerhalb dieser Zeit wieder einschläft, zählt es als dasselbe Nickerchen oder als morgendliche Fortsetzung des Nachtschlafs",
+    "napContinuationDesc": "Wenn dein Baby aufwacht und innerhalb dieser Zeit wieder einschläft, zählen beide Schlafphasen als ein Nickerchen. Beispiel: Schlaf 13:00–13:40, 10 min wach, wieder Schlaf 13:50–14:30 = ein Nickerchen. Das wirkt sich auf die Anzahl der Nickerchen und die Nickerchen-Vorhersagen aus. Beide Schlafphasen erscheinen weiterhin in deinem Verlauf.",
     "morningConfirmationQuestion": "War das der erste Tagschlaf oder ist das Baby wieder eingeschlafen?",
     "firstNap": "Erster Tagschlaf",
     "backToSleep": "Wieder eingeschlafen",
@@ -543,6 +548,7 @@
   },
   "pumping": {
     "title": "Abpumpen",
+    "notesPlaceholder": "Notizen hinzufügen (optional)",
     "startPumping": "Abpumpen starten",
     "stopPumping": "Abpumpen stoppen",
     "stopError": "Das Abpumpen konnte nicht gestoppt werden. Bitte versuche es erneut.",
@@ -1960,6 +1966,7 @@
     "unlocked": "Erfolg freigeschaltet",
     "allMilestonesComplete": "Alle Meilensteine abgeschlossen",
     "tapToContinue": "Tippe irgendwo, um fortzufahren",
+    "tapToDismiss": "Zum Schließen tippen",
     "title": {
       "sleep_6h": "Erster 6-Stunden-Schlaf!",
       "sleep_8h": "Erster 8-Stunden-Schlaf!",

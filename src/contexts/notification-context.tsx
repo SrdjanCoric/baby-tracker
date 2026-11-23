@@ -90,6 +90,8 @@ export function NotificationProvider({
   const scheduledRemindersRef = useRef<Map<string, { babyId: string; lastFeedingTime: Date; babyName?: string }>>(new Map());
   const currentPushTokenRef = useRef<string | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
+  // Lets a sync that runs right after updateSettings send the new value, before the re-render.
+  const settingsRef = useRef(settings);
 
   useEffect(() => {
     const initialize = async () => {
@@ -103,6 +105,7 @@ export function NotificationProvider({
           NotificationStorageService.getInAppReminderEnabled(),
         ]);
 
+        settingsRef.current = storedSettings;
         setSettings(storedSettings);
         setPermissionStatus(status);
         setInAppRemindersEnabledState(inAppEnabled);
@@ -182,54 +185,60 @@ export function NotificationProvider({
         partial.quietHours?.startTime !== undefined ||
         partial.quietHours?.endTime !== undefined;
 
+      settingsRef.current = newSettings;
       setSettings(newSettings);
       await NotificationStorageService.saveSettings(newSettings);
 
       // Reschedule all feeding reminders if settings that affect timing changed
       if (needsReschedule && permissionStatus === "granted") {
-        // Cancel and reschedule all tracked reminders
-        for (const [_key, reminder] of scheduledRemindersRef.current.entries()) {
-          // Cancel existing
-          const existingId = await NotificationStorageService.getFeedingReminderNotificationId(reminder.babyId);
-          if (existingId) {
-            await NotificationService.cancelNotification(existingId);
-          }
+        // A failure here must not stop the caller from writing the choice to the server.
+        try {
+          // Cancel and reschedule all tracked reminders
+          for (const [_key, reminder] of scheduledRemindersRef.current.entries()) {
+            // Cancel existing
+            const existingId = await NotificationStorageService.getFeedingReminderNotificationId(reminder.babyId);
+            if (existingId) {
+              await NotificationService.cancelNotification(existingId);
+            }
 
-          // Reschedule with new settings if reminders are still enabled
-          if (newSettings.feedingReminders.enabled) {
-            const reminderTime = calculateNextFeedingReminder(
-              reminder.lastFeedingTime,
-              newSettings.feedingReminders.intervalHours,
-              newSettings
-            );
+            // Reschedule with new settings if reminders are still enabled
+            if (newSettings.feedingReminders.enabled) {
+              const reminderTime = calculateNextFeedingReminder(
+                reminder.lastFeedingTime,
+                newSettings.feedingReminders.intervalHours,
+                newSettings
+              );
 
-            if (reminderTime) {
-              const content = createSafeNotificationContent(
-                {
-                  title: i18n.t("notifications.feedingReminderTitle"),
-                  body: i18n.t("notifications.feedingReminderBody", { hours: newSettings.feedingReminders.intervalHours }),
-                  data: {
-                    type: "feeding_reminder",
-                    babyId: reminder.babyId,
+              if (reminderTime) {
+                const content = createSafeNotificationContent(
+                  {
+                    title: i18n.t("notifications.feedingReminderTitle"),
+                    body: i18n.t("notifications.feedingReminderBody", { hours: newSettings.feedingReminders.intervalHours }),
+                    data: {
+                      type: "feeding_reminder",
+                      babyId: reminder.babyId,
+                    },
                   },
-                },
-                newSettings.privacy,
-                reminder.babyName
-              );
-
-              const notificationId = await NotificationService.scheduleNotification(
-                content,
-                reminderTime
-              );
-
-              if (notificationId) {
-                await NotificationStorageService.saveFeedingReminderNotificationId(
-                  reminder.babyId,
-                  notificationId
+                  newSettings.privacy,
+                  reminder.babyName
                 );
+
+                const notificationId = await NotificationService.scheduleNotification(
+                  content,
+                  reminderTime
+                );
+
+                if (notificationId) {
+                  await NotificationStorageService.saveFeedingReminderNotificationId(
+                    reminder.babyId,
+                    notificationId
+                  );
+                }
               }
             }
           }
+        } catch (error) {
+          console.error("Failed to reschedule feeding reminders:", error);
         }
       }
     },
@@ -444,15 +453,20 @@ export function NotificationProvider({
   const syncFeedingPreferenceForBaby = useCallback(async (babyId: string) => {
     if (!currentUserIdRef.current || !babyId) return;
 
-    const { error } = await upsertFeedingReminderPreference(
-      babyId,
-      settings.feedingReminders.enabled,
-      settings.feedingReminders.intervalHours
-    );
-    if (error) {
+    const { enabled, intervalHours } = settingsRef.current.feedingReminders;
+    try {
+      const { error } = await upsertFeedingReminderPreference(
+        babyId,
+        enabled,
+        intervalHours
+      );
+      if (error) {
+        console.error("Failed to sync feeding reminder preference:", error);
+      }
+    } catch (error) {
       console.error("Failed to sync feeding reminder preference:", error);
     }
-  }, [settings.feedingReminders]);
+  }, []);
 
   const syncWakeWindowPreferenceForBaby = useCallback(async (
     babyId: string,

@@ -245,6 +245,11 @@ Every new or changed string exists in all ten app languages: de, en, es, es-ES, 
 
 ## Clarifications
 
+- "Log past", when the lookup for an earlier first nap fails (for example offline) and no first nap is found on the phone: a sleep that would save at once as night (table row 4) shows the question card instead. A first nap found on the phone still saves a nap without asking.
+- Feeding reminders: the sync done when a feeding screen opens writes every baby in the user's list, not only the selected baby, so a server value left over from before the fix is repaired without the parent touching the switch.
+- skipped (minor): PF-5 — stray seconds can flip the 7:00 and 3:57 edges on "Log past" — worst case is one extra question, and the answer is still right.
+- skipped (minor): PF-8 — the note row can replace just-typed text when its storage read lands late — the window is a few milliseconds and the next keystroke heals it.
+
 ## Non-goals
 
 - The sleep timer's morning question, its awake-gap rule and the home sleep card behaviour for timer sleeps.

@@ -5,39 +5,32 @@ import { useBaby } from "@/contexts/baby-context";
 export function useNotificationIntegration() {
   const {
     settings,
+    isLoading,
     scheduleFeedingReminder,
     cancelFeedingReminder,
     syncFeedingPreferenceForBaby,
     isUserAuthenticated,
   } = useNotifications();
-  const { selectedBaby } = useBaby();
+  const { selectedBaby, babies } = useBaby();
 
   const prevSettingsRef = useRef(settings.feedingReminders);
   const hasSyncedRef = useRef(false);
 
   useEffect(() => {
-    if (!selectedBaby || !isUserAuthenticated()) return;
+    // Until the stored settings load, `settings` holds the defaults, not this phone's choice.
+    if (isLoading || !selectedBaby || !isUserAuthenticated()) return;
 
     const prev = prevSettingsRef.current;
     const curr = settings.feedingReminders;
-
     const settingsChanged =
       prev.enabled !== curr.enabled || prev.intervalHours !== curr.intervalHours;
-
     prevSettingsRef.current = curr;
 
-    if (settingsChanged) {
-      syncFeedingPreferenceForBaby(selectedBaby.id);
-      hasSyncedRef.current = true;
-    }
-  }, [settings.feedingReminders, selectedBaby, isUserAuthenticated, syncFeedingPreferenceForBaby]);
-
-  useEffect(() => {
-    if (!selectedBaby || !isUserAuthenticated()) return;
-    if (hasSyncedRef.current) return;
-    syncFeedingPreferenceForBaby(selectedBaby.id);
+    if (!settingsChanged && hasSyncedRef.current) return;
+    // Every baby, not only the selected one: a server value left over from before can only be repaired here.
+    for (const baby of babies) void syncFeedingPreferenceForBaby(baby.id);
     hasSyncedRef.current = true;
-  }, [selectedBaby, isUserAuthenticated, syncFeedingPreferenceForBaby]);
+  }, [isLoading, settings.feedingReminders, selectedBaby, babies, isUserAuthenticated, syncFeedingPreferenceForBaby]);
 
   const scheduleReminderAfterFeeding = useCallback(async (feedingTime: Date) => {
     if (!settings.feedingReminders.enabled || !selectedBaby) return;

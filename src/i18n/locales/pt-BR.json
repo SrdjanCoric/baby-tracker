@@ -36,6 +36,8 @@
     "tapToResume": "Toque para retomar",
     "noBabySelected": "Nenhum bebê selecionado",
     "notes": "Notas",
+    "addNote": "Adicionar nota",
+    "editNote": "Editar nota",
     "optional": "Opcional",
     "ok": "OK",
     "reset": "Redefinir",
@@ -183,6 +185,9 @@
     "periodDays": "{{count}}d",
     "recommended": "{{range}}h recomendado",
     "dailySleep": "Sono Diário",
+    "dailyOverview": "Visão Geral Diária",
+    "napTime": "Tempo de Soneca",
+    "napCountColumn": "Sonecas",
     "sleepSplit": "Composição do Sono",
     "consistency": "± {{minutes}}m"
   },
@@ -356,7 +361,7 @@
     "nightStartsAt": "A noite começa em",
     "dayNightExplainer": "Despertares noturnos não mostrarão sugestões de soneca",
     "napContinuation": "Continuação da Soneca",
-    "napContinuationDesc": "Se o bebê voltar a dormir nesse intervalo, conta como a mesma soneca ou como continuação do sono noturno pela manhã",
+    "napContinuationDesc": "Se o bebê acordar e voltar a dormir dentro desse tempo, os dois sonos contam como uma só soneca. Exemplo: dormiu 13:00–13:40, acordado 10 min, dormiu de novo 13:50–14:30 = uma soneca. Isso afeta a contagem de sonecas e as previsões de soneca. Os dois sonos continuam aparecendo na sua linha do tempo.",
     "morningConfirmationQuestion": "Este foi o primeiro cochilo ou o bebê voltou a dormir?",
     "firstNap": "Primeiro cochilo",
     "backToSleep": "Voltou a dormir",
@@ -546,6 +551,7 @@
   },
   "pumping": {
     "title": "Ordenha",
+    "notesPlaceholder": "Adicionar notas (opcional)",
     "startPumping": "Iniciar Ordenha",
     "stopPumping": "Parar Ordenha",
     "stopError": "Não foi possível parar a ordenha. Tente novamente.",
@@ -1963,6 +1969,7 @@
     "unlocked": "Conquista Desbloqueada",
     "allMilestonesComplete": "Todos os Marcos Completos",
     "tapToContinue": "Toque em qualquer lugar para continuar",
+    "tapToDismiss": "Toque para fechar",
     "title": {
       "sleep_6h": "Primeiro Sono de 6 Horas!",
       "sleep_8h": "Primeiro Sono de 8 Horas!",

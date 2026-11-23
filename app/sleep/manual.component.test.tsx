@@ -6,7 +6,12 @@ import ManualSleepScreen from "./manual";
 
 const mockAddSleep = jest.fn();
 const mockReplace = jest.fn();
+const mockLoadSleepRange = jest.fn();
+const mockGetAllSleeps = jest.fn();
+const mockMarkActivitySaved = jest.fn();
 let mockSleeps: StoredSleepEntry[] = [];
+let mockWakeWindowConfig = { dayStartHour: 6, dayEndHour: 19 };
+let mockParams: { onboardingActivity?: string } = {};
 
 jest.mock("@react-native-community/datetimepicker", () => {
   const { View } = require("react-native");
@@ -22,7 +27,8 @@ jest.mock("@/contexts", () => ({
   useSleep: () => ({
     addSleep: mockAddSleep,
     sleeps: mockSleeps,
-    wakeWindowConfig: { dayStartHour: 6, dayEndHour: 19 },
+    wakeWindowConfig: mockWakeWindowConfig,
+    loadSleepRange: mockLoadSleepRange,
   }),
   useBaby: () => ({ selectedBaby: { id: "baby-1", name: "Sofi" } }),
   useTimeFormat: () => ({ timeFormat: "24h" }),
@@ -30,7 +36,21 @@ jest.mock("@/contexts", () => ({
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ replace: mockReplace }),
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
+}));
+
+jest.mock("@/contexts/time-format-context", () => ({
+  useTimeFormat: () => ({ timeFormat: "24h" }),
+}));
+
+jest.mock("@/services/sleep-storage", () => ({
+  SleepStorageService: { getAllSleeps: (...args: unknown[]) => mockGetAllSleeps(...args) },
+}));
+
+jest.mock("@/services/new-owner-onboarding-storage", () => ({
+  NewOwnerOnboardingStorageService: {
+    markActivitySaved: (...args: unknown[]) => mockMarkActivitySaved(...args),
+  },
 }));
 
 describe("ManualSleepScreen clock-time entry", () => {
@@ -39,6 +59,9 @@ describe("ManualSleepScreen clock-time entry", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers().setSystemTime(now);
+    mockWakeWindowConfig = { dayStartHour: 6, dayEndHour: 19 };
+    mockParams = {};
+    mockGetAllSleeps.mockImplementation(async () => mockSleeps);
     mockSleeps = [
       {
         id: "existing-sleep",
@@ -201,5 +224,225 @@ describe("ManualSleepScreen clock-time entry", () => {
 
     await waitFor(() => expect(mockAddSleep).toHaveBeenCalledTimes(1));
     expect(alertSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("ManualSleepScreen morning question", () => {
+  const at = (hour: number, minute = 0, day = 6) => new Date(2026, 7, day, hour, minute);
+  const firstNap = (start: Date, end: Date): StoredSleepEntry => ({
+    id: `first-nap-${start.toISOString()}`,
+    babyId: "baby-1",
+    type: "nap",
+    startedAt: start.toISOString(),
+    endedAt: end.toISOString(),
+    durationSeconds: (end.getTime() - start.getTime()) / 1000,
+    createdAt: start.toISOString(),
+    updatedAt: start.toISOString(),
+    morningClassification: "confirmed_first_nap",
+    morningClassificationVersion: 1,
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers().setSystemTime(at(12));
+    mockWakeWindowConfig = { dayStartHour: 7, dayEndHour: 20 };
+    mockParams = {};
+    mockSleeps = [];
+    mockGetAllSleeps.mockImplementation(async () => mockSleeps);
+    mockLoadSleepRange.mockResolvedValue(undefined);
+    mockAddSleep.mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  function choose(screen: ReturnType<typeof render>, field: "startTime" | "endTime", value: Date) {
+    fireEvent.press(
+      screen.getByRole("button", { name: `sleep.${field} feeding.selectDate` })
+    );
+    fireEvent(screen.getByTestId("datetime-picker"), "change", {}, value);
+    fireEvent.press(screen.getByRole("button", { name: "common.done" }));
+  }
+
+  async function logSleep(start: Date, end: Date) {
+    const screen = render(<ManualSleepScreen />);
+    choose(screen, "startTime", start);
+    choose(screen, "endTime", end);
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText("sleep.logManualSleep"));
+    });
+    return screen;
+  }
+
+  it("replaces the button with the question card and saves nothing until answered", async () => {
+    const screen = await logSleep(at(5, 55), at(8, 21));
+
+    await waitFor(() => expect(screen.getByTestId("morning-sleep-confirmation")).toBeTruthy());
+    expect(screen.queryByLabelText("sleep.logManualSleep")).toBeNull();
+    expect(screen.getByTestId("morning-confirmation-context").props.children).toContain("5:55");
+    expect(screen.getByTestId("morning-confirmation-context").props.children).toContain(
+      at(5, 55).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })
+    );
+    screen.unmount();
+    expect(mockAddSleep).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["sleep.backToSleep", "night", "confirmed_night_continuation"],
+    ["sleep.firstNap", "nap", "confirmed_first_nap"],
+  ])("saves the answer %s as a %s sleep", async (label, type, morningClassification) => {
+    const screen = await logSleep(at(5, 55), at(8, 21));
+    await act(async () => {
+      fireEvent.press(await screen.findByRole("button", { name: label }));
+    });
+
+    expect(mockAddSleep).toHaveBeenCalledTimes(1);
+    expect(mockAddSleep).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type,
+        morningClassification,
+        startedAt: at(5, 55),
+        endedAt: at(8, 21),
+      })
+    );
+    expect(mockReplace).toHaveBeenCalledWith("/(tabs)");
+  });
+
+  it("saves a morning sleep that ends by day start as night without asking", async () => {
+    const screen = await logSleep(at(5), at(6, 30));
+
+    await waitFor(() => expect(mockAddSleep).toHaveBeenCalledTimes(1));
+    expect(mockAddSleep).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "night",
+        morningClassification: "confirmed_night_continuation",
+      })
+    );
+    expect(screen.queryByTestId("morning-sleep-confirmation")).toBeNull();
+  });
+
+  it("leaves sleeps outside the morning window exactly as before", async () => {
+    await logSleep(at(2, 30), at(7, 30));
+
+    await waitFor(() => expect(mockAddSleep).toHaveBeenCalledTimes(1));
+    const input = mockAddSleep.mock.calls[0][0];
+    expect(input.type).toBe("night");
+    expect(input).not.toHaveProperty("morningClassification");
+    expect(mockLoadSleepRange).not.toHaveBeenCalled();
+  });
+
+  it("finds an earlier first nap that is not among the loaded sleeps", async () => {
+    jest.setSystemTime(at(12, 0, 30));
+    const start = at(5, 40, 2);
+    mockGetAllSleeps.mockImplementation(async () => [firstNap(at(4, 0, 2), at(5, 0, 2))]);
+    const screen = await logSleep(start, at(8, 0, 2));
+
+    await waitFor(() => expect(mockAddSleep).toHaveBeenCalledTimes(1));
+    expect(mockLoadSleepRange).toHaveBeenCalledWith(
+      { start: at(3, 57, 2).toISOString(), end: start.toISOString() },
+      { failureState: "caller" }
+    );
+    expect(mockLoadSleepRange.mock.invocationCallOrder[0]).toBeLessThan(
+      mockGetAllSleeps.mock.invocationCallOrder[0]
+    );
+    expect(mockGetAllSleeps).toHaveBeenCalledWith("baby-1");
+    expect(mockAddSleep).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "nap", morningClassification: "confirmed_first_nap" })
+    );
+    expect(screen.queryByTestId("morning-sleep-confirmation")).toBeNull();
+  });
+
+  it("asks when the earlier-first-nap lookup fails, and still saves a nap when one is on the phone", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    mockLoadSleepRange.mockRejectedValue(new Error("offline"));
+    const asked = await logSleep(at(5), at(6, 30));
+
+    await waitFor(() => expect(asked.getByTestId("morning-sleep-confirmation")).toBeTruthy());
+    expect(mockAddSleep).not.toHaveBeenCalled();
+    asked.unmount();
+
+    mockGetAllSleeps.mockImplementation(async () => [firstNap(at(4), at(4, 30))]);
+    const saved = await logSleep(at(5), at(6, 30));
+
+    await waitFor(() => expect(mockAddSleep).toHaveBeenCalledTimes(1));
+    expect(mockAddSleep).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "nap", morningClassification: "confirmed_first_nap" })
+    );
+    expect(saved.queryByTestId("morning-sleep-confirmation")).toBeNull();
+  });
+
+  it("hides the card when a time changes and evaluates again on the next tap", async () => {
+    const screen = await logSleep(at(5, 55), at(8, 21));
+    await screen.findByTestId("morning-sleep-confirmation");
+
+    choose(screen, "endTime", at(6, 50));
+    expect(screen.queryByTestId("morning-sleep-confirmation")).toBeNull();
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText("sleep.logManualSleep"));
+    });
+
+    await waitFor(() => expect(mockAddSleep).toHaveBeenCalledTimes(1));
+    expect(mockAddSleep).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "night", endedAt: at(6, 50) })
+    );
+  });
+
+  it("shows no card when the overlap warning is cancelled, and asks after continuing", async () => {
+    mockSleeps = [
+      { ...firstNap(at(6), at(6, 30)), id: "overlap", morningClassification: "automatic" },
+    ];
+    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const screen = await logSleep(at(5, 55), at(8, 21));
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      alertSpy.mock.calls[0][2]?.[0]?.onPress?.();
+    });
+    expect(screen.queryByTestId("morning-sleep-confirmation")).toBeNull();
+    expect(mockAddSleep).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText("sleep.logManualSleep"));
+    });
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("morning-sleep-confirmation")).toBeNull();
+    await act(async () => {
+      alertSpy.mock.calls[1][2]?.[1]?.onPress?.();
+    });
+    expect(await screen.findByTestId("morning-sleep-confirmation")).toBeTruthy();
+    expect(mockAddSleep).not.toHaveBeenCalled();
+  });
+
+  it("disables both answers while the save is in flight", async () => {
+    let finishSave: (value: unknown) => void = () => {};
+    mockAddSleep.mockReturnValue(new Promise((resolve) => { finishSave = resolve; }));
+    const screen = await logSleep(at(5, 55), at(8, 21));
+    await act(async () => {
+      fireEvent.press(await screen.findByRole("button", { name: "sleep.firstNap" }));
+    });
+
+    expect(screen.getByRole("button", { name: "sleep.firstNap" }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "sleep.backToSleep" }).props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(screen.getByRole("button", { name: "sleep.backToSleep" }));
+    await act(async () => {
+      finishSave({});
+    });
+    expect(mockAddSleep).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks during onboarding and continues onboarding after the answer", async () => {
+    mockParams = { onboardingActivity: "first" };
+    const screen = await logSleep(at(5, 55), at(8, 21));
+    await act(async () => {
+      fireEvent.press(await screen.findByRole("button", { name: "sleep.backToSleep" }));
+    });
+
+    expect(mockAddSleep).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "night", morningClassification: "confirmed_night_continuation" })
+    );
+    expect(mockMarkActivitySaved).toHaveBeenCalledWith("sleep");
+    expect(mockReplace).toHaveBeenCalledWith("/onboarding/owner/saved");
   });
 });

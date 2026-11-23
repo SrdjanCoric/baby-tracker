@@ -318,3 +318,133 @@ it.each(["online", "offline"])(
     }
   }
 );
+
+describe("running timer notes", () => {
+  const { TimerNoteStorage } = jest.requireActual<
+    typeof import("@/services/timer-note-storage")
+  >("@/services/timer-note-storage");
+  const activities = ["feeding", "sleep", "pumping", "tummyTime"] as const;
+  const readNotes = () =>
+    Promise.all(activities.map((activity) => TimerNoteStorage.get(activity, "baby-1")));
+  const savedNotes = () =>
+    [...mockRecords.values()].map((record) => record.notes ?? null).sort();
+
+  async function renderProviders() {
+    render(
+      <FeedingProvider>
+        <SleepProvider>
+          <PumpingProvider>
+            <TummyTimeProvider>
+              <Harness />
+            </TummyTimeProvider>
+          </PumpingProvider>
+        </SleepProvider>
+      </FeedingProvider>
+    );
+    await waitFor(() =>
+      expect([feeding?.isLoading, sleep?.isLoading, pumping?.isLoading, tummy?.isLoading])
+        .toEqual([false, false, false, false])
+    );
+  }
+  async function startAll(start: Date) {
+    await act(async () => {
+      await feeding.startBreastfeeding("left", start);
+      await sleep.startSleep("nap", start);
+      await pumping.startPumping("both", start);
+      await tummy.startTummyTime(start);
+    });
+  }
+  async function typeNotes() {
+    for (const activity of activities) {
+      await TimerNoteStorage.set(activity, "baby-1", `  ${activity} note\nsecond line `);
+    }
+  }
+  async function stopAll() {
+    await act(async () => {
+      await feeding.stopBreastfeeding(new Date());
+      await sleep.stopSleep(new Date());
+      await pumping.stopPumping(100, new Date());
+      await tummy.stopTummyTime(new Date());
+    });
+    await act(async () => {
+      mockEngine.setOnlineForTesting(true);
+      await mockEngine.sync();
+    });
+  }
+
+  it("saves each timer's note on the entry at stop and starts the next timer without one", async () => {
+    await renderProviders();
+    await startAll(new Date(Date.now() - 5 * 60 * 1000));
+    await typeNotes();
+    await act(async () => {
+      await sleep.pauseSleep();
+    });
+    await TimerNoteStorage.set("sleep", "baby-1", "edited while paused");
+
+    await stopAll();
+
+    expect(savedNotes()).toEqual([
+      "edited while paused",
+      "feeding note\nsecond line",
+      "pumping note\nsecond line",
+      "tummyTime note\nsecond line",
+    ]);
+    expect(await readNotes()).toEqual(["", "", "", ""]);
+
+    mockRecords.clear();
+    await startAll(new Date(Date.now() - 5 * 60 * 1000));
+    expect(await readNotes()).toEqual(["", "", "", ""]);
+    await stopAll();
+    expect(savedNotes()).toEqual([null, null, null, null]);
+  });
+
+  it("saves no note when it is only whitespace", async () => {
+    await renderProviders();
+    await startAll(new Date(Date.now() - 5 * 60 * 1000));
+    for (const activity of activities) await TimerNoteStorage.set(activity, "baby-1", " \n ");
+
+    await stopAll();
+
+    expect(savedNotes()).toEqual([null, null, null, null]);
+  });
+
+  it("drops the note with a discarded timer", async () => {
+    await renderProviders();
+    await startAll(new Date(Date.now() - 5 * 60 * 1000));
+    await typeNotes();
+
+    await act(async () => {
+      await feeding.discardBreastfeeding();
+      await sleep.discardSleep();
+      await pumping.discardPumping();
+      await tummy.discardTummyTime();
+    });
+
+    expect(mockRecords.size).toBe(0);
+    expect(await readNotes()).toEqual(["", "", "", ""]);
+  });
+
+  it("keeps the note on the entries a stop under a minute still saves and drops it with the rest", async () => {
+    await renderProviders();
+    await startAll(new Date(Date.now() - 20 * 1000));
+    await typeNotes();
+
+    await stopAll();
+
+    // A short pumping stop that carries a volume is kept as a volume-only entry, as before.
+    expect(savedNotes()).toEqual([
+      "pumping note\nsecond line",
+      "tummyTime note\nsecond line",
+    ]);
+    expect(await readNotes()).toEqual(["", "", "", ""]);
+  });
+
+  it("keeps each baby's note apart", async () => {
+    await TimerNoteStorage.set("sleep", "baby-1", "first baby");
+    await TimerNoteStorage.set("sleep", "baby-2", "second baby");
+
+    expect(await TimerNoteStorage.get("sleep", "baby-1")).toBe("first baby");
+    expect(await TimerNoteStorage.get("sleep", "baby-2")).toBe("second baby");
+    expect(await TimerNoteStorage.get("feeding", "baby-1")).toBe("");
+  });
+});

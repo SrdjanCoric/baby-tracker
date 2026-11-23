@@ -6,6 +6,8 @@ import {
   classifyNewMorningSleep,
   classifyImportedMorningSleep,
   findPendingMorningConfirmations,
+  decideLogPastSleep,
+  getMorningWindow,
   processSleepData,
   computeSleepModel,
   getQualifyingDayCount,
@@ -1796,5 +1798,146 @@ describe("getAgeFallbackModel", () => {
     expect(model.penultimateWakeWindow).toBeGreaterThan(0);
     expect(model.bedtimeWakeWindow).toBeGreaterThan(0);
     expect(model.medianNapDuration).toBe(45);
+  });
+});
+
+describe("decideLogPastSleep", () => {
+  const firstNap = (start: Date, end: Date, overrides?: Partial<StoredSleepEntry>) =>
+    makeSleep(start.toISOString(), end.toISOString(), {
+      morningClassification: "confirmed_first_nap",
+      morningClassificationVersion: 1,
+      ...overrides,
+    });
+  const decide = (
+    start: Date,
+    end: Date,
+    sleeps: StoredSleepEntry[] = [],
+    dayStartHour = 7
+  ) => decideLogPastSleep(sleeps, { startedAt: start, endedAt: end }, dayStartHour);
+  const asToday = { action: "save" };
+  const savedNap = {
+    action: "save",
+    sleepType: "nap",
+    morningClassification: "confirmed_first_nap",
+  };
+  const savedNight = {
+    action: "save",
+    sleepType: "night",
+    morningClassification: "confirmed_night_continuation",
+  };
+
+  it("saves as today when the sleep starts outside the morning window", () => {
+    expect(decide(ld(2026, 3, 10, 13), ld(2026, 3, 10, 14))).toEqual(asToday);
+    expect(decide(ld(2026, 3, 10, 2, 30), ld(2026, 3, 10, 7, 30))).toEqual(asToday);
+    expect(decide(ld(2026, 3, 10, 3, 56), ld(2026, 3, 10, 8))).toEqual(asToday);
+    expect(decide(ld(2026, 3, 10, 7, 0), ld(2026, 3, 10, 8))).toEqual(asToday);
+  });
+
+  it("asks when the sleep starts in the window and ends after day start", () => {
+    expect(decide(ld(2026, 3, 10, 5, 55), ld(2026, 3, 10, 8, 21))).toEqual({ action: "ask" });
+    expect(decide(ld(2026, 3, 10, 3, 57), ld(2026, 3, 10, 7, 1))).toEqual({ action: "ask" });
+  });
+
+  it("saves a night continuation when the sleep ends at or before day start", () => {
+    expect(decide(ld(2026, 3, 10, 5), ld(2026, 3, 10, 6, 30))).toEqual(savedNight);
+    expect(decide(ld(2026, 3, 10, 3, 57), ld(2026, 3, 10, 7, 0))).toEqual(savedNight);
+  });
+
+  it("saves a nap without asking once an earlier first nap is set", () => {
+    const sleeps = [firstNap(ld(2026, 3, 10, 4), ld(2026, 3, 10, 5))];
+    expect(decide(ld(2026, 3, 10, 5, 40), ld(2026, 3, 10, 8), sleeps)).toEqual(savedNap);
+    expect(decide(ld(2026, 3, 10, 5, 30), ld(2026, 3, 10, 6, 30), sleeps)).toEqual(savedNap);
+  });
+
+  it("ignores a first nap that is later, deleted, unconfirmed, or on another morning", () => {
+    const start = ld(2026, 3, 10, 5);
+    const end = ld(2026, 3, 10, 8);
+    expect(decide(start, end, [firstNap(ld(2026, 3, 10, 5, 30), ld(2026, 3, 10, 6))])).toEqual({
+      action: "ask",
+    });
+    expect(
+      decide(start, end, [firstNap(ld(2026, 3, 10, 4), ld(2026, 3, 10, 4, 30), { deleted: true } as Partial<StoredSleepEntry>)])
+    ).toEqual({ action: "ask" });
+    expect(
+      decide(start, end, [
+        firstNap(ld(2026, 3, 10, 4), ld(2026, 3, 10, 4, 30), { morningClassification: "automatic" }),
+      ])
+    ).toEqual({ action: "ask" });
+    expect(decide(start, end, [firstNap(ld(2026, 3, 9, 4), ld(2026, 3, 9, 4, 30))])).toEqual({
+      action: "ask",
+    });
+    expect(decide(start, end, [firstNap(ld(2026, 3, 10, 3, 30), ld(2026, 3, 10, 4, 30))])).toEqual({
+      action: "ask",
+    });
+  });
+
+  it("follows the configured day start", () => {
+    expect(decide(ld(2026, 3, 10, 5, 55), ld(2026, 3, 10, 8, 21), [], 6)).toEqual({ action: "ask" });
+    expect(decide(ld(2026, 3, 10, 2, 57), ld(2026, 3, 10, 6, 0), [], 6)).toEqual(savedNight);
+    expect(decide(ld(2026, 3, 10, 2, 56), ld(2026, 3, 10, 6, 30), [], 6)).toEqual(asToday);
+    expect(decide(ld(2026, 3, 10, 6, 0), ld(2026, 3, 10, 7, 30), [], 6)).toEqual(asToday);
+  });
+
+  it("returns the window a first nap has to start in", () => {
+    expect(getMorningWindow(ld(2026, 3, 10, 5, 55), 7)).toEqual({
+      start: ld(2026, 3, 10, 3, 57),
+      end: ld(2026, 3, 10, 7),
+    });
+  });
+});
+
+describe("a sleep saved through Log past never needs a morning answer", () => {
+  const night = makeSleep(ld(2026, 3, 9, 20).toISOString(), ld(2026, 3, 10, 5).toISOString(), {
+    type: "night",
+    morningClassification: "automatic",
+    morningClassificationVersion: 1,
+  });
+  const logged = (start: Date, end: Date, sleeps: StoredSleepEntry[], answer?: "nap" | "night") => {
+    const decision = decideLogPastSleep(sleeps, { startedAt: start, endedAt: end }, 7);
+    const morningClassification =
+      decision.action === "ask"
+        ? answer === "nap"
+          ? "confirmed_first_nap"
+          : "confirmed_night_continuation"
+        : decision.morningClassification ?? "automatic";
+    return makeSleep(start.toISOString(), end.toISOString(), {
+      morningClassification,
+      morningClassificationVersion: 1,
+    });
+  };
+  const pending = (sleeps: StoredSleepEntry[]) =>
+    findPendingMorningConfirmations(sleeps, 7, 25, ld(2026, 3, 10, 12));
+
+  it("would ask about the same sleep had it been saved as unresolved", () => {
+    const unresolved = makeSleep(ld(2026, 3, 10, 5, 55).toISOString(), ld(2026, 3, 10, 8, 21).toISOString(), {
+      morningClassification: "unresolved",
+      morningClassificationVersion: 1,
+    });
+    expect(pending([night, unresolved])).toEqual([unresolved]);
+  });
+
+  it.each(["nap", "night"] as const)("row 3 answered %s", (answer) => {
+    const sleep = logged(ld(2026, 3, 10, 5, 55), ld(2026, 3, 10, 8, 21), [], answer);
+    expect(pending([night, sleep])).toEqual([]);
+  });
+
+  it("row 4, with a night sleep logged before it afterwards", () => {
+    const sleep = logged(ld(2026, 3, 10, 5, 40), ld(2026, 3, 10, 6, 30), []);
+    expect(pending([night, sleep])).toEqual([]);
+  });
+
+  it("row 2, after the earlier first nap is deleted", () => {
+    const earlier = makeSleep(ld(2026, 3, 10, 5, 10).toISOString(), ld(2026, 3, 10, 5, 30).toISOString(), {
+      morningClassification: "confirmed_first_nap",
+      morningClassificationVersion: 1,
+    });
+    const sleep = logged(ld(2026, 3, 10, 5, 56), ld(2026, 3, 10, 8), [earlier]);
+    expect(sleep.morningClassification).toBe("confirmed_first_nap");
+    expect(pending([night, sleep])).toEqual([]);
+  });
+
+  it("row 1 starts outside the window", () => {
+    const sleep = logged(ld(2026, 3, 10, 13), ld(2026, 3, 10, 14), []);
+    expect(pending([night, sleep])).toEqual([]);
   });
 });

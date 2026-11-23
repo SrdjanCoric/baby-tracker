@@ -894,3 +894,71 @@ describe("FeedingScreen discard timer", () => {
     }
   );
 });
+
+describe("FeedingScreen running timer note", () => {
+  const { TimerNoteStorage } = jest.requireActual<
+    typeof import("@/services/timer-note-storage")
+  >("@/services/timer-note-storage");
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+    mockActiveTimer = { ...runningTimer };
+    mockAuthUser = { id: "user-1" };
+    mockLockStartedBy = "user-1";
+  });
+
+  async function typeNote(text: string) {
+    fireEvent.press(await screen.findByTestId("timer-note-row"));
+    fireEvent.changeText(screen.getByTestId("timer-note-input"), text);
+    fireEvent.press(screen.getByTestId("timer-note-done"));
+  }
+
+  it("shows the note row directly under the start time and keeps the note for this baby's timer", async () => {
+    const first = render(<FeedingScreen />);
+    const row = await screen.findByTestId("timer-note-row");
+    expect(row.props.accessibilityLabel).toBe("common.addNote");
+    const ids = screen
+      .getAllByTestId(/^(running-timer-start-editor|timer-note-row)$/)
+      .map((node) => node.props.testID);
+    expect(ids).toEqual(["running-timer-start-editor", "timer-note-row"]);
+
+    fireEvent.press(row);
+    expect(screen.getByTestId("timer-note-input").props.placeholder).toBe("Add notes...");
+    fireEvent.press(screen.getByTestId("timer-note-done"));
+    await typeNote("  \nleft side first\nsecond line");
+    expect(screen.getByTestId("timer-note-row").props.accessibilityLabel).toBe("common.editNote");
+    expect(screen.getByText("left side first")).toBeTruthy();
+    expect(await TimerNoteStorage.get("feeding", "1")).toBe(
+      "  \nleft side first\nsecond line"
+    );
+    first.unmount();
+
+    mockActiveTimer = {
+      ...runningTimer,
+      isPaused: true,
+      pausedAt: new Date(runningTimer.startTime.getTime() + 60_000),
+    };
+    render(<FeedingScreen />);
+    expect(await screen.findByText("left side first")).toBeTruthy();
+    await typeNote("changed while paused");
+    expect(await TimerNoteStorage.get("feeding", "1")).toBe("changed while paused");
+  });
+
+  it("shows no note on a later timer after the earlier one ended", async () => {
+    await TimerNoteStorage.set("feeding", "1", "old timer");
+    const first = render(<FeedingScreen />);
+    expect(await screen.findByText("old timer")).toBeTruthy();
+    first.unmount();
+    await TimerNoteStorage.clear("feeding", "1");
+
+    mockActiveTimer = {
+      ...runningTimer,
+      startTime: new Date(runningTimer.startTime.getTime() + 3_600_000),
+    };
+    render(<FeedingScreen />);
+    const row = await screen.findByTestId("timer-note-row");
+    expect(row.props.accessibilityLabel).toBe("common.addNote");
+    expect(screen.queryByText("old timer")).toBeNull();
+  });
+});

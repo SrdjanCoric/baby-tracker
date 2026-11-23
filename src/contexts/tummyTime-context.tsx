@@ -1,4 +1,5 @@
 import { useTimerMutationAccessError } from "@/hooks/useTimerMutationAccessError";
+import { TimerNoteStorage } from "@/services/timer-note-storage";
 import React, { createContext, useContext, useReducer, useEffect, useCallback, useMemo, useRef, useState } from "react";
 import {
   TummyTimeStorageService,
@@ -749,6 +750,11 @@ export function TummyTimeProvider({ children }: { children: React.ReactNode }) {
           pausedAt: activeTimer.pausedAt?.toISOString(),
         }
       );
+      const notes = await TimerNoteStorage.getForEntry(
+        "tummyTime",
+        selectedBaby.id
+      );
+      if (notes) tummyTimeInput.notes = notes;
 
       let tummyTime: StoredTummyTimeEntry;
       try {

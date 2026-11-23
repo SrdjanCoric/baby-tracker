@@ -1,6 +1,7 @@
 import type { SleepType } from "@/constants/activities";
 import type { MorningClassificationState } from "@/types/sleep";
 import { MORNING_CLASSIFICATION_VERSION } from "@/types/sleep";
+import { classifySleepByTimeRange } from "@/utils/sleep-patterns";
 import {
   SleepStorageService,
   type ActiveSleepTimerData,
@@ -12,6 +13,7 @@ import {
   parseTimerDate,
   type RestoredTimer,
   type SharedTimerPayload,
+  type TimerDataCodec,
   type TimerLifecycleAdapter,
 } from "../timer-lifecycle";
 import type { TimerIdentity } from "../timer-completion-service";
@@ -42,18 +44,14 @@ interface CreateSleepTimerAdapterOptions {
     stored: MorningClassificationState | null | undefined
   ): MorningClassificationState;
   dispatchRestoreTimer(restoredTimer: RestoredSleepTimer): void;
+  dayStartHour: number;
+  dayEndHour: number;
 }
 
-export function createSleepTimerAdapter({
-  babyId,
-  resolveMorningClassification,
-  dispatchRestoreTimer,
-}: CreateSleepTimerAdapterOptions): TimerLifecycleAdapter<
-  SleepTimerPayload,
-  ActiveSleepTimerData,
-  StoredSleepEntry,
-  CreateSleepInput
-> {
+/** The stored-timer translation alone, for callers that never build a record. */
+export function createSleepTimerDataCodec(
+  resolveMorningClassification: CreateSleepTimerAdapterOptions["resolveMorningClassification"]
+): TimerDataCodec<SleepTimerPayload, ActiveSleepTimerData> {
   const decodeClassification = (
     startedAt: string,
     value: unknown
@@ -65,6 +63,78 @@ export function createSleepTimerAdapter({
         : undefined
     );
 
+  return {
+    encode: (payload) => ({
+      ...(payload.timerInstanceId
+        ? { timerInstanceId: payload.timerInstanceId }
+        : {}),
+      ...(payload.activityId ? { activityId: payload.activityId } : {}),
+      type: payload.type,
+      isPaused: payload.isPaused,
+      totalPausedMs: payload.totalPausedMs,
+      ...(payload.pausedAt ? { pausedAt: payload.pausedAt } : {}),
+      morningClassification: payload.morningClassification,
+      morningClassificationVersion: payload.morningClassificationVersion,
+    }),
+    decode: (timerData, startedAt) => ({
+      ...(typeof timerData.timerInstanceId === "string"
+        ? { timerInstanceId: timerData.timerInstanceId }
+        : {}),
+      ...(typeof timerData.activityId === "string"
+        ? { activityId: timerData.activityId }
+        : {}),
+      type: timerData.type === "night" ? "night" : "nap",
+      isPaused: timerData.isPaused === true,
+      totalPausedMs:
+        typeof timerData.totalPausedMs === "number"
+          ? timerData.totalPausedMs
+          : 0,
+      ...(typeof timerData.pausedAt === "string"
+        ? { pausedAt: timerData.pausedAt }
+        : {}),
+      morningClassification: decodeClassification(
+        startedAt,
+        timerData.morningClassification
+      ),
+      morningClassificationVersion:
+        typeof timerData.morningClassificationVersion === "number"
+          ? timerData.morningClassificationVersion
+          : MORNING_CLASSIFICATION_VERSION,
+    }),
+    fromActiveTimer: (activeTimer) => ({
+      ...(activeTimer.timerInstanceId
+        ? { timerInstanceId: activeTimer.timerInstanceId }
+        : {}),
+      ...(activeTimer.activityId
+        ? { activityId: activeTimer.activityId }
+        : {}),
+      type: activeTimer.type === "night" ? "night" : "nap",
+      isPaused: activeTimer.isPaused === true,
+      totalPausedMs: activeTimer.totalPausedMs ?? 0,
+      ...(activeTimer.pausedAt ? { pausedAt: activeTimer.pausedAt } : {}),
+      morningClassification: decodeClassification(
+        activeTimer.startedAt,
+        activeTimer.morningClassification
+      ),
+      morningClassificationVersion:
+        activeTimer.morningClassificationVersion ??
+        MORNING_CLASSIFICATION_VERSION,
+    }),
+  };
+}
+
+export function createSleepTimerAdapter({
+  babyId,
+  resolveMorningClassification,
+  dispatchRestoreTimer,
+  dayStartHour,
+  dayEndHour,
+}: CreateSleepTimerAdapterOptions): TimerLifecycleAdapter<
+  SleepTimerPayload,
+  ActiveSleepTimerData,
+  StoredSleepEntry,
+  CreateSleepInput
+> {
   return {
     activityType: "sleep",
     discardsShortSessions: false,
@@ -78,68 +148,17 @@ export function createSleepTimerAdapter({
       getRecordById: (babyIdArgument, recordId) =>
         SleepStorageService.getSleepById(babyIdArgument, recordId),
     },
-    timerDataCodec: {
-      encode: (payload) => ({
-        ...(payload.timerInstanceId
-          ? { timerInstanceId: payload.timerInstanceId }
-          : {}),
-        ...(payload.activityId ? { activityId: payload.activityId } : {}),
-        type: payload.type,
-        isPaused: payload.isPaused,
-        totalPausedMs: payload.totalPausedMs,
-        ...(payload.pausedAt ? { pausedAt: payload.pausedAt } : {}),
-        morningClassification: payload.morningClassification,
-        morningClassificationVersion: payload.morningClassificationVersion,
-      }),
-      decode: (timerData, startedAt) => ({
-        ...(typeof timerData.timerInstanceId === "string"
-          ? { timerInstanceId: timerData.timerInstanceId }
-          : {}),
-        ...(typeof timerData.activityId === "string"
-          ? { activityId: timerData.activityId }
-          : {}),
-        type: timerData.type === "night" ? "night" : "nap",
-        isPaused: timerData.isPaused === true,
-        totalPausedMs:
-          typeof timerData.totalPausedMs === "number"
-            ? timerData.totalPausedMs
-            : 0,
-        ...(typeof timerData.pausedAt === "string"
-          ? { pausedAt: timerData.pausedAt }
-          : {}),
-        morningClassification: decodeClassification(
-          startedAt,
-          timerData.morningClassification
-        ),
-        morningClassificationVersion:
-          typeof timerData.morningClassificationVersion === "number"
-            ? timerData.morningClassificationVersion
-            : MORNING_CLASSIFICATION_VERSION,
-      }),
-      fromActiveTimer: (activeTimer) => ({
-        ...(activeTimer.timerInstanceId
-          ? { timerInstanceId: activeTimer.timerInstanceId }
-          : {}),
-        ...(activeTimer.activityId
-          ? { activityId: activeTimer.activityId }
-          : {}),
-        type: activeTimer.type === "night" ? "night" : "nap",
-        isPaused: activeTimer.isPaused === true,
-        totalPausedMs: activeTimer.totalPausedMs ?? 0,
-        ...(activeTimer.pausedAt ? { pausedAt: activeTimer.pausedAt } : {}),
-        morningClassification: decodeClassification(
-          activeTimer.startedAt,
-          activeTimer.morningClassification
-        ),
-        morningClassificationVersion:
-          activeTimer.morningClassificationVersion ??
-          MORNING_CLASSIFICATION_VERSION,
-      }),
-    },
+    timerDataCodec: createSleepTimerDataCodec(resolveMorningClassification),
     buildRecord: (startedAt, endedAt, payload) => ({
       id: payload.activityId,
       babyId,
-      type: payload.type,
+      // The payload type is only the start-hour guess; every stop decides from the whole sleep.
+      type:
+        payload.morningClassification === "confirmed_first_nap"
+          ? "nap"
+          : payload.morningClassification === "confirmed_night_continuation"
+            ? "night"
+            : classifySleepByTimeRange(startedAt, endedAt, dayStartHour, dayEndHour),
       startedAt,
       endedAt,
       durationSeconds: calculateTimerDurationSeconds(

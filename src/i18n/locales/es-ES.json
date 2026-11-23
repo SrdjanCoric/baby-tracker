@@ -36,6 +36,8 @@
     "tapToResume": "Pulsa para continuar",
     "noBabySelected": "Ningún bebé seleccionado",
     "notes": "Notas",
+    "addNote": "Añadir nota",
+    "editNote": "Editar nota",
     "optional": "Opcional",
     "ok": "OK",
     "reset": "Restablecer",
@@ -184,6 +186,9 @@
     "periodDays": "{{count}}d",
     "recommended": "{{range}}h recomendado",
     "dailySleep": "Sueño diario",
+    "dailyOverview": "Resumen diario",
+    "napTime": "Tiempo de siesta",
+    "napCountColumn": "Siestas",
     "sleepSplit": "Composición del sueño",
     "consistency": "± {{minutes}}m"
   },
@@ -357,7 +362,7 @@
     "nightStartsAt": "La noche comienza a las",
     "dayNightExplainer": "Los despertares nocturnos no mostrarán sugerencias de siesta",
     "napContinuation": "Continuación de siesta",
-    "napContinuationDesc": "Si el bebé vuelve a dormirse dentro de este tiempo, cuenta como la misma siesta o como continuación del sueño nocturno por la mañana",
+    "napContinuationDesc": "Si tu bebé se despierta y vuelve a dormirse dentro de este tiempo, ambos sueños cuentan como una sola siesta. Ejemplo: dormido 13:00–13:40, despierto 10 min, dormido otra vez 13:50–14:30 = una siesta. Esto afecta al número de siestas y a las predicciones de siesta. Ambos sueños siguen apareciendo en tu cronología.",
     "morningConfirmationQuestion": "¿Fue esta la primera siesta o volvió a dormir?",
     "firstNap": "Primera siesta",
     "backToSleep": "Volvió a dormir",
@@ -547,6 +552,7 @@
   },
   "pumping": {
     "title": "Extracción",
+    "notesPlaceholder": "Añadir notas (opcional)",
     "startPumping": "Iniciar extracción",
     "stopPumping": "Detener extracción",
     "stopError": "No se pudo detener la extracción. Inténtalo de nuevo.",
@@ -1964,6 +1970,7 @@
     "unlocked": "Logro desbloqueado",
     "allMilestonesComplete": "Todos los hitos completados",
     "tapToContinue": "Pulsa en cualquier lugar para continuar",
+    "tapToDismiss": "Pulsa para cerrar",
     "title": {
       "sleep_6h": "¡Primer sueño de 6 horas!",
       "sleep_8h": "¡Primer sueño de 8 horas!",

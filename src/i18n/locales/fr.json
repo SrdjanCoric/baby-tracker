@@ -36,6 +36,8 @@
     "tapToResume": "Appuyez pour reprendre",
     "noBabySelected": "Aucun bébé sélectionné",
     "notes": "Notes",
+    "addNote": "Ajouter une note",
+    "editNote": "Modifier la note",
     "optional": "Facultatif",
     "ok": "OK",
     "reset": "Réinitialiser",
@@ -180,6 +182,9 @@
     "periodDays": "{{count}}j",
     "recommended": "{{range}}h recommandées",
     "dailySleep": "Sommeil quotidien",
+    "dailyOverview": "Aperçu quotidien",
+    "napTime": "Temps de sieste",
+    "napCountColumn": "Siestes",
     "sleepSplit": "Répartition du sommeil",
     "consistency": "± {{minutes}}m"
   },
@@ -353,7 +358,7 @@
     "nightStartsAt": "La nuit commence à",
     "dayNightExplainer": "Les réveils nocturnes n'afficheront pas de suggestions de sieste",
     "napContinuation": "Continuation de sieste",
-    "napContinuationDesc": "Si bébé se rendort dans ce délai, cela compte comme la même sieste ou comme la reprise du sommeil de nuit le matin",
+    "napContinuationDesc": "Si votre bébé se réveille et se rendort dans ce délai, les deux sommeils comptent comme une seule sieste. Exemple : endormi 13:00–13:40, éveillé 10 min, rendormi 13:50–14:30 = une sieste. Cela influe sur le nombre de siestes et sur les prédictions de sieste. Les deux sommeils restent visibles dans votre chronologie.",
     "morningConfirmationQuestion": "Était-ce la première sieste ou bébé s’est-il rendormi ?",
     "firstNap": "Première sieste",
     "backToSleep": "Rendormi",
@@ -543,6 +548,7 @@
   },
   "pumping": {
     "title": "Tire-lait",
+    "notesPlaceholder": "Ajouter des notes (facultatif)",
     "startPumping": "Démarrer le tire-lait",
     "stopPumping": "Arrêter le tire-lait",
     "stopError": "Impossible d’arrêter le tire-lait. Veuillez réessayer.",
@@ -1960,6 +1966,7 @@
     "unlocked": "Succès déverrouillé",
     "allMilestonesComplete": "Toutes les étapes terminées",
     "tapToContinue": "Appuyez n'importe où pour continuer",
+    "tapToDismiss": "Appuyez pour fermer",
     "title": {
       "sleep_6h": "Premier Sommeil de 6 Heures !",
       "sleep_8h": "Premier Sommeil de 8 Heures !",

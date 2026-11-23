@@ -26,6 +26,7 @@ import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { exitModal } from "@/navigation";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
+import { TimerNoteRow } from "@/components/TimerNoteRow";
 import { BoundedAndroidDateTimePicker } from "@/components/BoundedAndroidDateTimePicker";
 import { getPausedTimerStartUpperBound, getTimerStartBounds, normalizeTimerStartSelection, type TimerStartBounds } from "@/utils/timer-start-bounds";
 
@@ -627,6 +628,7 @@ const PAUSED_AMBER = "#D4A017";
 
 function BreastfeedingTimerView({ elapsedSeconds, side, isPaused, onSideChange, onStop, onDiscard, onPause, onResume, accentColor, buttonBgColor, mutedBg, secondaryBg, startedAt, canEdit, getBounds, onEditStart }: BreastfeedingTimerViewProps) {
   const { t } = useTranslation();
+  const { selectedBaby } = useBaby();
   const { timeFormat } = useTimeFormat();
   const formattedTime = formatDuration(elapsedSeconds);
 
@@ -662,6 +664,16 @@ function BreastfeedingTimerView({ elapsedSeconds, side, isPaused, onSideChange, 
           mutedBackgroundColor={secondaryBg}
           onEdit={onEditStart}
         />
+        {selectedBaby && (
+          <TimerNoteRow
+            activity="feeding"
+            babyId={selectedBaby.id}
+            timerKey={startedAt.toISOString()}
+            placeholder={t("feeding.notesPlaceholder")}
+            accentColor={accentColor}
+            mutedBackgroundColor={secondaryBg}
+          />
+        )}
 
         {/* Timer display */}
         <View

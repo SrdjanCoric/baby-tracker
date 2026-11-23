@@ -19,6 +19,7 @@ import { exitModal } from "@/navigation";
 import { useColorScheme } from "nativewind";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
+import { TimerNoteRow } from "@/components/TimerNoteRow";
 import { BoundedAndroidDateTimePicker } from "@/components/BoundedAndroidDateTimePicker";
 import {
   getTimerStartBounds,
@@ -275,6 +276,7 @@ export default function SleepScreen() {
             onPause={isAuthenticated ? handlePause : undefined}
             onResume={isAuthenticated ? handleResume : undefined}
             startedAt={activeTimer!.startTime}
+            babyId={selectedBaby.id}
             onDiscard={canEditTimerStart ? handleDiscard : undefined}
             canEdit={canEditTimerStart}
             getBounds={getTimerStartBoundsForPicker}
@@ -472,6 +474,7 @@ interface RunningTimerViewProps {
   onPause?: () => void;
   onResume?: () => void;
   startedAt: Date;
+  babyId: string;
   canEdit: boolean;
   getBounds(): TimerStartBounds;
   onEditStart: (startedAt: Date) => Promise<void>;
@@ -485,6 +488,7 @@ function RunningTimerView({
   onPause,
   onResume,
   startedAt,
+  babyId,
   canEdit,
   getBounds,
   onEditStart,
@@ -515,6 +519,14 @@ function RunningTimerView({
         accentColor={accent}
         mutedBackgroundColor={mutedBg}
         onEdit={onEditStart}
+      />
+      <TimerNoteRow
+        activity="sleep"
+        babyId={babyId}
+        timerKey={startedAt.toISOString()}
+        placeholder={t("sleep.notesPlaceholder")}
+        accentColor={accent}
+        mutedBackgroundColor={mutedBg}
       />
 
       <View

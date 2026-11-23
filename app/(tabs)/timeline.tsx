@@ -763,6 +763,7 @@ export default function TimelineScreen() {
         birthDate={selectedBaby?.birthDate}
         dayStartHour={dayStartHour}
         dayEndHour={dayEndHour}
+        napContinuationMinutes={wakeWindowConfig?.napContinuationMinutes ?? 25}
         timeFormat={timeFormat}
         t={translate}
         selectedDate={summaryDate}

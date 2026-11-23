@@ -1,5 +1,8 @@
 import type { StoredSleepEntry } from "@/services/sleep-storage";
-import { unionCompletedSleepIntervals } from "@/utils/sleep-intervals";
+import {
+  joinContinuedNaps,
+  unionCompletedSleepIntervals,
+} from "@/utils/sleep-intervals";
 import { getCompletedSleepDayWindow } from "@/utils/sleep-summary-window";
 import { zonedWallTime } from "@/utils/zoned-time";
 
@@ -41,6 +44,17 @@ export interface SleepSummary {
   bedtimeTrend: { date: Date; time: Date }[];
   wakeTimeTrend: { date: Date; time: Date }[];
   bedtimeStdDevMinutes: number | null;
+  /** One row per finished day of the range, newest first. */
+  dailyOverview: DailySleepOverviewRow[];
+}
+
+export interface DailySleepOverviewRow {
+  dateKey: string;
+  date: Date;
+  napSeconds: number;
+  nightSeconds: number;
+  napCount: number;
+  totalSeconds: number;
 }
 
 export interface NapScheduleSlot {
@@ -440,7 +454,8 @@ export function calculateSleepSummary(
   days: number = 7,
   now: Date = new Date(),
   dayStartHour: number = 6,
-  dayEndHour: number = 19
+  dayEndHour: number = 19,
+  napContinuationMinutes: number = 25
 ): SleepSummary {
   const window = getCompletedSleepDayWindow(days, now, dayStartHour);
   const selectedKeys = new Set(window.keys);
@@ -450,6 +465,41 @@ export function calculateSleepSummary(
     const end = new Date(sleep.endedAt);
     return start < window.end && end > window.start;
   });
+
+  const dailyData: Map<
+    string,
+    {
+      date: Date;
+      totalSeconds: number;
+      nightSeconds: number;
+      napCount: number;
+      napSeconds: number;
+      countedNapSeconds: number;
+    }
+  > = new Map();
+  for (const key of window.keys) {
+    const [year, month, day] = key.split("-").map(Number);
+    dailyData.set(key, {
+      date: new Date(year, month - 1, day, 12, 0, 0),
+      totalSeconds: 0,
+      nightSeconds: 0,
+      napCount: 0,
+      napSeconds: 0,
+      countedNapSeconds: 0,
+    });
+  }
+  const buildDailyOverview = (): DailySleepOverviewRow[] =>
+    [...window.keys].reverse().map((dateKey) => {
+      const day = dailyData.get(dateKey)!;
+      return {
+        dateKey,
+        date: day.date,
+        napSeconds: day.napSeconds,
+        nightSeconds: day.nightSeconds,
+        napCount: day.napCount,
+        totalSeconds: day.napSeconds + day.nightSeconds,
+      };
+    });
 
   if (recentSleeps.length === 0) {
     return {
@@ -468,19 +518,10 @@ export function calculateSleepSummary(
       bedtimeTrend: [],
       wakeTimeTrend: [],
       bedtimeStdDevMinutes: null,
+      dailyOverview: buildDailyOverview(),
     };
   }
 
-  const dailyData: Map<
-    string,
-    {
-      date: Date;
-      totalSeconds: number;
-      nightSeconds: number;
-      napCount: number;
-      napSeconds: number;
-    }
-  > = new Map();
   const napSlotData = new Map<
     number,
     {
@@ -489,29 +530,18 @@ export function calculateSleepSummary(
       occurrenceCount: number;
     }
   >();
-  const napCountBySleepDay = new Map<string, number>();
+  const napCountByDate = new Map<string, number>();
   const napScheduleDays = new Set<string>();
-
-  for (const key of window.keys) {
-    const [year, month, day] = key.split("-").map(Number);
-    dailyData.set(key, {
-      date: new Date(year, month - 1, day, 12, 0, 0),
-      totalSeconds: 0,
-      nightSeconds: 0,
-      napCount: 0,
-      napSeconds: 0,
-    });
-  }
+  const napParts: {
+    startedAt: string;
+    endedAt: string;
+    selectedSeconds: number;
+    fullSeconds: number;
+  }[] = [];
 
   for (const sleep of recentSleeps) {
     const startDate = new Date(sleep.startedAt);
-    const endDate = new Date(sleep.endedAt!);
-    const autoType = classifySleepByTimeRange(
-      startDate,
-      endDate,
-      dayStartHour,
-      dayEndHour
-    );
+    const savedType = sleep.type;
     const segments = splitSleepAtDayBoundary(sleep, dayStartHour, dayEndHour);
     let selectedSeconds = 0;
     for (const seg of segments) {
@@ -526,42 +556,61 @@ export function calculateSleepSummary(
       Math.max(startDate.getTime(), window.start.getTime())
     );
     const summaryDayKey =
-      autoType === "nap"
+      savedType === "nap"
         ? localDateKey(startDate)
         : sleepDayKey(groupingStart, dayStartHour);
     const summaryDay = dailyData.get(summaryDayKey);
     if (summaryDay) {
-      if (autoType === "nap") {
-        summaryDay.napCount++;
+      if (savedType === "nap") {
         summaryDay.napSeconds += selectedSeconds;
       } else {
         summaryDay.nightSeconds += selectedSeconds;
       }
     }
 
-    if (autoType === "nap") {
-      const slotDayKey = segments[0]?.dateKey;
-      if (slotDayKey && selectedKeys.has(slotDayKey)) {
-        const ordinal = (napCountBySleepDay.get(slotDayKey) ?? 0) + 1;
-        napCountBySleepDay.set(slotDayKey, ordinal);
-        napScheduleDays.add(slotDayKey);
-
-        const slot = napSlotData.get(ordinal) ?? {
-          totalDurationSeconds: 0,
-          startMinutes: [],
-          occurrenceCount: 0,
-        };
-        slot.totalDurationSeconds += segments.reduce(
+    if (savedType === "nap") {
+      napParts.push({
+        startedAt: sleep.startedAt,
+        endedAt: sleep.endedAt!,
+        selectedSeconds,
+        fullSeconds: segments.reduce(
           (total, segment) => total + segment.seconds,
           0
-        );
-        slot.startMinutes.push(
-          startDate.getHours() * 60 + startDate.getMinutes()
-        );
-        slot.occurrenceCount++;
-        napSlotData.set(ordinal, slot);
-      }
+        ),
+      });
     }
+  }
+
+  for (const nap of joinContinuedNaps(napParts, napContinuationMinutes)) {
+    if (!nap.isCounted) continue;
+    const dateKey = localDateKey(nap.startedAt);
+    const day = dailyData.get(dateKey);
+    if (!day) continue;
+
+    day.napCount++;
+    day.countedNapSeconds += nap.sleeps.reduce(
+      (total, part) => total + part.selectedSeconds,
+      0
+    );
+
+    const ordinal = (napCountByDate.get(dateKey) ?? 0) + 1;
+    napCountByDate.set(dateKey, ordinal);
+    napScheduleDays.add(dateKey);
+
+    const slot = napSlotData.get(ordinal) ?? {
+      totalDurationSeconds: 0,
+      startMinutes: [],
+      occurrenceCount: 0,
+    };
+    slot.totalDurationSeconds += nap.sleeps.reduce(
+      (total, part) => total + part.fullSeconds,
+      0
+    );
+    slot.startMinutes.push(
+      nap.startedAt.getHours() * 60 + nap.startedAt.getMinutes()
+    );
+    slot.occurrenceCount++;
+    napSlotData.set(ordinal, slot);
   }
 
   const nightlyData: Map<
@@ -569,15 +618,11 @@ export function calculateSleepSummary(
     { nightDate: Date; starts: Date[]; ends: Date[] }
   > = new Map();
 
-  const nightSleeps = recentSleeps.filter((s) => {
-    return classifySleepByTimeRange(new Date(s.startedAt), new Date(s.endedAt!), dayStartHour, dayEndHour) === "night";
-  });
+  const nightSleeps = recentSleeps.filter((s) => s.type === "night");
   for (const sleep of nightSleeps) {
     const startDate = new Date(sleep.startedAt);
-    const groupingStart = new Date(
-      Math.max(startDate.getTime(), window.start.getTime())
-    );
-    const nightKey = sleepDayKey(groupingStart, dayStartHour);
+    // Not clipped to the range: a night that began before it belongs to a night outside it.
+    const nightKey = sleepDayKey(startDate, dayStartHour);
     if (!selectedKeys.has(nightKey)) continue;
 
     let entry = nightlyData.get(nightKey);
@@ -608,6 +653,10 @@ export function calculateSleepSummary(
   const totalNaps = daysWithData.reduce((sum, d) => sum + d.napCount, 0);
   const totalNapSeconds = daysWithData.reduce(
     (sum, d) => sum + d.napSeconds,
+    0
+  );
+  const totalCountedNapSeconds = daysWithData.reduce(
+    (sum, d) => sum + d.countedNapSeconds,
     0
   );
   const napSchedule: NapScheduleSlot[] = Array.from(napSlotData.entries())
@@ -709,7 +758,7 @@ export function calculateSleepSummary(
     napScheduleNappingDays: napScheduleDays.size,
     napSchedule,
     avgNapDurationSeconds:
-      totalNaps > 0 ? Math.round(totalNapSeconds / totalNaps) : 0,
+      totalNaps > 0 ? Math.round(totalCountedNapSeconds / totalNaps) : 0,
     longestStretchSeconds: longestStretch,
     nightWakingsPerNight: Math.round(nightWakingsPerNight * 10) / 10,
     bedtimeTrend: bedtimeTrend.sort(
@@ -720,6 +769,7 @@ export function calculateSleepSummary(
     ),
     bedtimeStdDevMinutes:
       bedtimeMinutes.length >= 2 ? bedtimeStdDev(bedtimeMinutes) : null,
+    dailyOverview: buildDailyOverview(),
   };
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Pressable, Text, View, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { NotesField } from "@/components/NotesField";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -46,6 +47,7 @@ export default function DiaperScreen() {
 
   const [selectedType, setSelectedType] = useState<DiaperType | null>(null);
   const [selectedColor, setSelectedColor] = useState<StoolColor | null>(null);
+  const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
 
@@ -78,6 +80,7 @@ export default function DiaperScreen() {
         type: selectedType,
         stoolColor: selectedType !== "wet" ? selectedColor ?? undefined : undefined,
         changedAt: new Date(),
+        notes: notes.trim() || undefined,
       });
       if (onboardingActivity === "first") {
         await NewOwnerOnboardingStorageService.markActivitySaved("diaper");
@@ -89,7 +92,7 @@ export default function DiaperScreen() {
       isSavingRef.current = false;
       setIsSaving(false);
     }
-  }, [selectedBaby, selectedType, selectedColor, addDiaper, onboardingActivity, router]);
+  }, [selectedBaby, selectedType, selectedColor, notes, addDiaper, onboardingActivity, router]);
 
   const canSave = selectedType !== null && !isSaving;
 
@@ -124,6 +127,7 @@ export default function DiaperScreen() {
         className="flex-1"
         contentContainerClassName="px-6 pb-6"
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Illustration/Icon */}
         <View className="items-center mb-6">
@@ -214,6 +218,14 @@ export default function DiaperScreen() {
             </View>
           </>
         )}
+
+        <NotesField
+          testID="diaper-notes-input"
+          label={t("diaper.notes")}
+          value={notes}
+          onChangeText={setNotes}
+          placeholder={t("diaper.notesPlaceholder")}
+        />
 
         {/* Log Past Diaper Link */}
         <Pressable

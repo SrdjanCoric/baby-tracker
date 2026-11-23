@@ -1,4 +1,5 @@
 import { useTimerMutationAccessError } from "@/hooks/useTimerMutationAccessError";
+import { TimerNoteStorage } from "@/services/timer-note-storage";
 import React, {
   createContext,
   useContext,
@@ -856,6 +857,11 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
               }),
               volumeMl,
             };
+        const notes = await TimerNoteStorage.getForEntry(
+          "pumping",
+          selectedBaby.id
+        );
+        if (notes) pumpingInput.notes = notes;
 
         let pumping: StoredPumpingEntry;
         try {

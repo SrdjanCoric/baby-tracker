@@ -17,6 +17,7 @@ import { exitModal } from "@/navigation";
 import { MilestoneSuggestionModal } from "@/components";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
+import { TimerNoteRow } from "@/components/TimerNoteRow";
 import { BoundedAndroidDateTimePicker } from "@/components/BoundedAndroidDateTimePicker";
 import { getPausedTimerStartUpperBound, getTimerStartBounds, normalizeTimerStartSelection, type TimerStartBounds } from "@/utils/timer-start-bounds";
 
@@ -417,6 +418,7 @@ function RunningTimerView({
   onEditStart,
 }: RunningTimerViewProps) {
   const { t } = useTranslation();
+  const { selectedBaby } = useBaby();
   const { timeFormat } = useTimeFormat();
   const formattedTime = formatDuration(elapsedSeconds);
 
@@ -439,6 +441,16 @@ function RunningTimerView({
         mutedBackgroundColor={TUMMY_ORANGE_MUTED}
         onEdit={onEditStart}
       />
+      {selectedBaby && (
+        <TimerNoteRow
+          activity="tummyTime"
+          babyId={selectedBaby.id}
+          timerKey={startedAt.toISOString()}
+          placeholder={t("tummyTime.notesPlaceholder")}
+          accentColor={TUMMY_ORANGE}
+          mutedBackgroundColor={TUMMY_ORANGE_MUTED}
+        />
+      )}
 
       <View
         testID="running-timer-elapsed"

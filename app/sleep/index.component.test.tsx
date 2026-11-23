@@ -1,5 +1,7 @@
 import React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { TimerNoteStorage } from "@/services/timer-note-storage";
 import { Alert, Platform } from "react-native";
 
 const mockConfirmMorningSleep = jest.fn().mockResolvedValue(undefined);
@@ -681,4 +683,99 @@ describe("SleepScreen discard timer", () => {
       ).toBeTruthy();
     }
   );
+});
+
+describe("SleepScreen running timer note", () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+    mockActiveTimer = { ...runningTimer };
+    mockAuthUser = { id: "user-1", displayName: "Alice" };
+    mockLockStartedBy = "user-1";
+  });
+
+  async function typeNote(text: string) {
+    fireEvent.press(await screen.findByTestId("timer-note-row"));
+    fireEvent.changeText(screen.getByTestId("timer-note-input"), text);
+    fireEvent.press(screen.getByRole("button", { name: "Done" }));
+  }
+
+  it("shows Add note under the start time, opens a notes field and folds it on Done", async () => {
+    render(<SleepScreen />);
+    const row = await screen.findByRole("button", { name: "common.addNote" });
+    expect(within(row).getByText("common.addNote")).toBeTruthy();
+    const order = screen
+      .getAllByTestId(/^(running-timer-start-editor|timer-note-row|running-timer-elapsed)$/)
+      .map((node) => node.props.testID);
+    expect(order).toEqual([
+      "running-timer-start-editor",
+      "timer-note-row",
+      "running-timer-elapsed",
+    ]);
+
+    fireEvent.press(row);
+    expect(screen.getByText("common.notes")).toBeTruthy();
+    expect(screen.getByTestId("timer-note-input").props.placeholder).toBe(
+      "sleep.notesPlaceholder"
+    );
+    expect(screen.queryByTestId("timer-note-row")).toBeNull();
+
+    fireEvent.press(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByTestId("timer-note-input")).toBeNull();
+    expect(screen.getByRole("button", { name: "Wake up" })).toBeTruthy();
+  });
+
+  it("shows the first non-blank line with the Edit note label and returns to Add note when cleared", async () => {
+    render(<SleepScreen />);
+    await typeNote("\n   \n  Fell asleep in the pram  \nwoke once");
+
+    const row = screen.getByRole("button", { name: "common.editNote" });
+    expect(within(row).getByText("Fell asleep in the pram").props.numberOfLines).toBe(1);
+    expect(await TimerNoteStorage.get("sleep", "baby-1")).toBe(
+      "\n   \n  Fell asleep in the pram  \nwoke once"
+    );
+
+    fireEvent.press(row);
+    expect(screen.getByTestId("timer-note-input").props.value).toBe(
+      "\n   \n  Fell asleep in the pram  \nwoke once"
+    );
+    fireEvent.changeText(screen.getByTestId("timer-note-input"), "  \n ");
+    fireEvent.press(screen.getByRole("button", { name: "Done" }));
+    expect(screen.getByRole("button", { name: "common.addNote" })).toBeTruthy();
+  });
+
+  it("keeps the note after leaving the screen or restarting the app, and lets it change while paused", async () => {
+    const first = render(<SleepScreen />);
+    await typeNote("first version");
+    first.unmount();
+
+    mockActiveTimer = {
+      ...runningTimer,
+      isPaused: true,
+      pausedAt: new Date("2026-07-25T08:40:00.000Z"),
+    };
+    render(<SleepScreen />);
+    expect(await screen.findByText("first version")).toBeTruthy();
+
+    await typeNote("changed while paused");
+    expect(screen.getByText("changed while paused")).toBeTruthy();
+    expect(await TimerNoteStorage.get("sleep", "baby-1")).toBe("changed while paused");
+  });
+
+  it("starts a later timer with no note once the earlier timer has ended", async () => {
+    const first = render(<SleepScreen />);
+    await typeNote("for this sleep only");
+    first.unmount();
+    await TimerNoteStorage.clear("sleep", "baby-1");
+
+    mockActiveTimer = {
+      ...runningTimer,
+      timerInstanceId: "timer-2",
+      startTime: new Date("2026-07-25T12:00:00.000Z"),
+    };
+    render(<SleepScreen />);
+
+    expect(await screen.findByRole("button", { name: "common.addNote" })).toBeTruthy();
+    expect(screen.queryByText("for this sleep only")).toBeNull();
+  });
 });

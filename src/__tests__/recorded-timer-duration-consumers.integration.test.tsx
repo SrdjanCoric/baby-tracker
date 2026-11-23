@@ -199,6 +199,8 @@ describe("recorded timer duration consumers", () => {
       resolveMorningClassification: (_startedAt, stored) =>
         stored ?? "unresolved",
       dispatchRestoreTimer: jest.fn(),
+      dayStartHour: 6,
+      dayEndHour: 19,
     });
     const sleepStartedAt = new Date("2026-08-05T12:00:00.000Z");
     const sleepEndedAt = new Date("2026-08-05T12:10:00.000Z");

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { calculateDailySummary, type TimelineDataByDate } from "./timeline";
+import {
+  calculateDailySummary,
+  type TimelineDataByDate,
+} from "./timeline";
 import { buildDayViewData } from "./sleep-patterns";
 import { buildOngoingSleepEntry } from "./ongoing-sleep";
 import type { StoredSleepEntry } from "@/services/sleep-storage";
@@ -198,5 +201,51 @@ describe("calculateDailySummary day boundary", () => {
     expect(summary.napCount).toBe(1);
     expect(summary.sleepMinutes).toBe(120);
     expect(summary.sleepMinutes).toBe(dayViewMinutes(sleeps));
+  });
+});
+
+describe("calculateDailySummary continued naps", () => {
+  const nap = (id: string, start: [number, number], end: [number, number]) =>
+    makeSleep(id, localISO(2026, 7, 15, start[0], start[1]), localISO(2026, 7, 15, end[0], end[1]));
+  const summarize = (sleeps: StoredSleepEntry[], napContinuationMinutes?: number) =>
+    calculateDailySummary(DAY, dataWith(sleeps), 7, 20, napContinuationMinutes);
+
+  it.each([
+    ["awake 10 min", [nap("a", [13, 0], [13, 40]), nap("b", [13, 50], [14, 30])], 1],
+    ["awake exactly 25 min", [nap("a", [13, 0], [13, 40]), nap("b", [14, 5], [14, 30])], 1],
+    ["awake 26 min", [nap("a", [13, 0], [13, 40]), nap("b", [14, 6], [14, 30])], 2],
+    ["a chain of three", [nap("a", [9, 0], [9, 30]), nap("b", [9, 40], [10, 0]), nap("c", [10, 10], [10, 40])], 1],
+    ["a lone 14 minute nap", [nap("a", [15, 0], [15, 14])], 0],
+    ["a lone 15 minute nap", [nap("a", [15, 0], [15, 15])], 1],
+  ])("counts %s", (_name, sleeps, expected) => {
+    const summary = summarize(sleeps);
+    const minutes = sleeps.reduce((sum, s) => sum + (s.durationSeconds ?? 0) / 60, 0);
+
+    expect(summary.napCount).toBe(expected);
+    expect(summary.sleepMinutes).toBe(minutes);
+  });
+
+  it("uses the nap continuation setting", () => {
+    const sleeps = [nap("a", [13, 0], [13, 40]), nap("b", [13, 55], [14, 30])];
+
+    expect(summarize(sleeps, 10).napCount).toBe(2);
+    expect(summarize(sleeps, 15).napCount).toBe(1);
+  });
+
+  it("does not join a nap with a night sleep and counts nights as before", () => {
+    const summary = summarize([
+      nap("a", [19, 40], [19, 50]),
+      makeSleep("n", localISO(2026, 7, 15, 20, 0), localISO(2026, 7, 16, 6, 0), "night"),
+    ]);
+
+    expect(summary.napCount).toBe(0);
+    expect(summary.nightSleepCount).toBe(1);
+  });
+
+  it("keeps the sleep time for a day whose only sleep is a too-short nap", () => {
+    const summary = summarize([nap("a", [15, 0], [15, 10])]);
+
+    expect(summary.napCount).toBe(0);
+    expect(summary.sleepMinutes).toBe(10);
   });
 });
