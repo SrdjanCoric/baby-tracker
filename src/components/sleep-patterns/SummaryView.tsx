@@ -229,10 +229,10 @@ function DailyOverviewCard({
       >
         {rows.map((row, index) => {
           const values = [
-            formatDuration(row.napSeconds, "short"),
-            formatDuration(row.nightSeconds, "short"),
+            formatDuration(row.napSeconds, "short", t as TranslateFn),
+            formatDuration(row.nightSeconds, "short", t as TranslateFn),
             String(row.napCount),
-            formatDuration(row.totalSeconds, "short"),
+            formatDuration(row.totalSeconds, "short", t as TranslateFn),
           ];
           return (
             <View
@@ -338,11 +338,11 @@ export function SummaryView({
     [birthDate]
   );
 
-  const avgTotalStr = formatDuration(data.avgTotalSleepSeconds, "short");
-  const longestStr = formatDuration(data.longestStretchSeconds, "short");
-  const avgNightStr = formatDuration(data.avgNightSleepSeconds, "short");
-  const avgNapTimeStr = formatDuration(data.avgNapTimeSeconds, "short");
-  const avgNapDurStr = formatDuration(data.avgNapDurationSeconds, "short");
+  const avgTotalStr = formatDuration(data.avgTotalSleepSeconds, "short", tFn);
+  const longestStr = formatDuration(data.longestStretchSeconds, "short", tFn);
+  const avgNightStr = formatDuration(data.avgNightSleepSeconds, "short", tFn);
+  const avgNapTimeStr = formatDuration(data.avgNapTimeSeconds, "short", tFn);
+  const avgNapDurStr = formatDuration(data.avgNapDurationSeconds, "short", tFn);
 
   const goalSubtitle = goalRange
     ? t("sleepPatterns.recommended", {

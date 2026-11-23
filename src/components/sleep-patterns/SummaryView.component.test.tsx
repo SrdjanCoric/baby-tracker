@@ -359,7 +359,8 @@ describe("SummaryView", () => {
       />
     );
 
-    expect(screen.getByText("1Std 30Min")).toBeTruthy();
+    // The slot, and the tiles and overview row that show the same length.
+    expect(screen.getAllByText("1Std 30Min").length).toBeGreaterThan(0);
   });
 
   it("omits the nap schedule panel when no slot qualifies", () => {
@@ -454,6 +455,18 @@ describe("SummaryView", () => {
       expect(rowTexts("2026-03-10")).toEqual(["Tue", "Mar 10", "1h 20m", "10h", "1", "11h 20m"]);
       expect(rowTexts("2026-03-09")).toEqual(["Mon", "Mar 9", "0m", "0m", "0", "0m"]);
       expect(screen.queryByTestId("daily-overview-row-2026-03-11")).toBeNull();
+    });
+
+    it("writes durations with the app language's units, in the rows and the average tiles", () => {
+      mockLanguage = "de";
+      renderOverview({ locale: "de" });
+
+      expect(rowTexts("2026-03-10")).toEqual(
+        expect.arrayContaining(["1Std 20Min", "10Std", "11Std 20Min"])
+      );
+      // Once in the row, and again in the average nap time tile above it.
+      expect(screen.getAllByText("1Std 20Min").length).toBeGreaterThanOrEqual(2);
+      expect(screen.queryByText(/\d+h( \d+m)?$/)).toBeNull();
     });
 
     it("counts naps with the baby's nap continuation time", () => {
