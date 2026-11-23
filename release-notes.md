@@ -1,3 +1,75 @@
+# Sofi Baby 4.12.0
+
+## English
+
+- The app now speaks Norwegian.
+- New Daily Overview in sleep stats: nap time, night sleep, number of naps and total for each day.
+- Add notes while a timer is running, and when logging a diaper.
+- Set your own quick amounts for bottles and pumping, and edit the time of bottle and solid feeds.
+
+## Srpski
+
+- Aplikacija je sada dostupna i na norveškom.
+- Novi dnevni pregled u statistici spavanja: vreme dremanja, noćni san, broj dremki i ukupno za svaki dan.
+- Dodajte beleške dok tajmer radi i pri unosu pelene.
+- Podesite sopstvene brze količine za flašicu i izmlazanje i izmenite vreme obroka iz flašice i čvrste hrane.
+
+## Español (Latinoamérica)
+
+- La app ahora está disponible en noruego.
+- Nuevo resumen diario en las estadísticas de sueño: tiempo de siesta, sueño nocturno, número de siestas y total de cada día.
+- Agrega notas mientras corre un temporizador y al registrar un pañal.
+- Define tus propias cantidades rápidas para biberón y extracción, y edita la hora de las tomas de biberón y de sólidos.
+
+## Español (España)
+
+- La app ya está disponible en noruego.
+- Nuevo resumen diario en las estadísticas de sueño: tiempo de siesta, sueño nocturno, número de siestas y total de cada día.
+- Añade notas mientras el temporizador está en marcha y al registrar un pañal.
+- Define tus propias cantidades rápidas para biberón y extracción, y edita la hora de las tomas de biberón y de sólidos.
+
+## Français
+
+- L'application est désormais disponible en norvégien.
+- Nouvel aperçu quotidien dans les statistiques de sommeil : temps de sieste, sommeil nocturne, nombre de siestes et total pour chaque jour.
+- Ajoutez des notes pendant qu'un minuteur tourne et lors de l'enregistrement d'une couche.
+- Définissez vos propres quantités rapides pour le biberon et le tire-lait, et modifiez l'heure des biberons et des repas solides.
+
+## Português (Portugal)
+
+- A app está agora disponível em norueguês.
+- Novo resumo diário nas estatísticas de sono: tempo de sesta, sono noturno, número de sestas e total de cada dia.
+- Adicione notas enquanto um temporizador está a decorrer e ao registar uma fralda.
+- Defina as suas próprias quantidades rápidas para biberão e extração, e edite a hora das refeições de biberão e de alimentos sólidos.
+
+## Português (Brasil)
+
+- O app agora está disponível em norueguês.
+- Nova visão geral diária nas estatísticas de sono: tempo de soneca, sono noturno, número de sonecas e total de cada dia.
+- Adicione notas enquanto um cronômetro está rodando e ao registrar uma fralda.
+- Defina suas próprias quantidades rápidas para mamadeira e ordenha, e edite o horário das mamadeiras e dos alimentos sólidos.
+
+## Deutsch
+
+- Die App gibt es jetzt auch auf Norwegisch.
+- Neue Tagesübersicht in der Schlafstatistik: Nickerchenzeit, Nachtschlaf, Anzahl der Nickerchen und Gesamtschlaf für jeden Tag.
+- Notizen hinzufügen, während ein Timer läuft und beim Eintragen einer Windel.
+- Eigene Schnellmengen für Flasche und Abpumpen festlegen und die Uhrzeit von Flaschen- und Beikostmahlzeiten ändern.
+
+## Italiano
+
+- L'app è ora disponibile in norvegese.
+- Nuovo riepilogo giornaliero nelle statistiche del sonno: tempo di pisolino, sonno notturno, numero di pisolini e totale per ogni giorno.
+- Aggiungi note mentre un timer è in corso e quando registri un pannolino.
+- Imposta le tue quantità rapide per biberon e tiralatte e modifica l'orario dei pasti con biberon e dei solidi.
+
+## Norsk bokmål
+
+- Appen er nå tilgjengelig på norsk.
+- Ny daglig oversikt i søvnstatistikken: lurtid, nattesøvn, antall lurer og totalt for hver dag.
+- Legg til notater mens en timer går, og når du registrerer en bleie.
+- Velg dine egne hurtigmengder for flaske og pumping, og endre tidspunktet for flaske- og fastfødemåltider.
+
 # Sofi Baby 4.11.4
 
 ## English
