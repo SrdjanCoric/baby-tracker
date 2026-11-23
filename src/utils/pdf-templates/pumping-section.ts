@@ -39,8 +39,8 @@ export function renderPumpingSection(stats: PumpingReportStats): string {
 
       <div class="card">
         <h3 style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">${t("reports.pdf.totalSessions")}</h3>
-        <div class="two-column">
-          <div>
+        <div${stats.timedSessions > 0 ? ' class="two-column"' : ""}>
+          ${stats.timedSessions > 0 ? `<div>
             <div class="info-row">
               <span class="info-label">${t("reports.pdf.totalDuration")}</span>
               <span class="info-value">${formatDuration(stats.totalMinutes)}</span>
@@ -49,7 +49,7 @@ export function renderPumpingSection(stats: PumpingReportStats): string {
               <span class="info-label">${t("reports.pdf.avgDuration")}</span>
               <span class="info-value">${formatDuration(stats.avgMinutesPerSession)}</span>
             </div>
-          </div>
+          </div>` : ""}
           <div>
             <div class="info-row">
               <span class="info-label">${t("reports.pdf.avgPerDay")}</span>

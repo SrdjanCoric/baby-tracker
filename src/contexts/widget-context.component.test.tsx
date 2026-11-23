@@ -1,3 +1,4 @@
+import { PumpingStorageService, type StoredPumpingEntry } from "@/services/pumping-storage";
 jest.mock("@/services/live-activity-push-token-service", () => ({
   startLiveActivityPushTokenSync: jest.fn(() => jest.fn()),
 }));
@@ -37,6 +38,7 @@ let mockTimerState: Omit<MockTimerState, "sleep"> & {
   sleep: MockTimerState["sleep"] | null;
 } = makeTimerState(false);
 let mockTick = 0;
+let mockPumpings: StoredPumpingEntry[] = [];
 let mockTummyTimes: StoredTummyTimeEntry[] = [];
 const mockUseTimeRefresh = jest.fn(() => mockTick);
 let mockBaby: { id: string; name: string; birthDate?: string } = {
@@ -97,7 +99,7 @@ jest.mock("./diaper-context", () => ({
 }));
 
 jest.mock("./pumping-context", () => ({
-  usePumping: () => ({ pumpings: [], activeTimer: mockTimerState.pumping }),
+  usePumping: () => ({ pumpings: mockPumpings, activeTimer: mockTimerState.pumping }),
 }));
 
 jest.mock("./growth-context", () => ({
@@ -205,12 +207,24 @@ describe("WidgetProvider running timer payload", () => {
     mockUseTimeRefresh.mockClear();
     (updateWidgetData as jest.Mock).mockClear();
     mockTick = 0;
+    mockPumpings = [];
     mockTummyTimes = [];
     mockTimerState = makeTimerState(false);
     mockLocks = [];
     mockBaby = { id: "baby-1", name: "Sofi" };
     mockWakeWindowConfig = null;
     capturedJson = null;
+  });
+
+  it("publishes an amount-only session without starting a widget timer", async () => {
+    const start = new Date();
+    mockPumpings = [await PumpingStorageService.addPumping({ babyId: "baby-1", startedAt: start, side: "both", volumeMl: 90 })];
+    mockTimerState.pumping.isRunning = false;
+    const { timers } = activeTimers();
+    expect(timers.some(timer => timer.type === "pumping")).toBe(false);
+    expect(JSON.parse(capturedJson!).activities.pumping).toEqual({
+      lastTime: start.toISOString(), todayVolumeMl: 90, sessionCount: 1, lastSide: "both",
+    });
   });
 
   it("publishes active tummy-time minutes from a saved paused session", () => {

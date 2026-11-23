@@ -42,7 +42,7 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ id: "sleep-1" }),
 }));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock("expo-router/react-navigation", () => ({
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: jest.fn(),
 }));

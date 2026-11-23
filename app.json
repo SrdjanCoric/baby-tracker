@@ -6,13 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "scheme": "sofibaby",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F5A472"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sofibaby.app",
@@ -49,7 +43,8 @@
           "pt-PT",
           "pt-BR",
           "de",
-          "it"
+          "it",
+          "nb"
         ],
         "NSSupportsLiveActivities": true
       }
@@ -59,7 +54,6 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F5A472"
       },
-      "edgeToEdgeEnabled": false,
       "package": "com.sofibaby.app",
       "googleServicesFile": "./google-services.json",
       "intentFilters": [
@@ -103,6 +97,7 @@
       "./plugins/with-live-activity-controller",
       "./plugins/with-shared-supabase-session",
       "./plugins/with-switch-event-emitter-guard",
+      "./plugins/with-minimum-pod-deployment-target",
       [
         "@sentry/react-native/expo",
         {
@@ -110,6 +105,17 @@
           "organization": "sofibaby",
           "project": "react-native",
           "note": "Auth token comes from the SENTRY_AUTH_TOKEN env var on EAS. DSN comes from EXPO_PUBLIC_SENTRY_DSN."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F5A472",
+          "ios": {
+            "enableFullScreenImage_legacy": true
+          }
         }
       ],
       "expo-router",
@@ -145,7 +151,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "static"
+            "useFrameworks": "static",
+            "enableSceneSupport": true
           }
         }
       ]

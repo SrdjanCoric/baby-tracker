@@ -1,3 +1,4 @@
+import { useQuickAmounts } from "@/hooks/useQuickAmounts";
 import { useCallback, useRef, useState, useMemo } from "react";
 import {
   Pressable,
@@ -13,7 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { FeedingStartPicker } from "@/components/FeedingStartPicker";
 import { useColorScheme } from "nativewind";
 import { useFeeding, useBaby, useUnits, useTimeFormat } from "@/contexts";
 import { useNotificationIntegration } from "@/hooks";
@@ -33,15 +34,12 @@ import { COMMON_FOODS } from "@/constants/foods";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import { StartEndTimeSection } from "@/components/StartEndTimeSection";
 import { BreastSideMinutesFields } from "@/components/BreastSideMinutesFields";
-import { formatTime as formatTimeUtil } from "@/utils/time";
 import type { BottleContentType, SolidReaction } from "@/constants/activities";
 import { ACTIVITY } from "@/constants/colors";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
 import type { StoredFeedingEntry } from "@/services/feeding-storage";
 
-const QUICK_AMOUNTS_OZ = [1, 2, 3, 4, 5, 6];
-const QUICK_AMOUNTS_ML = [30, 60, 90, 120, 150, 180];
 const MINIMUM_BREASTFEEDING_MS = 60_000;
 const MAXIMUM_BREASTFEEDING_MS = 2 * 60 * 60 * 1000;
 
@@ -90,9 +88,7 @@ export default function ManualFeedingScreen() {
     leftText: "",
     rightText: "",
   });
-  const [showDateTimePicker, setShowDateTimePicker] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [showTimePicker, setShowTimePicker] = useState(false);
+
 
   // Bottle feeding state
   const [contentType, setContentType] = useState<BottleContentType | null>(
@@ -100,6 +96,7 @@ export default function ManualFeedingScreen() {
   );
   const [amountMl, setAmountMl] = useState<number | null>(null);
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
+  const { amounts: quickAmounts } = useQuickAmounts("feeding", unit);
   const [amountInput, setAmountInput] = useState("");
 
   // Solid food state
@@ -136,52 +133,6 @@ export default function ManualFeedingScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const handleDateChange = useCallback(
-    (_event: unknown, selectedDate?: Date) => {
-      if (Platform.OS === "android") {
-        setShowDatePicker(false);
-      }
-      if (selectedDate) {
-        const newDateTime = new Date(momentTime);
-        newDateTime.setFullYear(selectedDate.getFullYear());
-        newDateTime.setMonth(selectedDate.getMonth());
-        newDateTime.setDate(selectedDate.getDate());
-        const boundaryNow = new Date();
-        setMomentTime(newDateTime > boundaryNow ? boundaryNow : newDateTime);
-      }
-    },
-    [momentTime]
-  );
-
-  const handleTimeChange = useCallback(
-    (_event: unknown, selectedTime?: Date) => {
-      if (Platform.OS === "android") {
-        setShowTimePicker(false);
-      }
-      if (selectedTime) {
-        const newDateTime = new Date(momentTime);
-        newDateTime.setHours(
-          selectedTime.getHours(),
-          selectedTime.getMinutes(),
-          0,
-          0
-        );
-        const boundaryNow = new Date();
-        setMomentTime(newDateTime > boundaryNow ? boundaryNow : newDateTime);
-      }
-    },
-    [momentTime]
-  );
-
-  const handleDateTimeChange = useCallback(
-    (_event: unknown, selectedDateTime?: Date) => {
-      if (selectedDateTime) {
-        setMomentTime(selectedDateTime);
-      }
-    },
-    []
-  );
 
   const handleAmountChange = useCallback(
     (text: string) => {
@@ -502,17 +453,6 @@ export default function ManualFeedingScreen() {
     return <NoBabyScreen />;
   }
 
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString(undefined, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "2-digit",
-    });
-  };
-
-  const formatTime = (date: Date) => formatTimeUtil(date, timeFormat);
-
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark">
       {/* Header with drag handle */}
@@ -611,96 +551,13 @@ export default function ManualFeedingScreen() {
             )}
           </>
         ) : (
-          <>
-            <View className="mb-6">
-              <Text className="text-base font-semibold text-content-primary dark:text-content-dark-primary mb-3">
-                {t("feeding.startTime")}
-              </Text>
-              <View className="flex-row gap-3">
-                <Pressable
-                  onPress={() =>
-                    Platform.OS === "ios"
-                      ? setShowDateTimePicker(true)
-                      : setShowDatePicker(true)
-                  }
-                  className="flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3"
-                  style={{ backgroundColor: colors.mutedBg }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("feeding.selectDate")}
-                >
-                  <Text className="text-base" style={{ color: colors.textOnMuted }}>
-                    {formatDate(momentTime)}
-                  </Text>
-                  <Text style={{ color: colors.accent }}>📅</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() =>
-                    Platform.OS === "ios"
-                      ? setShowDateTimePicker(true)
-                      : setShowTimePicker(true)
-                  }
-                  className="flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3"
-                  style={{ backgroundColor: colors.mutedBg }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("feeding.selectTime")}
-                >
-                  <Text className="text-base" style={{ color: colors.textOnMuted }}>
-                    {formatTime(momentTime)}
-                  </Text>
-                  <Text style={{ color: colors.accent }}>🕐</Text>
-                </Pressable>
-              </View>
-              {errors.startedAt && (
-                <Text className="text-red-500 text-sm mt-2">
-                  {te(t, errors.startedAt)}
-                </Text>
-              )}
-            </View>
-
-            {showDateTimePicker && Platform.OS === "ios" && (
-              <View>
-                <View className="flex-row justify-end px-2">
-                  <Pressable
-                    onPress={() => setShowDateTimePicker(false)}
-                    className="py-1 px-3"
-                  >
-                    <Text
-                      className="text-sm font-semibold"
-                      style={{ color: colors.accent }}
-                    >
-                      {t("common.done")}
-                    </Text>
-                  </Pressable>
-                </View>
-                <DateTimePicker
-                  value={momentTime}
-                  mode="datetime"
-                  display="spinner"
-                  onChange={handleDateTimeChange}
-                  maximumDate={new Date()}
-                />
-              </View>
-            )}
-
-            {showDatePicker && Platform.OS === "android" && (
-              <DateTimePicker
-                value={momentTime}
-                mode="date"
-                display="default"
-                onChange={handleDateChange}
-                maximumDate={new Date()}
-              />
-            )}
-
-            {showTimePicker && Platform.OS === "android" && (
-              <DateTimePicker
-                value={momentTime}
-                mode="time"
-                display="default"
-                onChange={handleTimeChange}
-              />
-            )}
-          </>
+          <FeedingStartPicker
+            momentTime={momentTime}
+            setMomentTime={setMomentTime}
+            colors={colors}
+            timeFormat={timeFormat}
+            error={errors.startedAt && te(t, errors.startedAt)}
+          />
         )}
 
         {activeTab === "breast" ? (
@@ -789,7 +646,7 @@ export default function ManualFeedingScreen() {
                 {t("feeding.quickAmounts")}
               </Text>
               <View className="flex-row flex-wrap gap-2">
-                {(unit === "oz" ? QUICK_AMOUNTS_OZ : QUICK_AMOUNTS_ML).map(
+                {quickAmounts.map(
                   (amount) => (
                     <QuickButton
                       key={amount}

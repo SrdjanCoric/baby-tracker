@@ -1,3 +1,5 @@
+import Settings from "./settings";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React from "react";
 import { Alert, Platform } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
@@ -99,6 +101,23 @@ describe("ManualFeedingScreen clock-time entry", () => {
 
   const durationReadout = (screen: ReturnType<typeof render>) =>
     screen.getByTestId("duration-minutes-value").props.accessibilityLabel;
+
+  it("shows the saved feeding amounts for the current unit", async () => {
+    await AsyncStorage.setItem("@quick_amounts/feeding/ml", JSON.stringify([10, 20, 40, 80, 100, 150]));
+    mockParams = { type: "bottle" };
+    const ui = render(<ManualFeedingScreen />);
+    expect(await ui.findByText("10")).toBeTruthy();
+    const settings = render(<Settings />);
+    const chip = await settings.findByRole("button", { name: "10 ml" });
+    fireEvent.press(chip);
+    fireEvent.changeText(settings.getByTestId("amount-input"), "15");
+    fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
+    await waitFor(() => expect(settings.queryByTestId("amount-input")).toBeNull());
+    settings.unmount();
+    expect(ui.getByText("15")).toBeTruthy();
+    expect(ui.queryByText("10")).toBeNull();
+    await AsyncStorage.removeItem("@quick_amounts/feeding/ml");
+  });
 
   it("offers Start, a read-only Duration, blank minutes per side and the both-sides-at-once switch", () => {
     const screen = render(<ManualFeedingScreen />);

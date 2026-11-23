@@ -52,7 +52,7 @@ jest.mock("expo-router", () => ({
   }),
   useNavigation: () => ({ dispatch: mockDispatch }),
 }));
-jest.mock("@react-navigation/native", () => ({
+jest.mock("expo-router/react-navigation", () => ({
   usePreventRemove: (enabled: boolean, callback: typeof mockPrevent) => {
     mockPreventEnabled = enabled;
     mockPrevent = callback;

@@ -20,6 +20,7 @@ interface DurationInput {
   onMinutesChange(text: string): void;
   unitLabel: string;
   endSummary?: string;
+  emptyLabel?: string;
   // Duration worked out from other fields is shown in the same place but cannot be typed.
   editable?: boolean;
 }
@@ -89,6 +90,11 @@ export function StartEndTimeSection(props: StartEndTimeSectionProps) {
     startError,
     durationError,
   } = props;
+  const durationField = props.durationInput;
+  const shownMinutes = durationField?.minutes || (durationField?.emptyLabel ? "" : "0");
+  const spokenDuration = durationField && (shownMinutes
+    ? shownMinutes + " " + durationField.unitLabel
+    : durationField.emptyLabel);
   const endPicker = props.durationInput ? null : props;
   const endTime = endPicker?.endTime;
   const endBounds = endPicker?.endBounds;
@@ -261,10 +267,10 @@ export function StartEndTimeSection(props: StartEndTimeSectionProps) {
                 className="w-28 flex-row items-center justify-end gap-1.5 rounded-card-lg border border-dashed px-4 py-3"
                 style={{ backgroundColor: mutedBackgroundColor, borderColor: accentColor }}
                 accessible
-                accessibilityLabel={`${durationLabel}: ${props.durationInput.minutes || "0"} ${props.durationInput.unitLabel}`}
+                accessibilityLabel={durationLabel + ": " + spokenDuration}
               >
                 <Text className="font-semibold" style={{ color: textColor, fontSize: 18 }}>
-                  {props.durationInput.minutes || "0"}
+                  {shownMinutes}
                 </Text>
                 <Text className="text-sm text-content-secondary dark:text-content-dark-secondary">
                   {props.durationInput.unitLabel}

@@ -67,3 +67,9 @@ tags:
     id: "welcome-language-it"
 - assertVisible: "Prenditi cura del tuo bambino con sicurezza"
 - assertVisible: "Registra poppate, sonno, pannolini e molto altro da solo o con la famiglia."
+- tapOn:
+    id: "current-language-button"
+- tapOn:
+    id: "welcome-language-nb"
+- assertVisible: "Ta vare på babyen med trygghet"
+- assertVisible: "Følg med på måltider, søvn, bleier og mer, alene eller sammen med familien."

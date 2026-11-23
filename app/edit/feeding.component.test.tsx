@@ -41,7 +41,7 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ id: "feeding-1" }),
 }));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock("expo-router/react-navigation", () => ({
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: jest.fn(),
 }));
@@ -200,7 +200,7 @@ describe("EditFeedingScreen clock-time editing", () => {
     ];
     await renderInitialized("0");
 
-    const preventRemove = jest.requireMock("@react-navigation/native")
+    const preventRemove = jest.requireMock("expo-router/react-navigation")
       .usePreventRemove as jest.Mock;
     const lastPreventRemoveCall =
       preventRemove.mock.calls[preventRemove.mock.calls.length - 1];
@@ -443,8 +443,39 @@ describe("EditFeedingScreen clock-time editing", () => {
     expect(screen.queryByText(/^validation\./)).toBeNull();
   });
 
+  it.each(["bottle", "solid"] as const)("checks for a duplicate %s only after moving the start", async type => {
+    const original = { ...mockFeedings[0], type, endedAt: undefined, durationSeconds: undefined };
+    mockFeedings = [original, { ...original, id: "neighbor", startedAt: "2026-08-07T09:00:00Z" }];
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const ui = render(<EditFeedingScreen />);
+    chooseTime(ui, "feeding.selectTime", new Date("2026-08-07T09:01:00Z"));
+    fireEvent.press(ui.getByRole("button", { name: "common.save" }));
+    await waitFor(() => expect(alert).toHaveBeenCalled());
+    expect(mockUpdateFeeding).not.toHaveBeenCalled();
+  });
+
+  it("saves a notes-only edit of a bottle feed whose stored start is in the future", async () => {
+    mockFeedings = [
+      {
+        ...mockFeedings[0],
+        type: "bottle",
+        side: undefined,
+        endedAt: undefined,
+        durationSeconds: undefined,
+        amountMl: 120,
+        contentType: "formula",
+        startedAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+      },
+    ];
+    const screen = render(<EditFeedingScreen />);
+    fireEvent.changeText(await screen.findByPlaceholderText("feeding.notesPlaceholder"), "changed");
+    fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() => expect(mockUpdateFeeding).toHaveBeenCalled());
+    expect(screen.queryByText("validation.startTimeNotInFuture")).toBeNull();
+  });
+
   it.each(["bottle", "solid"] as const)(
-    "keeps a %s edit time read-only and saves only non-time changes",
+    "edits the %s start up to now without adding a duration",
     async (type) => {
       mockFeedings = [
         {
@@ -461,11 +492,11 @@ describe("EditFeedingScreen clock-time editing", () => {
       const screen = render(<EditFeedingScreen />);
       await waitFor(() => expect(screen.getByRole("button", { name: "common.save" })).toBeTruthy());
 
-      expect(
-        screen.queryByRole("button", {
-          name: "feeding.startTime feeding.selectTime",
-        })
-      ).toBeNull();
+      chooseTime(screen, "feeding.selectTime", new Date(now.getTime() + 1));
+      fireEvent.press(screen.getByRole("button", { name: "common.save" }));
+      expect(screen.getByText("validation.startTimeNotInFuture")).toBeTruthy();
+      expect(mockUpdateFeeding).not.toHaveBeenCalled();
+      chooseTime(screen, "feeding.selectDate", now);
       expect(screen.queryByText("feeding.endTime")).toBeNull();
       expect(screen.queryByLabelText("feeding.duration")).toBeNull();
       expect(screen.queryByTestId("duration-minutes-value")).toBeNull();
@@ -478,7 +509,7 @@ describe("EditFeedingScreen clock-time editing", () => {
       fireEvent.press(screen.getByRole("button", { name: "common.save" }));
 
       await waitFor(() => expect(mockUpdateFeeding).toHaveBeenCalledTimes(1));
-      expect(mockUpdateFeeding.mock.calls[0][1]).not.toHaveProperty("startedAt");
+      expect(mockUpdateFeeding.mock.calls[0][1]).toHaveProperty("startedAt", now);
       expect(mockUpdateFeeding.mock.calls[0][1]).not.toHaveProperty("endedAt");
       expect(mockUpdateFeeding.mock.calls[0][1]).not.toHaveProperty(
         "durationSeconds"

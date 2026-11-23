@@ -42,6 +42,7 @@ interface TimelineEntry {
   title: string;
   subtitle: string;
   date: Date;
+  notes?: string;
   loggedBy?: string;
 }
 
@@ -337,6 +338,7 @@ export default function TimelineScreen() {
       title,
       subtitle,
       date,
+      notes: feeding.notes,
       loggedBy: feeding.loggedBy,
     };
   }, [t, timeFormat, volumeUnit]);
@@ -374,6 +376,7 @@ export default function TimelineScreen() {
       title,
       subtitle,
       date,
+      notes: "notes" in sleep ? sleep.notes : undefined,
       loggedBy: sleep.loggedBy,
     };
   }, [t, timeFormat]);
@@ -403,6 +406,7 @@ export default function TimelineScreen() {
       title,
       subtitle,
       date,
+      notes: diaper.notes,
       loggedBy: diaper.loggedBy,
     };
   }, [t, timeFormat]);
@@ -444,6 +448,7 @@ export default function TimelineScreen() {
       title,
       subtitle,
       date,
+      notes: pumping.notes,
       loggedBy: pumping.loggedBy,
     };
   }, [t, timeFormat, volumeUnit]);
@@ -466,6 +471,7 @@ export default function TimelineScreen() {
       title,
       subtitle,
       date,
+      notes: growth.notes,
       loggedBy: growth.loggedBy,
     };
   }, [t, timeFormat, weightUnit, heightUnit]);
@@ -487,6 +493,7 @@ export default function TimelineScreen() {
       title,
       subtitle,
       date,
+      notes: tummyTime.notes,
       loggedBy: tummyTime.loggedBy,
     };
   }, [t, timeFormat]);
@@ -534,6 +541,7 @@ export default function TimelineScreen() {
       title,
       subtitle,
       date,
+      notes: entry.notes,
       loggedBy: entry.loggedBy,
     };
   }, [t, timeFormat, temperatureUnit]);
@@ -812,6 +820,7 @@ export default function TimelineScreen() {
               time={item.time}
               title={item.title}
               subtitle={item.subtitle}
+              details={item.notes}
               loggedBy={item.loggedBy}
               isLast={index === section.data.length - 1}
               onPress={() => handleEditEntry(item.activity, item.id)}

@@ -468,6 +468,24 @@ describe("aggregateDiapers", () => {
 });
 
 describe("aggregatePumping", () => {
+  it("averages recorded durations and counts amount-only sessions toward volume and sessions", () => {
+    const entries = [
+      createMockPumping({ durationSeconds: 1200, volumeMl: 100 }),
+      createMockPumping({ id: "p2", durationSeconds: undefined, endedAt: undefined, volumeMl: 60 }),
+    ];
+    expect(aggregatePumping(entries, new Date("2024-01-01"), new Date("2024-02-01")))
+      .toMatchObject({ totalSessions: 2, totalMl: 160, totalMinutes: 20, avgMinutesPerSession: 20 });
+  });
+
+  it("does not count a zero-second session as timed", () => {
+    const entries = [
+      createMockPumping({ durationSeconds: 1200, volumeMl: 100 }),
+      createMockPumping({ id: "p2", durationSeconds: 0, volumeMl: 60 }),
+    ];
+    expect(aggregatePumping(entries, new Date("2024-01-01"), new Date("2024-02-01")))
+      .toMatchObject({ timedSessions: 1, avgMinutesPerSession: 20 });
+  });
+
   it("calculates total volume and sessions", () => {
     const pumpings = [
       createMockPumping({ volumeMl: 100, durationSeconds: 1200 }),

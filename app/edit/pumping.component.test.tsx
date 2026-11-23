@@ -1,7 +1,7 @@
 import React from "react";
 import { Alert } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { usePreventRemove } from "@react-navigation/native";
+import { usePreventRemove } from "expo-router/react-navigation";
 import { clearStaleSidesOnTimeEdit, type StoredPumpingEntry } from "@/services/pumping-storage";
 import EditPumpingScreen from "./pumping";
 
@@ -42,7 +42,7 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ id: "pumping-1" }),
 }));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock("expo-router/react-navigation", () => ({
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: jest.fn(),
 }));
@@ -91,7 +91,7 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     if (typed) return typed.props.value;
     const label: string = screen.getByTestId("duration-minutes-value").props.accessibilityLabel;
     expect(label).toMatch(/^pumping\.duration: \d+ common\.min$/);
-    return label.split(" ")[1];
+    return label.split(": ")[1].split(" ")[0];
   }
 
   function renderedTexts(screen: Screen) {
@@ -133,6 +133,31 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     await waitFor(() => expect(mockUpdatePumping).toHaveBeenCalledTimes(1));
     return mockUpdatePumping.mock.calls[0][1];
   }
+
+  it("opens an amount-only session with empty fields and retains its side on save", async () => {
+    mockPumpings = [{ ...storySession, side: "right", endedAt: undefined, durationSeconds: undefined,
+      leftDurationSeconds: undefined, rightDurationSeconds: undefined, pausedSeconds: 0 }];
+    const screen = render(<EditPumpingScreen />);
+    expect(screen.getByTestId("duration-minutes-value").props.accessibilityLabel).toContain("common.notSet");
+    expect(screen.getByLabelText("feeding.left").props.value).toBe("");
+    expect(screen.getByLabelText("feeding.right").props.value).toBe("");
+    fireEvent.changeText(screen.getByPlaceholderText("feeding.notesPlaceholder"), "changed");
+    expect(await savedInput(screen)).toEqual({ side: "right", volumeMl: 120, notes: "changed" });
+  });
+
+  it("requires the amount until a previously untimed session gains a duration", async () => {
+    mockPumpings = [{ ...storySession, side: "both", durationSeconds: undefined, endedAt: undefined,
+      leftDurationSeconds: undefined, rightDurationSeconds: undefined, pausedSeconds: 0 }];
+    const screen = render(<EditPumpingScreen />);
+    const duration = screen.getByLabelText("pumping.duration (common.optional)");
+    expect(duration.props.value).toBe("");
+    fireEvent.changeText(screen.getByDisplayValue("120"), "");
+    fireEvent.press(save(screen));
+    expect(screen.getByText("validation.volumeRequired")).toBeTruthy();
+    expect(mockUpdatePumping).not.toHaveBeenCalled();
+    fireEvent.changeText(duration, "15");
+    expect(await savedInput(screen)).toMatchObject({ durationSeconds: 900, endedAt: new Date("2026-08-07T08:15:00Z"), volumeMl: undefined });
+  });
 
   it("shows Start, a read-only Duration, minutes per side, Both sides at once, Amount and Notes in order", async () => {
     const screen = await renderStory();
@@ -326,8 +351,8 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     fireEvent.changeText(screen.getByLabelText("feeding.left"), "");
     fireEvent.changeText(screen.getByLabelText("feeding.right"), "");
 
-    expect(shownDuration(screen)).toBe("0");
-    expect(screen.getByText("validation.durationMinimum1m")).toBeTruthy();
+    expect(screen.getByTestId("duration-minutes-value").props.accessibilityLabel).toContain("common.notSet");
+    expect(screen.getByText("validation.durationRequired")).toBeTruthy();
     expect(save(screen).props.accessibilityState).toEqual({ disabled: true });
     fireEvent.press(save(screen));
     expect(mockUpdatePumping).not.toHaveBeenCalled();

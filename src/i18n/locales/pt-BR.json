@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Não informada",
     "save": "Salvar",
     "cancel": "Cancelar",
     "delete": "Excluir",
@@ -698,7 +699,21 @@
     "timerRunningMessage": "Por favor, pare o cronômetro atual antes de trocar bebês. O cronômetro ativo será salvo para o bebê atual.",
     "stopAndSwitch": "Parar e Trocar"
   },
+  "quickAmounts": {
+    "feedingSettings": "Configurações de alimentação",
+    "pumpingSettings": "Configurações de extração",
+    "title": "Quantidades rápidas",
+    "bottleAmount": "Mamadeira",
+    "pumpedAmount": "Quantidade extraída",
+    "tapToChange": "Toque em uma quantidade para alterá-la",
+    "reset": "Restaurar valores padrão",
+    "deviceHint": "As quantidades em ml e oz são salvas separadamente e somente neste celular.",
+    "invalidMl": "Digite um número inteiro de 1 a 500 ml.",
+    "invalidOz": "Digite de 0,5 a 16 oz em incrementos de 0,5.",
+    "duplicate": "Esta quantidade já está na lista."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Configurações",
     "preferences": "Preferências",
     "data": "Dados",

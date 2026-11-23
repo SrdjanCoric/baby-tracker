@@ -1,4 +1,4 @@
-const { withGradleProperties } = require("@expo/config-plugins");
+const { withGradleProperties } = require("expo/config-plugins");
 
 module.exports = function withImportStorage(config) {
   return withGradleProperties(config, (config) => {

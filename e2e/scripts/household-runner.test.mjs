@@ -23,6 +23,7 @@ import {
   watchTimerFingerprint,
   authenticateLocalCaregiver,
   fetchWidgetActivitySnapshot,
+  fetchWithStaleSocketRetry,
   getMetroBundleUrl,
   parseRunnerOptions,
   primeMetroBundle,
@@ -132,6 +133,37 @@ test("household timer runner authenticates a caregiver and requests only the sel
   });
   assert.equal(result.snapshot.babyId, "baby-1");
   assert.deepEqual(JSON.parse(result.bytes.toString("utf8")), result.snapshot);
+});
+
+test("household timer runner retries once when a pooled connection was closed", async () => {
+  const staleSocket = Object.assign(new TypeError("fetch failed"), {
+    cause: { code: "UND_ERR_SOCKET" },
+  });
+  let calls = 0;
+  const response = await fetchWithStaleSocketRetry(
+    async () => {
+      calls += 1;
+      if (calls === 1) throw staleSocket;
+      return "ok";
+    },
+    "http://127.0.0.1:54321/rest/v1/rpc/example",
+    {}
+  );
+  assert.equal(response, "ok");
+  assert.equal(calls, 2);
+
+  const refused = Object.assign(new TypeError("fetch failed"), {
+    cause: { code: "ECONNREFUSED" },
+  });
+  let refusedCalls = 0;
+  await assert.rejects(
+    fetchWithStaleSocketRetry(async () => {
+      refusedCalls += 1;
+      throw refused;
+    }, "http://127.0.0.1:54321", {}),
+    refused
+  );
+  assert.equal(refusedCalls, 1);
 });
 
 test("household timer runner proves one remote sleep completion summary", () => {

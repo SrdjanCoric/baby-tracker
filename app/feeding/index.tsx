@@ -1,3 +1,4 @@
+import { useQuickAmounts } from "@/hooks/useQuickAmounts";
 import { DiscardTimerLink } from "@/components/timer/DiscardTimerLink";
 import { useConfirmDiscardTimer } from "@/hooks/useConfirmDiscardTimer";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
@@ -34,8 +35,6 @@ const FEEDING_GREEN_BUTTON_DARK = ACTIVITY.feeding.buttonDark;
 
 type FeedingTab = "breast" | "bottle" | "solids";
 
-const QUICK_AMOUNTS_OZ = [1, 2, 3, 4, 5, 6];
-const QUICK_AMOUNTS_ML = [30, 60, 90, 120, 150, 180];
 
 type VolumeUnit = "ml" | "oz";
 
@@ -86,7 +85,7 @@ export default function FeedingScreen() {
   const accentColor = isDark ? FEEDING_GREEN_LIGHT : FEEDING_GREEN;
   const buttonBgColor = isDark ? FEEDING_GREEN_BUTTON_DARK : FEEDING_GREEN;
   const mutedBg = isDark ? "#2D2A28" : "#FFFFFF";
-  const secondaryBg = isDark ? "#363330" : "#F5F2F0";
+  const secondaryBg = isDark ? ACTIVITY.feeding.chipDark : ACTIVITY.feeding.chip;
 
   const [tick, setTick] = useState(0);
 
@@ -211,7 +210,15 @@ export default function FeedingScreen() {
               {selectedBaby.name}
             </Text>
           </View>
-          <View className="w-touch" />
+          <Pressable
+            onPress={() => router.push("/feeding/settings")}
+            className="w-touch h-touch items-center justify-center rounded-full active:bg-surface-secondary dark:active:bg-surface-dark-secondary"
+            accessibilityRole="button"
+            accessibilityLabel={t("quickAmounts.feedingSettings")}
+            testID="settings-button"
+          >
+            <Text className="text-xl">⚙️</Text>
+          </Pressable>
         </View>
       </View>
 
@@ -770,6 +777,7 @@ function BottleForm({ selectedBaby, addFeeding, feedings, onLogPast, onComplete,
   const [contentType, setContentType] = useState<BottleContentType | null>(null);
   const [amountMl, setAmountMl] = useState<number | null>(null);
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
+  const { amounts: quickAmounts } = useQuickAmounts("feeding", unit);
   const [inputValue, setInputValue] = useState("");
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -925,7 +933,7 @@ function BottleForm({ selectedBaby, addFeeding, feedings, onLogPast, onComplete,
             {t("feeding.quickAmounts")}
           </Text>
           <View className="flex-row flex-wrap gap-2">
-            {(unit === "oz" ? QUICK_AMOUNTS_OZ : QUICK_AMOUNTS_ML).map((amount) => (
+            {quickAmounts.map((amount) => (
               <QuickAmountButton
                 key={amount}
                 amount={amount}

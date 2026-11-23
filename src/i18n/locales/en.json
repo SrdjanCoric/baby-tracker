@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Not set",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -695,7 +696,21 @@
     "timerRunningMessage": "Please stop the current timer before switching babies. The active timer will be saved for the current baby.",
     "stopAndSwitch": "Stop & Switch"
   },
+  "quickAmounts": {
+    "feedingSettings": "Feeding Settings",
+    "pumpingSettings": "Pumping Settings",
+    "title": "Quick Amounts",
+    "bottleAmount": "Bottle",
+    "pumpedAmount": "Pumped amount",
+    "tapToChange": "Tap an amount to change it",
+    "reset": "Reset to defaults",
+    "deviceHint": "ml and oz amounts are saved separately. Saved on this phone only.",
+    "invalidMl": "Enter a whole number from 1 to 500 ml.",
+    "invalidOz": "Enter 0.5 to 16 oz in steps of 0.5.",
+    "duplicate": "This amount is already in the list."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Settings",
     "preferences": "Preferences",
     "data": "Data",

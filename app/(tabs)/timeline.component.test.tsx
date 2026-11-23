@@ -58,16 +58,19 @@ jest.mock("@/components", () => ({
   TimelineItem: ({
     title,
     subtitle,
+    details,
     onPress,
   }: {
     title: string;
     subtitle?: string;
+    details?: string;
     onPress: () => void;
   }) => {
     const { Pressable, Text } = require("react-native");
     return (
       <Pressable testID="timeline-item" onPress={onPress}>
         <Text>{title}</Text>
+        <Text>{details}</Text>
         <Text testID="timeline-item-subtitle">{subtitle}</Text>
       </Pressable>
     );
@@ -258,6 +261,7 @@ describe("Timeline historical ranges", () => {
     mockRangeStatus = "loading";
     mockFeedings = [{
       id: "cached-feeding",
+      notes: "Good latch",
       babyId: "baby-1",
       type: "bottle",
       startedAt: new Date(2026, 0, 20, 8).toISOString(),
@@ -269,6 +273,7 @@ describe("Timeline historical ranges", () => {
     jest.runOnlyPendingTimers();
 
     await waitFor(() => {
+      expect(screen.getByText("Good latch")).toBeTruthy();
       expect(screen.getByTestId("timeline-item")).toBeTruthy();
       expect(screen.getByTestId("timeline-range-loading")).toBeTruthy();
     });
@@ -455,6 +460,13 @@ describe("Timeline daily summary wiring", () => {
     const subtitle = screen.getByTestId("timeline-item-subtitle").props.children;
     expect(subtitle).toContain("20m");
     expect(subtitle).not.toContain("30m");
+  });
+
+  it("shows the amount and side of an untimed pumping entry", () => {
+    const startedAt = new Date(2026, 0, 20, 8).toISOString();
+    mockPumpings = [{ id: "amount-only", startedAt, side: "both", volumeMl: 90 }];
+    render(<TimelineScreen />);
+    expect(screen.getByTestId("timeline-item-subtitle").props.children).toBe("feeding.both · 90 ml");
   });
 
   it("builds a pumping timeline row from the adapter's pause-excluded record", () => {

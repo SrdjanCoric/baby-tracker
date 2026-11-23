@@ -194,6 +194,10 @@ jest.mock("react-i18next", () => ({
   },
 }));
 
+jest.mock("react-native-worklets", () =>
+  require("react-native-worklets/src/mock")
+);
+
 jest.mock("react-native-reanimated", () => {
   const Reanimated = require("react-native-reanimated/mock");
   Reanimated.default.call = () => {};
@@ -228,3 +232,9 @@ jest.mock("@sentry/react-native", () => ({
   captureMessage: jest.fn(),
   expoRouterIntegration: jest.fn(() => ({ name: "ExpoRouter" })),
 }));
+
+// Tests rewrite device storage directly, so the in-memory copies of per-phone preferences must not outlive a test.
+afterEach(() => {
+  require("@/hooks/useQuickAmounts").resetQuickAmountsCache();
+  require("@/services/pumping-manual-preference").resetBothAtOnceCache();
+});

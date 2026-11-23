@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useNavigation, usePreventRemove } from "@react-navigation/native";
+import { useNavigation, usePreventRemove } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import { calculateActiveDurationSeconds, getEditablePausedSeconds } from "@/utils/timer-duration";
 import { useFeeding } from "@/contexts/feeding-context";
 import { useBaby, useTimeFormat } from "@/contexts";
-import { formatDate, formatTime } from "@/utils/time";
+import { FeedingStartPicker } from "@/components/FeedingStartPicker";
 import type { BottleContentType, SolidAmount, SolidReaction } from "@/constants/activities";
 import { exitModal } from "@/navigation";
 import { StartEndTimeSection } from "@/components/StartEndTimeSection";
@@ -99,7 +99,7 @@ export default function EditFeedingScreen() {
   const pausedSeconds = getEditablePausedSeconds(feeding);
 
   const startChanged = Boolean(
-    feeding?.type === "breast" &&
+    feeding &&
       startTime &&
       startTime.getTime() !== new Date(feeding.startedAt).getTime()
   );
@@ -173,6 +173,10 @@ export default function EditFeedingScreen() {
     if (!selectedBaby || !feeding || !startTime) return;
 
     setErrors({});
+    if (feeding.type !== "breast" && timeChanged && startTime.getTime() > Date.now()) {
+      setErrors({ startedAt: "validation.startTimeNotInFuture" });
+      return;
+    }
     if (feeding.type === "breast" && timeChanged) {
       if (!endTime) return;
       const validation = validateManualBreastfeedingTimes({
@@ -188,10 +192,13 @@ export default function EditFeedingScreen() {
       }
     }
 
+    const parsedAmount = amountMl ? parseInt(amountMl, 10) : undefined;
     if (timeChanged) {
       const proposedFeeding: StoredFeedingEntry = {
         ...feeding,
         side,
+        amountMl: parsedAmount,
+        foodType: foodType || undefined,
         startedAt: startTime.toISOString(),
         endedAt:
           feeding.type === "breast" && endTime && writesEnd
@@ -211,7 +218,6 @@ export default function EditFeedingScreen() {
 
     setIsSaving(true);
     try {
-      const parsedAmount = amountMl ? parseInt(amountMl, 10) : undefined;
       const input: UpdateFeedingInput = {
         side,
         ...(sidesChanged && {
@@ -568,14 +574,13 @@ export default function EditFeedingScreen() {
               )}
             </>
           ) : (
-            <View className="items-center mb-6">
-              <Text className="text-sm text-content-secondary dark:text-content-dark-secondary">
-                {formatDate(new Date(feeding.startedAt))}
-              </Text>
-              <Text className="text-base font-medium text-content-primary dark:text-content-dark-primary">
-                {formatTime(new Date(feeding.startedAt), timeFormat)}
-              </Text>
-            </View>
+            <FeedingStartPicker
+              momentTime={startTime}
+              setMomentTime={setStartTime}
+              colors={{ accent: FEEDING_GREEN, mutedBg: FEEDING_GREEN_MUTED, textOnMuted: "#2D2A26" }}
+              timeFormat={timeFormat}
+              error={errors.startedAt && te(t, errors.startedAt)}
+            />
           )}
 
           {feeding.type === "breast" && renderBreastfeedingForm()}

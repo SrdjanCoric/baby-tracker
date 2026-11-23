@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View, useColorScheme, Platform, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SURFACE, TEXT, ACTION, BORDER } from "@/constants/colors";
-import type { BottomTabBarButtonProps } from "@react-navigation/bottom-tabs";
+import type { BottomTabBarButtonProps } from "expo-router/js-tabs";
 
 type TabIconProps = {
   name: string;

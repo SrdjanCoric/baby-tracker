@@ -20,6 +20,7 @@ const LANGUAGE_OPTIONS = [
   { value: "pt-BR", labelKey: "settings.portugueseBR" },
   { value: "de", labelKey: "settings.german" },
   { value: "it", labelKey: "settings.italian" },
+  { value: "nb", labelKey: "settings.norwegian" },
 ] as const satisfies ReadonlyArray<{ value: LanguageCode; labelKey: string }>;
 
 export default function NewOwnerWelcomeScreen() {

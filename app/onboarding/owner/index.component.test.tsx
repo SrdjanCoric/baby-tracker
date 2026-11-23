@@ -99,15 +99,15 @@ describe("NewOwnerWelcomeScreen", () => {
     });
   });
 
-  it("applies and persists a language choice immediately", async () => {
+  it.each(["de", "nb"])("applies and persists the %s language choice immediately", async (code) => {
     render(<NewOwnerWelcomeScreen />);
 
     fireEvent.press(screen.getByTestId("current-language-button"));
-    fireEvent.press(screen.getByTestId("welcome-language-de"));
+    fireEvent.press(screen.getByTestId(`welcome-language-${code}`));
 
     await waitFor(() => {
-      expect(mockSetLanguage).toHaveBeenCalledWith("de");
-      expect(mockUpdateLanguage).toHaveBeenCalledWith("de");
+      expect(mockSetLanguage).toHaveBeenCalledWith(code);
+      expect(mockUpdateLanguage).toHaveBeenCalledWith(code);
     });
   });
 });

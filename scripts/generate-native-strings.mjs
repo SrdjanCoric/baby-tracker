@@ -34,6 +34,7 @@ export const SHIPPED_LOCALES = [
   "pt-BR",
   "de",
   "it",
+  "nb",
 ];
 
 const APP_GROUP = "group.com.sofibaby.app";
@@ -161,7 +162,7 @@ export function renderSwift(tables, keys) {
   lines.push("        return resolve(language: language, region: region)");
   lines.push("    }");
   lines.push("");
-  lines.push("    /// Mirrors getDeviceLanguage() in src/contexts/language-context.tsx.");
+  lines.push("    /// Mirrors getDeviceLanguage() in src/i18n/device-language.ts.");
   lines.push("    static func resolve(language: String, region: String?) -> String {");
   lines.push("        switch language {");
   lines.push("        case \"sr\": return \"sr\"");
@@ -170,6 +171,7 @@ export function renderSwift(tables, keys) {
   lines.push("        case \"pt\": return region == \"BR\" ? \"pt-BR\" : \"pt-PT\"");
   lines.push("        case \"de\": return \"de\"");
   lines.push("        case \"it\": return \"it\"");
+  lines.push("        case \"nb\", \"no\", \"nn\": return \"nb\"");
   lines.push("        default: return \"en\"");
   lines.push("        }");
   lines.push("    }");

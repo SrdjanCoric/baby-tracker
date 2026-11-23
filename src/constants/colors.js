@@ -80,6 +80,9 @@ const ACTIVITY = {
     rowTintDark: "#2F2D29",
     cardTintLight: "#EDF3E7",
     rowTintLight: "#EFF4EA",
+    // Unselected chips and toggles on the Feeding modal and Feeding Settings.
+    chip: "#F5F2F0",
+    chipDark: "#363330",
   },
   sleep: {
     accent: "#9E8DA9",
@@ -116,6 +119,10 @@ const ACTIVITY = {
     rowTintDark: "#2E2D2C",
     cardTintLight: "#E7EFF2",
     rowTintLight: "#EAF1F4",
+    // The Pumping modal, edit screen and Pumping Settings share these blues in light and dark.
+    screenBlue: "#7B9BC9",
+    screenBlueMuted: "#E8EDF5",
+    screenBlueDark: "#5A7AA8",
   },
   growth: {
     accent: "#6AAB9C",

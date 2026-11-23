@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useQuickAmounts } from "@/hooks/useQuickAmounts";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Pressable,
   Text,
@@ -10,6 +11,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from "react-native";
+import { cachedBothAtOnce, loadBothAtOnce, saveBothAtOnce } from "@/services/pumping-manual-preference";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -35,8 +37,6 @@ import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboardin
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
 import type { StoredPumpingEntry } from "@/services/pumping-storage";
 
-const QUICK_AMOUNTS_OZ = [1, 2, 3, 4, 5, 6];
-const QUICK_AMOUNTS_ML = [30, 60, 90, 120, 150, 180];
 const MINIMUM_PUMPING_MS = 60_000;
 const MAXIMUM_PUMPING_MS = 60 * 60 * 1000;
 
@@ -63,13 +63,28 @@ export default function ManualPumpingScreen() {
     () => new Date(Date.now() - MINIMUM_PUMPING_MS)
   );
   const [sidesForm, setSidesForm] = useState<SideDurationForm>({
-    bothAtOnce: false,
+    bothAtOnce: cachedBothAtOnce(),
     durationText: "",
     leftText: "",
     rightText: "",
   });
   const [volumeMl, setVolumeMl] = useState<number | null>(null);
+  const initialForm = useRef(sidesForm);
+  useEffect(() => {
+    let mounted = true;
+    void loadBothAtOnce().then((bothAtOnce) => {
+      if (mounted) {
+        setSidesForm((form) =>
+          form === initialForm.current && form.bothAtOnce !== bothAtOnce
+            ? { ...form, bothAtOnce }
+            : form
+        );
+      }
+    });
+    return () => { mounted = false; };
+  }, []);
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
+  const { amounts: quickAmounts } = useQuickAmounts("pumping", unit);
   const [volumeInput, setVolumeInput] = useState("");
 
   const [notes, setNotes] = useState("");
@@ -116,7 +131,10 @@ export default function ManualPumpingScreen() {
 
   // Separate sides add up to Duration; both sides at once share one typed Duration.
   const sides = resolveNewSideDurationForm(sidesForm);
-  const side = sides.side;
+  const emptyDuration = sidesForm.bothAtOnce
+    ? sidesForm.durationText === ""
+    : sidesForm.leftText === "" && sidesForm.rightText === "";
+  const side = emptyDuration ? "both" : sides.side;
   const enteredDurationSeconds = sides.durationSeconds;
   const durationSeconds = enteredDurationSeconds ?? 0;
   const endTime = useMemo(
@@ -136,7 +154,7 @@ export default function ManualPumpingScreen() {
       babyId: selectedBaby.id,
       side,
       startedAt: startTime,
-      endedAt: endTime,
+      endedAt: emptyDuration ? undefined : endTime,
       volumeMl: volumeMl ?? undefined,
     });
 
@@ -153,8 +171,8 @@ export default function ManualPumpingScreen() {
         babyId: selectedBaby.id,
         side,
         startedAt: startTime.toISOString(),
-        endedAt: endTime.toISOString(),
-        durationSeconds,
+        endedAt: emptyDuration ? undefined : endTime.toISOString(),
+        durationSeconds: emptyDuration ? undefined : durationSeconds,
         volumeMl: volumeMl ?? undefined,
         notes: notes || undefined,
         createdAt: startTime.toISOString(),
@@ -166,13 +184,14 @@ export default function ManualPumpingScreen() {
         babyId: selectedBaby.id,
         side,
         startedAt: startTime,
-        endedAt: endTime,
-        durationSeconds,
+        endedAt: emptyDuration ? undefined : endTime,
+        durationSeconds: emptyDuration ? undefined : durationSeconds,
         leftDurationSeconds: leftSeconds || undefined,
         rightDurationSeconds: rightSeconds || undefined,
         volumeMl: volumeMl ?? undefined,
         notes: notes || undefined,
       });
+      await saveBothAtOnce(sidesForm.bothAtOnce);
       if (onboardingActivity === "first") {
         await NewOwnerOnboardingStorageService.markActivitySaved("pumping");
         router.replace("/onboarding/owner/saved");
@@ -189,6 +208,7 @@ export default function ManualPumpingScreen() {
     startTime,
     endTime,
     durationSeconds,
+    emptyDuration,
     leftSeconds,
     rightSeconds,
     volumeMl,
@@ -196,6 +216,7 @@ export default function ManualPumpingScreen() {
     addPumping,
     pumpings,
     checkAndConfirmPumping,
+    sidesForm.bothAtOnce,
     onboardingActivity,
     router,
   ]);
@@ -203,23 +224,23 @@ export default function ManualPumpingScreen() {
   const startBounds = useCallback(
     () => ({
       maximumDate: new Date(
-        Date.now() - Math.max(durationSeconds * 1000, MINIMUM_PUMPING_MS)
+        Date.now() - (emptyDuration ? 0 : Math.max(durationSeconds * 1000, MINIMUM_PUMPING_MS))
       ),
     }),
-    [durationSeconds]
+    [durationSeconds, emptyDuration]
   );
 
   const durationMs = durationSeconds * 1000;
   const now = new Date();
   const canSave =
-    durationMs >= MINIMUM_PUMPING_MS &&
+    (emptyDuration || durationMs >= MINIMUM_PUMPING_MS) &&
     durationMs <= MAXIMUM_PUMPING_MS &&
     startTime <= now &&
     endTime <= now &&
     volumeMl !== null &&
     volumeMl > 0;
   // Nothing typed yet is not an error.
-  const durationErrorKey = sides.changed
+  const durationErrorKey = sides.changed && !emptyDuration
     ? validateManualPumpingDuration(enteredDurationSeconds) ??
       (endTime > now ? "validation.endTimeNotInFuture" : null)
     : null;
@@ -261,15 +282,16 @@ export default function ManualPumpingScreen() {
           durationInput={{
             minutes: sidesForm.bothAtOnce
               ? sidesForm.durationText
-              : String(Math.floor(durationSeconds / 60)),
+              : emptyDuration ? "" : String(Math.floor(durationSeconds / 60)),
             onMinutesChange: (durationText) =>
               setSidesForm((form) => ({ ...form, durationText })),
             unitLabel: t("common.min"),
             editable: sidesForm.bothAtOnce,
+            emptyLabel: t("common.notSet"),
           }}
           timeFormat={timeFormat}
           startLabel={t("pumping.startTime")}
-          durationLabel={t("pumping.duration")}
+          durationLabel={`${t("pumping.duration")} (${t("common.optional")})`}
           doneLabel={t("common.done")}
           selectDateLabel={t("feeding.selectDate")}
           selectTimeLabel={t("feeding.selectTime")}
@@ -285,6 +307,7 @@ export default function ManualPumpingScreen() {
         />
         {sidesForm.bothAtOnce ? null : (
           <BreastSideMinutesFields
+            placeholder=""
             label={t("feeding.minutesPerSide")}
             leftLabel={t("feeding.left")}
             rightLabel={t("feeding.right")}
@@ -346,7 +369,7 @@ export default function ManualPumpingScreen() {
             {t("feeding.quickAmounts")}
           </Text>
           <View className="flex-row flex-wrap gap-2">
-            {(unit === "oz" ? QUICK_AMOUNTS_OZ : QUICK_AMOUNTS_ML).map((amount) => (
+            {quickAmounts.map((amount) => (
               <QuickButton
                 key={amount}
                 label={`${amount}`}

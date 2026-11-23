@@ -1,4 +1,6 @@
+import Settings from "./settings";
 import React from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import type { StoredPumpingEntry } from "@/services/pumping-storage";
@@ -45,7 +47,8 @@ jest.mock("expo-router", () => ({
 describe("ManualPumpingScreen duration and minutes per side", () => {
   const now = new Date("2026-08-07T10:00:00.000Z");
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
     jest.clearAllMocks();
     jest.useFakeTimers().setSystemTime(now);
     mockPumpings = [];
@@ -94,7 +97,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
   function enterThirtyMinutesEndingNow(screen: Screen, volume = "120") {
     flipBothSidesAtOnce(screen);
     fireEvent.changeText(screen.getByLabelText("pumping.enterVolume"), volume);
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "30");
+    fireEvent.changeText(screen.getByLabelText("pumping.duration (common.optional)"), "30");
     chooseStart(screen, new Date("2026-08-07T09:30:00.000Z"));
   }
 
@@ -105,15 +108,45 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   }
 
+  it.each([false, true])("logs an amount at now with no times in simultaneous mode %s", async (atOnce) => {
+    const screen = render(<ManualPumpingScreen />);
+    if (atOnce) flipBothSidesAtOnce(screen);
+    chooseStart(screen, now);
+    fireEvent.changeText(screen.getByLabelText("pumping.enterVolume"), "90");
+    fireEvent.press(saveButton(screen));
+    await waitFor(() => expect(mockAddPumping).toHaveBeenCalledTimes(1));
+    const [entry] = mockAddPumping.mock.calls[0];
+    expect(entry).toMatchObject({ side: "both", startedAt: now, volumeMl: 90 });
+    for (const key of ["endedAt", "durationSeconds", "leftDurationSeconds", "rightDurationSeconds"]) {
+      expect(entry[key]).toBeUndefined();
+    }
+  });
+
+  it("shows the saved pumping amounts for the current unit", async () => {
+    await AsyncStorage.setItem("@quick_amounts/pumping/ml", JSON.stringify([10, 20, 40, 80, 100, 150]));
+    const ui = render(<ManualPumpingScreen />);
+    expect(await ui.findByText("10")).toBeTruthy();
+    const settings = render(<Settings />);
+    const chip = await settings.findByRole("button", { name: "10 ml" });
+    fireEvent.press(chip);
+    fireEvent.changeText(settings.getByTestId("amount-input"), "15");
+    fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
+    await waitFor(() => expect(settings.queryByTestId("amount-input")).toBeNull());
+    settings.unmount();
+    expect(ui.getByText("15")).toBeTruthy();
+    expect(ui.queryByText("10")).toBeNull();
+    await AsyncStorage.removeItem("@quick_amounts/pumping/ml");
+  });
+
   it("starts with blank separate sides and a Duration worked out from them", () => {
     const screen = render(<ManualPumpingScreen />);
 
     expect(switchFor(screen).props.value).toBe(false);
     expect(screen.getByLabelText("feeding.left").props.value).toBe("");
     expect(screen.getByLabelText("feeding.right").props.value).toBe("");
-    expect(screen.queryByLabelText("pumping.duration")).toBeNull();
+    expect(screen.queryByLabelText("pumping.duration (common.optional)")).toBeNull();
     expect(screen.getByTestId("duration-minutes-value").props.accessibilityLabel).toBe(
-      "pumping.duration: 0 common.min"
+      "pumping.duration (common.optional): common.notSet"
     );
     expect(screen.queryByText("pumping.side")).toBeNull();
     expect(screen.queryByText(/ends/)).toBeNull();
@@ -125,13 +158,30 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
     expectInOrder(screen, [
       "pumping.startTime",
-      "pumping.duration",
+      "pumping.duration (common.optional)",
       "Minutes per side",
       "feeding.left",
       "feeding.right",
       "feeding.bothSidesAtOnce",
       "pumping.amount",
     ]);
+  });
+
+  it("restores the last saved switch position across visits and ignores an unsaved switch", async () => {
+    const first = render(<ManualPumpingScreen />);
+    enterThirtyMinutesEndingNow(first);
+    fireEvent.press(saveButton(first));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    first.unmount();
+
+    const second = render(<ManualPumpingScreen />);
+    // The first frame already shows the saved position.
+    expect(switchFor(second).props.value).toBe(true);
+    await waitFor(() => expect(switchFor(second).props.value).toBe(true));
+    flipBothSidesAtOnce(second);
+    second.unmount();
+    const third = render(<ManualPumpingScreen />);
+    await waitFor(() => expect(switchFor(third).props.value).toBe(true));
   });
 
   it("does not pick a side from the last session", () => {
@@ -147,7 +197,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     const screen = render(<ManualPumpingScreen />);
     flipBothSidesAtOnce(screen);
     fireEvent.changeText(screen.getByLabelText("pumping.enterVolume"), "120");
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "15");
+    fireEvent.changeText(screen.getByLabelText("pumping.duration (common.optional)"), "15");
 
     expect(screen.getByText("validation.endTimeNotInFuture")).toBeTruthy();
     expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
@@ -176,7 +226,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     fireEvent.changeText(screen.getByLabelText("pumping.enterVolume"), "120");
     fireEvent.changeText(screen.getByLabelText("feeding.right"), "12");
     expect(screen.getByTestId("duration-minutes-value").props.accessibilityLabel).toBe(
-      "pumping.duration: 12 common.min"
+      "pumping.duration (common.optional): 12 common.min"
     );
     chooseStart(screen, new Date("2026-08-07T09:48:00.000Z"));
     fireEvent.press(saveButton(screen));
@@ -201,7 +251,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     fireEvent.changeText(screen.getByLabelText("feeding.left"), "10");
     fireEvent.changeText(screen.getByLabelText("feeding.right"), "5");
     expect(screen.getByTestId("duration-minutes-value").props.accessibilityLabel).toBe(
-      "pumping.duration: 15 common.min"
+      "pumping.duration (common.optional): 15 common.min"
     );
     chooseStart(screen, new Date("2026-08-07T09:45:00.000Z"));
     fireEvent.press(saveButton(screen));
@@ -236,21 +286,21 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
   it("keeps the total when flipping between both sides at once and separate sides", () => {
     const screen = render(<ManualPumpingScreen />);
     flipBothSidesAtOnce(screen);
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "20");
+    fireEvent.changeText(screen.getByLabelText("pumping.duration (common.optional)"), "20");
 
     flipBothSidesAtOnce(screen);
     expect(switchFor(screen).props.value).toBe(false);
     expect(screen.getByLabelText("feeding.left").props.value).toBe("20");
     expect(screen.getByLabelText("feeding.right").props.value).toBe("");
     expect(screen.getByTestId("duration-minutes-value").props.accessibilityLabel).toBe(
-      "pumping.duration: 20 common.min"
+      "pumping.duration (common.optional): 20 common.min"
     );
 
     fireEvent.changeText(screen.getByLabelText("feeding.right"), "5");
     flipBothSidesAtOnce(screen);
     expect(switchFor(screen).props.value).toBe(true);
     expect(screen.queryByLabelText("feeding.left")).toBeNull();
-    expect(screen.getByLabelText("pumping.duration").props.value).toBe("25");
+    expect(screen.getByLabelText("pumping.duration (common.optional)").props.value).toBe("25");
   });
 
   it("limits Duration and side fields to three digits", () => {
@@ -260,7 +310,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     }
 
     flipBothSidesAtOnce(screen);
-    expect(screen.getByLabelText("pumping.duration").props.maxLength).toBe(3);
+    expect(screen.getByLabelText("pumping.duration (common.optional)").props.maxLength).toBe(3);
   });
 
   it("rejects a Duration under one minute or over one hour", () => {
@@ -268,11 +318,11 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     flipBothSidesAtOnce(screen);
     fireEvent.changeText(screen.getByLabelText("pumping.enterVolume"), "120");
 
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "61");
+    fireEvent.changeText(screen.getByLabelText("pumping.duration (common.optional)"), "61");
     expect(screen.getByText("validation.durationTooLong1h")).toBeTruthy();
     expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
 
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "0");
+    fireEvent.changeText(screen.getByLabelText("pumping.duration (common.optional)"), "0");
     expect(screen.getByText("validation.durationMinimum1m")).toBeTruthy();
     expect(saveButton(screen).props.accessibilityState).toEqual({ disabled: true });
   });
@@ -290,7 +340,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
   it("bounds Start so the session ends by now, refreshing the ceiling", () => {
     const screen = render(<ManualPumpingScreen />);
     flipBothSidesAtOnce(screen);
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "30");
+    fireEvent.changeText(screen.getByLabelText("pumping.duration (common.optional)"), "30");
     jest.setSystemTime(new Date("2026-08-07T10:05:00.000Z"));
 
     fireEvent.press(
@@ -385,7 +435,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     const screen = render(<ManualPumpingScreen />);
     flipBothSidesAtOnce(screen);
     fireEvent.changeText(screen.getByLabelText("pumping.enterVolume"), "120");
-    fireEvent.changeText(screen.getByLabelText("pumping.duration"), "1");
+    fireEvent.changeText(screen.getByLabelText("pumping.duration (common.optional)"), "1");
     fireEvent.press(saveButton(screen));
 
     await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));

@@ -1,5 +1,6 @@
 {
   "common": {
+    "notSet": "Non impostata",
     "save": "Salva",
     "cancel": "Annulla",
     "delete": "Elimina",
@@ -699,7 +700,21 @@
     "timerRunningMessage": "Ferma il timer attuale prima di cambiare bambino. Il timer attivo verrà salvato per il bambino corrente.",
     "stopAndSwitch": "Ferma e cambia"
   },
+  "quickAmounts": {
+    "feedingSettings": "Impostazioni alimentazione",
+    "pumpingSettings": "Impostazioni tiralatte",
+    "title": "Quantità rapide",
+    "bottleAmount": "Biberon",
+    "pumpedAmount": "Quantità estratta",
+    "tapToChange": "Tocca una quantità per modificarla",
+    "reset": "Ripristina i valori predefiniti",
+    "deviceHint": "Le quantità in ml e oz vengono salvate separatamente e solo su questo telefono.",
+    "invalidMl": "Inserisci un numero intero da 1 a 500 ml.",
+    "invalidOz": "Inserisci una quantità da 0,5 a 16 oz a intervalli di 0,5.",
+    "duplicate": "Questa quantità è già presente nell’elenco."
+  },
   "settings": {
+    "norwegian": "Norsk",
     "title": "Impostazioni",
     "preferences": "Preferenze",
     "data": "Dati",
