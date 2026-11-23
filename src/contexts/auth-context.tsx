@@ -176,11 +176,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.log("[Auth] Skipping Google Sign-In configuration (module not available)");
       return;
     }
+    const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+    const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+    if (!iosClientId && !webClientId) {
+      // The native module rejects asynchronously without a client ID, which
+      // surfaces as an uncaught error instead of reaching the catch below.
+      console.log("[Auth] Skipping Google Sign-In configuration (no client ID)");
+      return;
+    }
     try {
-      GoogleSignin.configure({
-        iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-        webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-      });
+      GoogleSignin.configure({ iosClientId, webClientId });
     } catch (error) {
       console.error("[GoogleSignIn] Failed to configure:", error);
       reportIssue({ name: "auth.google_configure_failed", area: "auth", level: "warning", error });
