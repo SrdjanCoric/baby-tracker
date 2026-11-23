@@ -234,7 +234,7 @@ Every new or changed string exists in all ten app languages: de, en, es, es-ES, 
 - A nap under 15 minutes is not counted as a nap, but its time stays in Nap Time and Total — owner choice; ten minutes is too short to be a nap, and the baby still slept.
 - The awake gap inside a joined nap is never counted as sleep — follows from Nap Time and Total staying unchanged.
 - A note typed while a timer runs stays on this phone until Stop; losing it when another phone stops the timer is accepted — owner choice; carrying it on the server needs a database function and can come later.
-- A second phone with its own reminder switch still on is left alone — owner choice; each phone keeps its own settings today.
+- A second device on the same account with its own reminder switch still on is left alone, and can switch reminders back on for that account when it opens a feeding screen — owner choice; accepted as a non-issue, the sync on open stays.
 - Assumption the implementation may lean on: every sleep, feeding, tummy time, pumping and diaper entry already stores a note locally and in its server table, and every edit screen already edits it. Evidence: storage types and migration 001, confirmed during planning.
 - Assumption: the server sends feeding reminders only for preference rows marked enabled. Evidence: the current reminder query, read during planning.
 
@@ -292,7 +292,7 @@ Mockup sample numbers are illustrations; the rules in this file decide.
 
 - [ ] [verify] On an iOS and an Android device, open Stats → Sleep → Summary at 14 days with at least 10 days of sleep logged. Drag inside the Daily Overview box, then drag outside it. · Expected: inside, the rows scroll and the page stays; outside, the page scrolls; seven rows are visible. · Failure: the page scrolls while dragging rows, the rows cannot be reached, or the box is not seven rows tall. · Reason: nested scroll gestures are not exercised by component tests.
 - [ ] [verify] On an iOS and an Android device, start each of the four timers, tap "Add note", type two lines, tap "Done", then Stop. On the sleep timer repeat while the morning question card is showing. Then, on iOS, type a note on a sleep timer and a pumping timer and stop each from the widget or the Lock Screen, and stop one from the watch. · Expected: the keyboard never hides the field being typed in, Stop is reachable after "Done", and the saved entry shows the note in the timeline, including after the widget, Lock Screen and watch stops. · Failure: the field or Stop is covered or off screen, or the note is missing from the entry. · Reason: keyboard and layout behaviour on real devices, and stops from the widget, Lock Screen and watch, are not covered by component tests.
-- [ ] [verify] Signed in with at least two babies, switch Feeding Reminders off, log a feed for each baby, and wait past the reminder interval. · Expected: no feeding reminder arrives. · Failure: a reminder arrives for either baby. · Reason: delivery depends on the deployed reminder job and real push tokens.
+- [ ] [verify] Signed in with at least two babies, switch Feeding Reminders off, log a feed for each baby, and wait past the reminder interval. Use one device on that account, or have the switch off on every device. · Expected: no feeding reminder arrives. · Failure: a reminder arrives for either baby. · Reason: delivery depends on the deployed reminder job and real push tokens.
 
 ## Acceptance criteria
 
