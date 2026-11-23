@@ -159,6 +159,8 @@ Today the "Nap Continuation" setting joins naps only for the next-nap prediction
 
 **Rule.** Take the day's naps (saved type nap, after overlapping logs are joined as today) in start order. A nap that starts no more than the nap continuation time after the previous nap ended belongs to the same nap as that previous one. Chains join: three sleeps with two short gaps are one nap. The time is the baby's "Nap Continuation" setting as it is now, with today's fallback of 25 minutes when none is set.
 
+**Too short to be a nap.** After joining, a nap shorter than 15 minutes is not counted as a nap, the same limit the prediction uses. Its length is measured the way the prediction measures it: from the start of its first sleep to the end of its last. Its asleep time still counts in Nap Time and Total, and it still shows in the timeline list.
+
 | Naps logged (setting 25 min) | Counted as |
 |---|---|
 | 13:00–13:40, 13:50–14:30 (awake 10 min) | 1 nap |
@@ -166,7 +168,10 @@ Today the "Nap Continuation" setting joins naps only for the next-nap prediction
 | 13:00–13:40, 14:06–14:30 (awake 26 min) | 2 naps |
 | 9:00–9:30, 9:40–10:00, 10:10–10:40 | 1 nap |
 | A nap, then a night sleep 10 minutes later | Not joined; only naps join with naps |
-| A single nap of any length, however short | 1 nap; nothing is dropped for being short |
+| A single nap 15:00–15:10 | 0 naps; its 10 minutes still count in Nap Time and Total |
+| A single nap 15:00–15:15 (exactly 15 min) | 1 nap |
+| 15:00–15:08, 15:13–15:21 (16 min of sleep, 21 min start to end) | 1 nap |
+| Two 1-hour naps and a 10-minute nap at 15:00, far apart | 2 naps, Nap Time 2 h 10 min |
 
 **Where it applies.**
 
@@ -174,9 +179,9 @@ Today the "Nap Continuation" setting joins naps only for the next-nap prediction
 |---|---|
 | Timeline day card: number of naps | Joined naps |
 | Summary: naps per day, Daily Overview "Naps" column | Joined naps |
-| Summary: average nap length | Asleep time of the whole joined nap; the awake gap inside it is not counted |
-| Summary: nap schedule card | A joined nap is one nap: it starts when its first sleep starts and its length is the asleep time of all its sleeps |
-| Nap Time (Summary average and Daily Overview column), Total, night figures | Unchanged; they add up asleep time and no awake gap is added |
+| Summary: average nap length | Counted naps only: the asleep time of each whole joined nap, without the awake gap inside it. A too-short nap is left out of both the time and the count here |
+| Summary: nap schedule card | Counted naps only. A joined nap is one nap: it starts when its first sleep starts and its length is the asleep time of all its sleeps |
+| Nap Time (Summary average and Daily Overview column), Total, night figures | Unchanged; they add up all asleep time, too-short naps included, and no awake gap is added |
 | Timeline list of entries | Unchanged; every logged sleep still shows as its own row |
 | Next-nap prediction, widget, home card | Unchanged |
 
@@ -226,7 +231,8 @@ Every new or changed string exists in all ten app languages: de, en, es, es-ES, 
 - Toast: tap to dismiss, 10 second fallback, no message history — owner choice.
 - No "continued nap" label in the timeline and no merging of saved sleeps — owner choice.
 - The timeline day card and Summary count a continued nap as one nap, with the same gap rule the prediction uses — owner choice; the help text says "both sleeps count as one nap" and the screens must agree with it.
-- Counting joins naps but never drops a short one, and the awake gap is not counted as sleep — follows from "both sleeps still show"; the prediction's own handling of short naps and gaps stays as it is.
+- A nap under 15 minutes is not counted as a nap, but its time stays in Nap Time and Total — owner choice; ten minutes is too short to be a nap, and the baby still slept.
+- The awake gap inside a joined nap is never counted as sleep — follows from Nap Time and Total staying unchanged.
 - A note typed while a timer runs stays on this phone until Stop; losing it when another phone stops the timer is accepted — owner choice; carrying it on the server needs a database function and can come later.
 - A second phone with its own reminder switch still on is left alone — owner choice; each phone keeps its own settings today.
 - Assumption the implementation may lean on: every sleep, feeding, tummy time, pumping and diaper entry already stores a note locally and in its server table, and every edit screen already edits it. Evidence: storage types and migration 001, confirmed during planning.
@@ -260,7 +266,7 @@ The achievement toast is the only message on the home screen that closes by itse
 
 Notes: no timer stop path writes a note today. Sleep, breast feed and pumping sessions under a minute are discarded on stop; tummy time under a minute is kept. A running timer belongs to the signed-in user, so a second phone on the same account restores it and shows the running screen. The "Log past" screen reads the sleeps already in memory and does not load older ranges itself; older sleeps are loaded on demand elsewhere, and how far back the default list goes was not checked. The pumping amount step may need to scroll and avoid the keyboard once it holds a note field. On the sleep screen, the morning question card plus an open note field can exceed the screen height.
 
-Nap counting: the prediction joins sleeps whose gap is at most the nap continuation time, and separately ignores very short sleeps and treats the joined span, gap included, as one stretch. Only the joining rule is copied here.
+Nap counting: the prediction joins sleeps whose gap is at most the nap continuation time, and then ignores a joined stretch under 15 minutes, measured start to end with the gap included. The joining rule and the 15-minute limit are copied here; counting the gap as sleep is not.
 
 Mockup sample numbers are illustrations; the rules in this file decide.
 
@@ -273,8 +279,8 @@ Mockup sample numbers are illustrations; the rules in this file decide.
 - [ ] Every Summary figure listed as "Saved type" counts each sleep by its saved type: a morning sleep saved as night that the clock would call a nap counts on the night before and sets that night's wake time; saved types survive a change of day start or day end; joined overlapping sleeps take the earliest sleep's type — proven in `src/utils/sleep-patterns.test.ts`
 - [ ] Daily Overview rows: one per finished day, newest first, with nap time, night sleep, nap count and total taken from the per-day figures the averages use, by saved type, including a night that starts after midnight and a sleep that runs past today's day start — proven in `src/utils/sleep-patterns.test.ts`
 - [ ] Summary shows the Daily Overview card below the nap schedule in all three ranges, in a seven-row box that scrolls only at 14 and 30 days, with zero rows and the empty state as specified, as the last card when there is no nap schedule card, and with all five columns for a baby under three months — proven in `src/components/sleep-patterns/SummaryView.component.test.tsx`
-- [ ] Summary counts a continued nap as one nap in naps per day, the Daily Overview "Naps" column, average nap length and the nap schedule, at the 25 and 26 minute edges, for a chain of three, with a setting other than 25, and without changing Nap Time or Total — proven in `src/utils/sleep-patterns.test.ts`
-- [ ] The timeline day card counts a continued nap as one nap and still lists every sleep — proven in `src/utils/timeline.test.ts`
+- [ ] Summary counts a continued nap as one nap in naps per day, the Daily Overview "Naps" column, average nap length and the nap schedule, at the 25 and 26 minute edges, for a chain of three, with a setting other than 25, leaving out a nap under 15 minutes at the 14 and 15 minute edges, and without changing Nap Time or Total — proven in `src/utils/sleep-patterns.test.ts`
+- [ ] The timeline day card counts a continued nap as one nap, does not count a nap under 15 minutes, and still lists every sleep — proven in `src/utils/timeline.test.ts`
 - [ ] The achievement toast closes on tap and after 10 seconds with the same exit animation, any progress indicator runs over the 10 seconds, and both clear the pending achievement once — proven in `src/components/MilestoneToast.component.test.tsx`
 - [ ] Switching feeding reminders off or on, or changing the interval, writes the chosen value for every baby in the user's list, continues past a failed write, and writes nothing when signed out; the sync the feeding screens do on open sends the phone's current value too — proven in `src/contexts/notification-context.component.test.tsx`
 - [ ] Each running timer (sleep, breast feeding, tummy time, pumping) keeps a per-baby note on the phone through leaving the screen and restarting the app, lets it be edited while paused, saves it on a stop from this phone (timer screen and home card), drops it on discard and when another phone stops the timer, and never shows it on a later timer; the pumping amount step shows and saves it and keeps it on Cancel — proven in `app/sleep/index.component.test.tsx`, `app/feeding/index.component.test.tsx`, `app/tummyTime/index.component.test.tsx`, `app/pumping/index.component.test.tsx`
@@ -297,7 +303,7 @@ Mockup sample numbers are illustrations; the rules in this file decide.
 - [ ] Summary at 7, 14 and 30 days shows the Daily Overview below the nap schedule; today has no row.
 - [ ] With a 7:00 day start, a Tuesday 5:55–8:21 sleep saved as night counts as night sleep in Monday's Daily Overview row and in the Summary averages; saved as a nap, it counts as a nap in Tuesday's row and in the averages.
 - [ ] With a 20:00 day end, a sleep timer started at 19:40 and stopped the next morning is saved as night sleep, both when the starting phone stops it and when another household member stops it.
-- [ ] With nap continuation at 25 minutes, naps logged 13:00–13:40 and 13:50–14:30 show as 1 nap on that day's timeline card and in that day's Daily Overview row, with Nap Time 1 h 20 min; both sleeps still show in the timeline list.
+- [ ] With nap continuation at 25 minutes, naps logged 13:00–13:40 and 13:50–14:30 show as 1 nap on that day's timeline card and in that day's Daily Overview row, with Nap Time 1 h 20 min; both sleeps still show in the timeline list. A lone 15:00–15:10 nap on another day adds 10 minutes to that day's Nap Time and nothing to its nap count.
 - [ ] The achievement toast closes on tap, and closes by itself after 10 seconds when not tapped.
 - [ ] The nap continuation help line shows the new text in each of the ten languages.
 - [ ] After switching feeding reminders off, the server preference is disabled for every baby in the user's list.
