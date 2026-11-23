@@ -41,7 +41,7 @@ Edges, for a 7:00 day start: a start at exactly 3:57 is in the window; 3:56 and 
 - Leaving the screen without answering saves nothing.
 - The answer overrides today's minute-count type guess and the timer's awake-gap rule. Whether a night sleep is logged before it, and how long the baby was awake, play no part on this screen.
 - The screen passes the morning state from the table to the save itself, so the save does not work out its own. Rows 2, 3 and 4 store a confirmed state, never the "automatic" or "unresolved" states, because those two are re-evaluated on every read and could start asking later (for example when a night sleep is logged afterwards, or the earlier first nap is deleted).
-- A sleep saved through "Log past" is therefore never left needing a morning answer: after any row above, the home sleep card and the sleep screen do not ask the morning question about that sleep, on this phone or on another household phone after sync, whatever is logged, edited or deleted around it later. Row 1 sleeps start outside the window and are never asked about, as today.
+- A sleep saved through "Log past" is therefore never left needing a morning answer: after any row above, the home sleep card and the sleep screen do not ask the morning question about that sleep, on this phone or on another household phone after sync, whatever is logged, edited or deleted around it later. The one exception is today's edit screen: when the parent changes that sleep's own times there, the edit screen works out the morning state again, as it does for any sleep; that stays. Row 1 sleeps start outside the window and are never asked about, as today.
 - The same screen is used during new-owner onboarding; the rules apply there too.
 - "A first nap is set" must be answered correctly for any date the parent can pick on this screen, not only recent days.
 
@@ -96,7 +96,7 @@ The Day view, the Week view and the Summary daily bars are unchanged. They split
 
 ### 3. Achievement toast: tap to dismiss, 10 seconds
 
-The small achievement toast on the home screen (for example "First Solid Food!") can be dismissed by tapping it and otherwise closes by itself after 10 seconds, in place of today's 4 seconds with no tap. Its text, look, position and the rule for when it appears are unchanged. If the toast shows a countdown or progress indicator, it runs over the 10 seconds. A tap closes the toast with the same exit animation the timeout uses. A tap and the timeout both clear the pending achievement exactly as today's timeout does, once. The full-screen celebration for major achievements is unchanged.
+The small achievement toast on the home screen (for example "First Solid Food!") can be dismissed by tapping it and otherwise closes by itself after 10 seconds, in place of today's 4 seconds with no tap. Its text, look, position and the rule for when it appears are unchanged. The toast's progress bar runs over the 10 seconds. A tap closes the toast with the same exit animation the timeout uses. A tap and the timeout both clear the pending achievement exactly as today's timeout does, once. The full-screen celebration for major achievements is unchanged.
 
 ### 4. Nap continuation help text
 
@@ -118,7 +118,7 @@ Switching "Feeding Reminders" off or on in notification settings stores the valu
 | Any of the above while signed out | no server write, as today |
 | A server write fails for one baby | the other babies are still written; the failure is logged as today; the phone's own setting keeps the parent's choice |
 
-Both values always come from this phone's settings after the change, never from what the server held before; a baby with no server preference yet gets one. Babies the user can access are every baby in the app's baby list for the signed-in user at that moment (own and household babies), the same list the baby switcher shows. No baby in that list keeps an older value after the action. The feeding screens also sync the selected baby's preference when they open; that stays, and it too must send the phone's current value.
+Both values always come from this phone's settings after the change, never from what the server held before; a baby with no server preference yet gets one. Babies the user can access are every baby in the app's baby list for the signed-in user at that moment (own and household babies), the same list the baby switcher shows. No baby in that list keeps an older value after the action. The bottle, solids and feeding "Log past" screens also sync the selected baby's preference when they open; that stays, and it too must send the phone's current value.
 
 ### 6. Notes while logging
 
@@ -155,7 +155,7 @@ Design: `docs/design/notes-at-logging.html`.
 
 ### 7. A continued nap counts as one nap in the timeline and in Summary
 
-Today the "Nap Continuation" setting joins naps only for the next-nap prediction and the widget's "naps done today". The timeline's day card and Summary count every logged sleep as its own nap. This task makes them count the way the prediction does, so the help text in behaviour 4 is true everywhere.
+Today the "Nap Continuation" setting joins naps only for the next-nap prediction and the widget's "naps done today". The timeline's day card and Summary count every logged sleep as its own nap. This task makes them join naps by the prediction's gap rule and leave out naps under its 15-minute limit, so the help text in behaviour 4 is true everywhere.
 
 **Rule.** Take the day's naps (saved type nap, after overlapping logs are joined as today) in start order. A nap that starts no more than the nap continuation time after the previous nap ended belongs to the same nap as that previous one. Chains join: three sleeps with two short gaps are one nap. The time is the baby's "Nap Continuation" setting as it is now, with today's fallback of 25 minutes when none is set.
 
@@ -177,10 +177,12 @@ Today the "Nap Continuation" setting joins naps only for the next-nap prediction
 
 | Figure | After this task |
 |---|---|
-| Timeline day card: number of naps | Joined naps |
+| Timeline day summary: the nap count on the Sleep filter, and the combined sleep count ("N×", naps plus night sleeps) shown otherwise | Joined, counted naps. Night sleeps are counted as today |
+| Timeline day summary: the sleep line and its sleep time | Shown whenever the day has any sleep time, even when no nap is counted (for example a lone 10-minute nap). The time includes every sleep |
 | Summary: naps per day, Daily Overview "Naps" column | Joined naps |
 | Summary: average nap length | Counted naps only: the asleep time of each whole joined nap, without the awake gap inside it. A too-short nap is left out of both the time and the count here |
-| Summary: nap schedule card | Counted naps only. A joined nap is one nap: it starts when its first sleep starts and its length is the asleep time of all its sleeps |
+| Summary: nap schedule card | Counted naps only, numbered within the calendar date the nap started (today a nap before day start is numbered as the previous day's last nap; a 5:55 "First nap" must be that date's Nap 1). Its "of M days" counts days with a counted nap. A joined nap is one nap: it starts when its first sleep starts and its length is the asleep time of all its sleeps |
+| Summary: the count of days with naps ("N of M" under average nap time, and that average's divisor) | Unchanged: a day with any nap time counts, a too-short nap included |
 | Nap Time (Summary average and Daily Overview column), Total, night figures | Unchanged; they add up all asleep time, too-short naps included, and no awake gap is added |
 | Timeline list of entries | Unchanged; every logged sleep still shows as its own row |
 | Next-nap prediction, widget, home card | Unchanged |
@@ -211,6 +213,7 @@ Every new or changed string exists in all ten app languages: de, en, es, es-ES, 
 
 ## Decided
 
+- This task takes over the Summary part of postponed task 0089 (Summary reads the saved type; the nap schedule numbers naps by calendar date). The rest of 0089 (Day view, Week view, daily bars) stays postponed and is not built here — owner chose in this task to leave those three views on the clock.
 - All seven behaviours ship as one task on one branch — owner choice, same as task 0139.
 - No database change, no new server function, no change to the reminder edge function — owner choice; behaviour 5 is fixed by sending the right value from the app.
 - The reminder interval is written for every baby too, not only the on/off switch — it goes through the same broken path; owner informed.
@@ -275,17 +278,17 @@ Mockup sample numbers are illustrations; the rules in this file decide.
 - [ ] "Log past" sleep follows the four-row decision table, including the 3:57, 7:00 and 7:01 edges, a first nap that starts later than the logged sleep, and a day start other than 7:00 — proven in `src/utils/__tests__/sleepPredictions.test.ts`
 - [ ] "Log past" sleep shows the question card in place of the button, saves the chosen type on an answer, hides the card when a time changes, saves nothing when left unanswered, keeps the duplicate warning first, shows the logged sleep's start date and time on the card, finds an earlier confirmed first nap on a date outside the sleeps already loaded, disables both answers while the save is in flight, and behaves the same when opened from onboarding — proven in `app/sleep/manual.component.test.tsx`
 - [ ] A sleep saved through "Log past" under any table row is not reported as needing a morning answer afterwards — proven in `src/utils/__tests__/sleepPredictions.test.ts`
-- [ ] A sleep timer stopped by another household member, or saved on a phone after a stop elsewhere, gets the same type as a stop on the phone that runs it: the morning answer, otherwise the clock rule over the whole sleep — proven in `src/services/timer-lifecycle.test.ts`
+- [ ] A sleep timer stopped by another household member, or saved on a phone after a stop elsewhere, gets the same type as a stop on the phone that runs it: the morning answer, otherwise the clock rule over the whole sleep — proven in `src/services/timer-lifecycle.test.ts`, `src/services/timer-adapters/sleep-timer-adapter.test.ts`
 - [ ] Every Summary figure listed as "Saved type" counts each sleep by its saved type: a morning sleep saved as night that the clock would call a nap counts on the night before and sets that night's wake time; saved types survive a change of day start or day end; joined overlapping sleeps take the earliest sleep's type — proven in `src/utils/sleep-patterns.test.ts`
 - [ ] Daily Overview rows: one per finished day, newest first, with nap time, night sleep, nap count and total taken from the per-day figures the averages use, by saved type, including a night that starts after midnight and a sleep that runs past today's day start — proven in `src/utils/sleep-patterns.test.ts`
 - [ ] Summary shows the Daily Overview card below the nap schedule in all three ranges, in a seven-row box that scrolls only at 14 and 30 days, with zero rows and the empty state as specified, as the last card when there is no nap schedule card, and with all five columns for a baby under three months — proven in `src/components/sleep-patterns/SummaryView.component.test.tsx`
 - [ ] Summary counts a continued nap as one nap in naps per day, the Daily Overview "Naps" column, average nap length and the nap schedule, at the 25 and 26 minute edges, for a chain of three, with a setting other than 25, leaving out a nap under 15 minutes at the 14 and 15 minute edges, and without changing Nap Time or Total — proven in `src/utils/sleep-patterns.test.ts`
-- [ ] The timeline day card counts a continued nap as one nap, does not count a nap under 15 minutes, and still lists every sleep — proven in `src/utils/timeline.test.ts`
-- [ ] The achievement toast closes on tap and after 10 seconds with the same exit animation, any progress indicator runs over the 10 seconds, and both clear the pending achievement once — proven in `src/components/MilestoneToast.component.test.tsx`
-- [ ] Switching feeding reminders off or on, or changing the interval, writes the chosen value for every baby in the user's list, continues past a failed write, and writes nothing when signed out; the sync the feeding screens do on open sends the phone's current value too — proven in `src/contexts/notification-context.component.test.tsx`
+- [ ] The timeline day summary counts a continued nap as one nap in both its nap count and its combined sleep count, does not count a nap under 15 minutes, still shows the sleep line and time for a day whose only sleep is a too-short nap, and still lists every sleep — proven in `src/utils/timeline.test.ts`, `src/components/timeline/DailySummaryCard.component.test.tsx`
+- [ ] The achievement toast closes on tap and after 10 seconds with the same exit animation, the progress bar runs over the 10 seconds, and both clear the pending achievement once — proven in `src/components/MilestoneToast.component.test.tsx`
+- [ ] Switching feeding reminders off or on, or changing the interval, writes the chosen value for every baby in the user's list, continues past a failed write, and writes nothing when signed out; the sync done when a feeding screen opens sends the phone's current value too — proven in `src/contexts/notification-context.component.test.tsx`, `app/settings/notifications.component.test.tsx`
 - [ ] Each running timer (sleep, breast feeding, tummy time, pumping) keeps a per-baby note on the phone through leaving the screen and restarting the app, lets it be edited while paused, saves it on a stop from this phone (timer screen and home card), drops it on discard and when another phone stops the timer, and never shows it on a later timer; the pumping amount step shows and saves it and keeps it on Cancel — proven in `app/sleep/index.component.test.tsx`, `app/feeding/index.component.test.tsx`, `app/tummyTime/index.component.test.tsx`, `app/pumping/index.component.test.tsx`
 - [ ] The note row shows "Add note", the first line of a note with the "Edit note" screen-reader label, and returns to "Add note" when cleared; a tummy time under a minute keeps its note — proven in `app/sleep/index.component.test.tsx`, `app/tummyTime/index.component.test.tsx`
-- [ ] Diaper quick log and diaper "Log past" save a typed note on the entry and save none when empty — proven in `app/diaper/index.component.test.tsx`, `app/diaper/manual.component.test.tsx`
+- [ ] Diaper quick log and diaper "Log past" save a typed note on the entry, trimmed, and save none when it is empty or only whitespace — proven in `app/diaper/index.component.test.tsx`, `app/diaper/manual.component.test.tsx`
 - [ ] Every new or changed string exists in all ten languages with the nap continuation text replaced in each and its example times written in that language's clock style — proven in `src/i18n/parent-feedback-round-two-locales.test.ts`
 
 ## Human checkpoints
@@ -303,7 +306,7 @@ Mockup sample numbers are illustrations; the rules in this file decide.
 - [ ] Summary at 7, 14 and 30 days shows the Daily Overview below the nap schedule; today has no row.
 - [ ] With a 7:00 day start, a Tuesday 5:55–8:21 sleep saved as night counts as night sleep in Monday's Daily Overview row and in the Summary averages; saved as a nap, it counts as a nap in Tuesday's row and in the averages.
 - [ ] With a 20:00 day end, a sleep timer started at 19:40 and stopped the next morning is saved as night sleep, both when the starting phone stops it and when another household member stops it.
-- [ ] With nap continuation at 25 minutes, naps logged 13:00–13:40 and 13:50–14:30 show as 1 nap on that day's timeline card and in that day's Daily Overview row, with Nap Time 1 h 20 min; both sleeps still show in the timeline list. A lone 15:00–15:10 nap on another day adds 10 minutes to that day's Nap Time and nothing to its nap count.
+- [ ] With nap continuation at 25 minutes, naps logged 13:00–13:40 and 13:50–14:30 show as 1 nap in that day's timeline summary ("1×" on the Sleep filter) and in that day's Daily Overview row, with Nap Time 1 h 20 min; both sleeps still show in the timeline list. A lone 15:00–15:10 nap on another day adds 10 minutes to that day's Nap Time and nothing to its nap count.
 - [ ] The achievement toast closes on tap, and closes by itself after 10 seconds when not tapped.
 - [ ] The nap continuation help line shows the new text in each of the ten languages.
 - [ ] After switching feeding reminders off, the server preference is disabled for every baby in the user's list.

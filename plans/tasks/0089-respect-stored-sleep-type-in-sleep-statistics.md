@@ -4,6 +4,8 @@
 **Depends on**: none
 **Source**: Conversation 2026-08-28 (production-data bug report, baby Sofija) · **User stories**: As a parent, the sleep statistics I see must match the sleep types I confirmed or logged, so a sleep I marked "back to sleep" never appears as a phantom nap.
 
+> Note 2026-11-23: task 0140 takes over the sleep Summary part of this task (Summary reads the stored type; the nap schedule numbers naps by calendar date). What remains here is the Day view, the Week view and the daily bars. Re-scope this file before picking it up.
+
 ## What to build
 
 Sleep statistics and sleep-pattern charts classify every completed sleep by its stored `type`
