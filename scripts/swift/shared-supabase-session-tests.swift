@@ -628,7 +628,9 @@ enum SharedSupabaseSessionTests {
         let secondTransport = WidgetSupabaseTransport(vault: vault, lock: lock, refreshClient: refreshClient, httpClient: sharedHTTP, config: config, logger: logger)
         async let first = firstTransport.send { token in Self.bearerRequest(token: token) }
         async let second = secondTransport.send { token in Self.bearerRequest(token: token) }
-        let (one, two) = try! await (first, second)
+        // Awaited one by one: awaiting both as a tuple crashes the Swift 6.4.2 compiler. Both already run.
+        let one = try! await first
+        let two = try! await second
         requireSession(one.0 == 200 && two.0 == 200, "concurrent callers did not both succeed")
         let refreshCalls = await refreshClient.callCount()
         requireSession(refreshCalls == 1, "concurrent callers redeemed the refresh token more than once")
