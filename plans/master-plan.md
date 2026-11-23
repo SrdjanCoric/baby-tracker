@@ -618,8 +618,11 @@ choice it is one task: sleep "Log past" asks the morning question for sleeps tha
 morning window and end after day start; a Daily Overview card on the sleep Summary, with the Summary
 averages and the rows both using the saved nap/night type; the achievement toast closes on tap or
 after 10 seconds; a clearer nap continuation help line; feeding reminders that really switch off for
-every baby; and notes while a timer runs and on the diaper screens. It needs no database change. It
-waits for 0139 because Norwegian arrives there and every new string must exist in all ten languages.
-Decided frames are in `docs/design/log-past-morning-question.html`,
-`docs/design/daily-sleep-summary.html` and `docs/design/notes-at-logging.html`, committed with this
-planning batch.
+every baby; notes while a timer runs and on the diaper screens; a sleep timer saved with the same
+nap/night type whoever stops it; and a continued nap counted as one nap (and a nap under 15 minutes
+not counted) in the timeline day summary and in Summary. It needs no database change. It takes over
+the Summary part of postponed task 0089; the rest of 0089 stays postponed. It waits for 0139 because
+Norwegian arrives there and every new string must exist in all ten languages. Decided frames are in
+`docs/design/parent-feedback-round-two.html` (the index of every screen change),
+`docs/design/log-past-morning-question.html`, `docs/design/daily-sleep-summary.html` and
+`docs/design/notes-at-logging.html`, committed with this planning batch.
