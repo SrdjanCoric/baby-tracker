@@ -365,6 +365,7 @@ Since Task 0103, `hotfix/4.9` is folded into `main`; new work branches off `main
 - [x] 0137 · Show paused time on the tummy time edit screen (after 0132) → tasks/done/0137-show-paused-time-on-tummy-time-edit.md
 - [ ] 0138 · Prove multi-baby and two-member household behaviour on device (after 0129, 0135) → tasks/0138-prove-multi-baby-and-household-on-device.md
 - [~] 0139 · Early-user feedback fixes and Norwegian → tasks/0139-early-user-feedback-fixes-and-norwegian.md
+- [ ] 0140 · Parent feedback round two: morning sleep question, daily sleep overview, notes while logging, and three fixes (after 0139) → tasks/0140-parent-feedback-round-two.md
 
 ## Workflow status
 
@@ -611,3 +612,14 @@ sides at once" switch, per-phone quick amounts behind a ⚙️ on Feeding and Pu
 Norwegian Bokmål. It needs no database change, and Nara and Huckleberry imports must stay
 byte-for-byte the same. The reviewed translation lives in `plans/translations/nb/` and must be
 committed with this planning batch, along with the design file, since the task cites both.
+
+Task 0140 was added on 2026-11-23 from a second parent's feedback email (7:00–20:00 day). By owner
+choice it is one task: sleep "Log past" asks the morning question for sleeps that start in the
+morning window and end after day start; a Daily Overview card on the sleep Summary, with the Summary
+averages and the rows both using the saved nap/night type; the achievement toast closes on tap or
+after 10 seconds; a clearer nap continuation help line; feeding reminders that really switch off for
+every baby; and notes while a timer runs and on the diaper screens. It needs no database change. It
+waits for 0139 because Norwegian arrives there and every new string must exist in all ten languages.
+Decided frames are in `docs/design/log-past-morning-question.html`,
+`docs/design/daily-sleep-summary.html` and `docs/design/notes-at-logging.html`, committed with this
+planning batch.

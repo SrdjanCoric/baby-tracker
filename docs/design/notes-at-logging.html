@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes At Logging</title>
+<style>
+/* ===== Page chrome (not part of the app) ===== */
+:root{--page:#E4E0DC;--ink:#2D2A26;--sub:#6b665f}
+body{margin:0;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1800px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:24px;margin:0 0 6px}
+.lead{font-size:14px;color:var(--sub);max-width:900px;line-height:1.5;margin:0 0 8px}
+h2{font-size:18px;margin:44px 0 4px;padding-top:16px;border-top:1px solid #cfc9c3}
+h2 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin-left:8px;vertical-align:2px}
+.tag.cur{background:#d9e6cf;color:#3d5a2a}.tag.new{background:#f6dfb8;color:#7a4b0a}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:18px}
+.fig{display:flex;flex-direction:column;gap:10px;width:410px}
+.fig.small{width:410px}
+.cap{font-size:12px;color:var(--sub);line-height:1.45;padding:0 10px}
+.cap b{color:var(--ink)}
+.cap code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#efebe7;padding:1px 4px;border-radius:4px}
+.label{font-size:13px;font-weight:700;padding:0 10px}
+.label.new{color:#9a5b00}
+.label.cur{color:#3d5a2a}
+
+/* ===== Phone frame ===== */
+.phone{position:relative;width:390px;height:844px;border-radius:50px;background:#000;overflow:hidden;
+  box-shadow:0 0 0 10px #1b1b1b,0 0 0 11px #3a3a3a,0 18px 40px rgba(0,0,0,.25);margin:11px}
+.phone.long{height:auto;padding-bottom:0}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;color:#fff;font-weight:600;font-size:16px;z-index:3}
+.sb .time{position:absolute;left:44px;top:15px}
+.sb .island{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;background:#000;border-radius:20px}
+.sb .ic{position:absolute;right:30px;top:17px;display:flex;gap:6px;align-items:center}
+.parent{position:absolute;top:49px;left:17px;right:17px;height:30px;border-radius:10px;background:#6f6b68}
+.sheet{position:absolute;top:59px;left:0;right:0;bottom:0;background:#F5EDE8;border-radius:10px 10px 0 0;overflow:hidden;
+  display:flex;flex-direction:column;padding-bottom:34px}
+.phone.long .sheet{position:relative;top:auto;margin-top:59px}
+.home{position:absolute;bottom:8px;left:50%;width:134px;margin-left:-67px;height:5px;border-radius:3px;background:#000;z-index:4}
+.scroll{flex:1 1 0%;overflow-y:auto;scrollbar-width:none;min-height:0}
+.scroll::-webkit-scrollbar{display:none}
+.phone.long .scroll{overflow:visible;flex:none}
+
+/* ===== React Native primitives ===== */
+.sheet,.sheet *{box-sizing:border-box}
+.sheet{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#2D2A26}
+.v{display:flex;flex-direction:column;position:relative;flex-shrink:0;min-width:0}
+.t{display:block;flex-shrink:0;font-size:14px;line-height:normal;white-space:pre-wrap}
+
+/* ===== NativeWind utilities, rem = 14px (NativeWind v4 default) ===== */
+.flex-1{flex:1 1 0%!important;min-width:0}
+.flex-row{flex-direction:row}.flex-wrap{flex-wrap:wrap}
+.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}
+.self-start{align-self:flex-start}.self-end{align-self:flex-end}.w-full{width:100%}
+.overflow-hidden{overflow:hidden}.text-center{text-align:center}
+/* spacing: 1 unit = 0.25rem = 3.5px */
+.p-1{padding:3.5px}.p-3{padding:10.5px}.p-4{padding:14px}
+.px-3{padding-left:10.5px;padding-right:10.5px}.px-4{padding-left:14px;padding-right:14px}.px-5{padding-left:17.5px;padding-right:17.5px}
+.px-6{padding-left:21px;padding-right:21px}.px-8{padding-left:28px;padding-right:28px}
+.py-0\.5{padding-top:1.75px;padding-bottom:1.75px}.py-1{padding-top:3.5px;padding-bottom:3.5px}.py-2{padding-top:7px;padding-bottom:7px}
+.py-3{padding-top:10.5px;padding-bottom:10.5px}.py-3\.5{padding-top:12.25px;padding-bottom:12.25px}.py-4{padding-top:14px;padding-bottom:14px}
+.py-5{padding-top:17.5px;padding-bottom:17.5px}.py-6{padding-top:21px;padding-bottom:21px}
+.pt-2{padding-top:7px}.pt-3{padding-top:10.5px}.pt-4{padding-top:14px}.pb-3{padding-bottom:10.5px}.pb-4{padding-bottom:14px}.pb-6{padding-bottom:21px}
+.mt-0\.5{margin-top:1.75px}.mt-1{margin-top:3.5px}.mt-2{margin-top:7px}.mt-3{margin-top:10.5px}.mt-4{margin-top:14px}.mt-6{margin-top:21px}.mt-8{margin-top:28px}
+.mb-1{margin-bottom:3.5px}.mb-2{margin-bottom:7px}.mb-3{margin-bottom:10.5px}.mb-4{margin-bottom:14px}.mb-5{margin-bottom:17.5px}
+.mb-6{margin-bottom:21px}.mb-8{margin-bottom:28px}
+.mr-1{margin-right:3.5px}.mr-2{margin-right:7px}.mr-3{margin-right:10.5px}.ml-2{margin-left:7px}.mx-4{margin-left:14px;margin-right:14px}
+.gap-2{gap:7px}.gap-3{gap:10.5px}.gap-4{gap:14px}
+/* sizes */
+.w-2{width:7px}.h-2{height:7px}.w-9{width:31.5px}.h-1{height:3.5px}.w-10{width:35px}.h-8{height:28px}.h-px{height:1px}
+.w-20{width:70px}.h-20{height:70px}.w-28{width:98px}.h-28{height:98px}.w-32{width:112px}.h-32{height:112px}.w-48{width:168px}.h-48{height:168px}
+.w-touch{width:44px}.h-touch{height:44px}
+.min-w-56{min-width:56px}.max-w-250{max-width:250px}
+/* radius (tailwind.config.js borderRadius; rounded-input is NOT defined there -> 0) */
+.rounded-full,.rounded-pill{border-radius:9999px}.rounded-card{border-radius:20px}.rounded-card-lg{border-radius:24px}
+.rounded-button-lg{border-radius:20px}.rounded-input{border-radius:0}
+.border-2{border-width:2px;border-style:solid}
+.border-b-subtle{border-bottom:1px solid #EDEAE6}.border-t-gray100{border-top:1px solid #F3F4F6}
+/* type: tailwind fontSize at rem 14 */
+.text-xs{font-size:10.5px;line-height:14px}.text-sm{font-size:12.25px;line-height:17.5px}.text-base{font-size:14px;line-height:21px}
+.text-lg{font-size:15.75px;line-height:24.5px}.text-xl{font-size:17.5px;line-height:24.5px}.text-2xl{font-size:21px;line-height:28px}
+.text-3xl{font-size:26.25px;line-height:31.5px}.text-4xl{font-size:31.5px;line-height:35px}.text-5xl{font-size:42px;line-height:1}.text-6xl{font-size:52.5px;line-height:1}
+.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}
+/* colors from src/constants/colors.js */
+.bg-surface{background:#F5EDE8}.bg-surface-secondary{background:#EFE7E2}.bg-surface-card{background:#FFFFFF}
+.bg-gray-300{background:#D1D5DB}.bg-border-subtle{background:#EDEAE6}.bg-white-20{background:rgba(255,255,255,.2)}
+.c-primary{color:#2D2A26}.c-secondary{color:#5C5752}.c-tertiary{color:#7A756E}.c-muted{color:#9A958E}.c-white{color:#fff}
+.ph{color:#9CA3AF}
+/* iOS UISwitch (no trackColor passed) */
+.sw{width:51px;height:31px;border-radius:16px;background:#E9E9EA;position:relative;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.disabled{opacity:.5}
+/* caret for edit state */
+.caret{display:inline-block;width:2px;height:1.1em;background:#007AFF;vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* proposal highlight */
+.newmark{outline:2px dashed #E08A00;outline-offset:-1px}
+.calloutpin{position:absolute;right:6px;top:52px;background:#E08A00;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;z-index:5}
+/* ===== Shared with feedback-fixes.html: iOS 26 page sheet and switch, measured on the iOS 26.5 simulator (402x874 @3x) ===== */
+.sw.on{background:var(--on,#34C759)}.sw.on::after{left:22px}
+.sb.dark{color:#000}
+.label .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.label.cur{color:#3d5a2a}
+.phone{background:#C4BEBA}
+.parent{display:none}
+.sheet{top:62px;border-radius:38px 38px 0 0}
+.phone.long .sheet{margin-top:62px}
+.sw{width:62px;height:28px;border-radius:14px;background:#BEB8B7}
+.sw::after{top:2px;left:2px;width:37px;height:24px;border-radius:12px}
+.sw.on::after{left:23px}
+/* text box */
+.textbox{background:#fff;border-radius:14px;box-shadow:0 0 0 1px #cfc9c3;padding:16px 18px;max-width:1240px;margin-top:18px}
+.textbox table{border-collapse:collapse;width:100%;font-size:13px}
+.textbox th,.textbox td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid #ece7e2}
+.textbox th{font-size:12px;color:#6b665f;font-weight:700}
+.textbox code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#efebe7;padding:1px 4px;border-radius:4px}
+.textbox ul{margin:0;padding-left:20px;font-size:13.5px;line-height:1.55}
+.textbox li{margin:2px 0}
+/* Small emoji draw about 1.2x larger in React Native on iOS than in a browser at the same font size (measured on the simulator); scaled without changing layout */
+.emo{transform:scale(1.24)}.emo.xl{transform:scale(1.18)}
+.note{font-size:12.5px;color:#6b665f;line-height:1.5;margin:10px 0 0}
+/* ===== Dark theme twins. Colors from the dark: classes, tailwind.config.js, src/constants/colors.js and each screen's *_DARK / isDark constants ===== */
+.phone.dk{background:#000}
+.dk .sb{color:#fff}
+.dk .sheet{background:#121110;color:#F5F2F0}
+.dk .home{background:#fff}
+.dk .bg-surface{background:#121110}.dk .bg-surface-secondary{background:#1A1918}.dk .bg-surface-card{background:#2A2725}
+.dk .bg-border-subtle{background:#2F2C32}.dk .border-b-subtle{border-bottom-color:#2F2C32}.dk .border-t-gray100{border-top-color:#1F2937}
+.dk .w-9.bg-gray-300{background:#4B5563}.dk .w-10.bg-gray-300{background:#374151}
+.dk .c-primary{color:#F5F2F0}.dk .c-secondary{color:#B8B3B0}.dk .c-tertiary{color:#8A8588}.dk .c-muted{color:#9A9598}
+.dk .sw{background:#39393D}
+.label.dk-l{color:#2D2A26}
+
+/* ===== Additions for this file (same rem = 14px rules) ===== */
+.rounded-lg{border-radius:7px}.rounded-xl{border-radius:10.5px}.rounded-2xl{border-radius:14px}
+.w-8{width:28px}.w-0\.5{width:1.75px}.w-10{width:35px}.h-10{height:35px}.w-14{width:49px}.h-14{height:49px}.h-24{height:84px}
+.gap-1\.5{gap:5.25px}.ml-1{margin-left:3.5px}.ml-1\.5{margin-left:5.25px}.mr-1\.5{margin-right:5.25px}.mb-0\.5{margin-bottom:1.75px}
+.px-1{padding-left:3.5px;padding-right:3.5px}.px-2{padding-left:7px;padding-right:7px}.pl-2{padding-left:7px}.pl-4{padding-left:14px}.mr-4{margin-right:14px}
+.py-2\.5{padding-top:8.75px;padding-bottom:8.75px}.mx-4{margin-left:14px;margin-right:14px}.mt-3{margin-top:10.5px}
+.-mt-4{margin-top:-14px}.text-right{text-align:right}.uppercase{text-transform:uppercase}.italic{font-style:italic}
+.leading-tight{line-height:1.25!important}.tracking-wide{letter-spacing:.025em}.items-start{align-items:flex-start}
+.c-red{color:#EF4444}.ph9{color:#999}
+.border-dashed-accent{border-width:1px;border-style:dashed}
+.one-line{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.input-h14{height:49px;display:flex;flex-direction:row;align-items:center}
+.sw.on{background:var(--on,#34C759)}.sw.on::after{left:22px}
+.sb.dark{color:#000}
+.phone.full .screen{position:absolute;top:0;left:0;right:0;bottom:0;background:#F5EDE8;display:flex;flex-direction:column;overflow:hidden}
+.phone.full .screen,.phone.full .screen *{box-sizing:border-box}
+.phone.full .screen{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#2D2A26}
+.phone.full .home{background:#000}
+.navh{height:44px;margin-top:47px;display:flex;align-items:center;justify-content:center;background:#F5EDE8;flex-shrink:0}
+.navh span{font-size:18px;font-weight:600;color:#2D2A26}
+.tabbar{height:68px;flex-shrink:0;background:#FFFFFF;border-top:1px solid #E5E2DE;padding-top:8px;padding-bottom:14px;display:flex;flex-direction:row}
+.tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.tabbar .ico{font-size:21px;line-height:28px}
+.tabbar .lbl{font-size:11px;font-weight:600;margin-top:2px}
+.hscroll{display:flex;flex-direction:row;gap:8px;padding:12px;overflow:hidden;white-space:nowrap}
+.listarea{flex:1 1 0%;overflow:hidden;min-height:0}
+.label .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
+/* iOS 26 page sheet and switch, measured on the iOS 26.5 simulator (402x874 @3x) */
+.phone{background:#C4BEBA}
+.parent{display:none}
+.sheet{top:62px;border-radius:38px 38px 0 0}
+.phone.long .sheet{margin-top:62px}
+.sw{width:62px;height:28px;border-radius:14px;background:#BEB8B7}
+.sw::after{top:2px;left:2px;width:37px;height:24px;border-radius:12px}
+.sw.on::after{left:23px}
+/* inset cards (a slice of a screen, not a whole phone) */
+.inset{width:390px;background:#F5EDE8;border-radius:18px;box-shadow:0 0 0 1px #cfc9c3,0 8px 20px rgba(0,0,0,.08);padding:14px 24px 4px;margin:0 11px;overflow:hidden}
+.inset,.inset *{box-sizing:border-box}
+.inset{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#2D2A26}
+.insettitle{font-size:12px;font-weight:700;color:#6b665f;padding:0 10px;margin-top:6px}
+/* dark twins of this file's own pieces (base dark rules come from quick-amounts.html) */
+.phone.dk{background:#090908}
+.dk .sw{background:#535254}  /* measured on the iOS 26.5 simulator in dark mode */
+.phone.full.dk .screen{background:#121110;color:#F5F2F0}
+.dk .navh{background:#121110}.dk .navh span{color:#F5F2F0}
+.dk .tabbar{background:#121110;border-top-color:#3A363D}
+.inset.dk{background:#121110;color:#F5F2F0;box-shadow:0 0 0 1px #3a363d,0 8px 20px rgba(0,0,0,.2)}
+/* text table */
+.textbox{background:#fff;border-radius:14px;box-shadow:0 0 0 1px #cfc9c3;padding:16px 18px;max-width:1240px;margin-top:18px}
+.textbox table{border-collapse:collapse;width:100%;font-size:13px}
+.textbox th,.textbox td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid #ece7e2}
+.textbox th{font-size:12px;color:#6b665f;font-weight:700}
+.textbox code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#efebe7;padding:1px 4px;border-radius:4px}
+.pill{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.pill.ex{background:#d9e6cf;color:#3d5a2a}.pill.nw{background:#f6dfb8;color:#7a4b0a}
+.note{font-size:12.5px;color:#6b665f;line-height:1.5;margin:10px 0 0}
+
+/* ===== Additions for notes-at-logging.html (same rem = 14px rules) ===== */
+.w-3{width:10.5px}.h-3{height:10.5px}.w-6{width:21px}.h-6{height:21px}.w-16{width:56px}.h-16{height:56px}.w-24{width:84px}
+.w-touch-xl{width:72px}.h-touch-xl{height:72px}.min-w-64{min-width:64px}.min-h-48{min-height:48px}
+.px-12{padding-left:42px;padding-right:42px}.py-8{padding-top:28px;padding-bottom:28px}
+.mb-10{margin-bottom:35px}.mt-5{margin-top:17.5px}.gap-6{gap:21px}
+.text-timer-xl{font-size:49px;line-height:1;font-weight:700}.tracking-tight{letter-spacing:-.025em}
+.border{border-width:1px;border-style:solid}.border-border{border-color:#E5E2DE}.dk .border-border{border-color:#3A363D}
+.border-gray-300{border:1px solid #D1D5DB}
+.max-w-full{max-width:100%}
+/* iOS keyboard, drawn approximately (390pt wide, 336pt tall with the suggestion bar) */
+.kb{position:absolute;left:0;right:0;bottom:0;height:336px;background:#D1D4DA;z-index:3;display:flex;flex-direction:column;padding:0 3px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;box-sizing:border-box}
+.kb *{box-sizing:border-box}
+.kb-sug{height:44px;display:flex;align-items:center;font-size:16px;color:#000;flex-shrink:0}
+.kb-sug span{flex:1;text-align:center;border-left:1px solid #B5B8BE}.kb-sug span:first-child{border-left:none}
+.kb-row{display:flex;gap:6px;margin-top:11px;flex-shrink:0}
+.kb-row.r2{padding:0 18px}
+.k{flex:1;height:42px;border-radius:5px;background:#fff;box-shadow:0 1px 0 #898A8D;display:flex;align-items:center;justify-content:center;font-size:22px;color:#000}
+.k.s{background:#ABB0BC;font-size:16px}.k.w{flex:0 0 42px}.k.w2{flex:0 0 88px}
+.kb-bot{flex:1;display:flex;justify-content:space-between;padding:12px 24px 0;font-size:24px;color:#555}
+.dk .kb{background:#2B2B2D}.dk .k{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 #000}.dk .k.s{background:#464649}
+.dk .kb-sug{color:#fff}.dk .kb-sug span{border-color:#4A4A4C}.dk .kb-bot{color:#ccc}
+.kbtag{position:absolute;right:10px;bottom:342px;z-index:5;font-size:10px;font-weight:700;color:#fff;background:#6b665f;padding:2px 6px;border-radius:6px}
+</style></head>
+<body><div class="wrap">
+
+<h1>Notes at logging: add a note while the timer runs, and on diaper screens</h1>
+<p class="lead">A parent wants to write a note <b>while logging</b> (feed: unsettled, poor latch, spat up; sleep: needed extra settling) instead of opening the entry in the Timeline afterwards. The proposal: each running timer (sleep, breastfeeding, tummy time, pumping) gets a <b>collapsed "📝 Add note" row</b> right under the <b>Start Time</b> pill. Tapping it opens a notes field styled like the existing ones (<code>app/sleep/manual.tsx</code>, <code>app/feeding/bottle.tsx</code>). <b>Done</b> folds it back into the row, which then shows the note's first line; tap it again to edit, and clear it to get "Add note" back. The note is saved onto the entry when the timer stops, and <b>Stop stays one tap</b>. The two diaper screens get the standard <b>Notes</b> field. After saving, the note is edited on the existing edit screens, which all have a notes field already.</p>
+<p class="lead">"Today" frames are rebuilt line by line from the current working tree, with the same rules as <code>feedback-fixes.html</code>: each NativeWind class becomes CSS at <b>rem = 14px</b>, colors come from <code>src/constants/colors.ts</code>, <code>tailwind.config.js</code> and each screen's own constants, English text comes from <code>en.json</code>, and screens use the <b>iOS system font</b>. Every route here is a modal (<code>presentation: "modal"</code> in <code>app/_layout.tsx</code>), so each frame is a <b>page sheet</b> on a 390×844 iPhone, with a <b>dark twin</b> to its right. Tummy time and pumping have no dark colors in code, so their orange and blue stay the same in dark mode, as in the app. Timers are shown signed in and as the person who started them, so Pause and Discard are visible. <span style="outline:2px dashed #E08A00;outline-offset:2px">Dashed orange outlines</span> mark new parts and are not part of the design.</p>
+<!-- ================================================================== -->
+<h2>1. Sleep timer, running</h2>
+<div class="row">
+<div class="fig">
+<div class="label cur">1a · Sleep, running <span class="tag cur">Today</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#6B5B95">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8E4F0"><span class="t text-sm font-medium" style="color:#6B5B95">Start Time: 8:54 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8E4F0"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#6B5B95">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#6B5B95"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#6B5B95"><span class="t text-2xl" style="color:#6B5B95">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#6B5B95"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">From <code>app/sleep/index.tsx</code> <code>RunningTimerView</code>. All content is centered in the space under the header, with about 205pt to spare at 390×844.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">1a · Sleep, running <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#A594CF">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#2E2840"><span class="t text-sm font-medium" style="color:#A594CF">Start Time: 8:54 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#2E2840"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#A594CF">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#A594CF"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#A594CF"><span class="t text-2xl" style="color:#A594CF">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#A594CF"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: <code>SLEEP_PURPLE_LIGHT</code> #A594CF on <code>SLEEP_PURPLE_MUTED_DARK</code> #2E2840.</div>
+</div>
+<div class="fig">
+<div class="label new">1b · Sleep, Add note collapsed <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#6B5B95">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8E4F0"><span class="t text-sm font-medium" style="color:#6B5B95">Start Time: 8:54 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#E8E4F0"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#6B5B95">Add note</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8E4F0"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#6B5B95">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#6B5B95"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#6B5B95"><span class="t text-2xl" style="color:#6B5B95">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#6B5B95"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>Placement:</b> a pill under Start Time, built exactly like <code>RunningTimerStartEditor</code> (<code>mb-5 py-3 px-5 rounded-full</code>, accent text on the muted color). It adds 56pt; the block is still centered, so Stop moves down only 28pt and keeps over 70pt below it. It sits with the entry details (start time) and away from Pause, Stop and Discard.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">1b · Sleep, Add note collapsed <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#A594CF">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#2E2840"><span class="t text-sm font-medium" style="color:#A594CF">Start Time: 8:54 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#2E2840"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#A594CF">Add note</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#2E2840"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#A594CF">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#A594CF"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#A594CF"><span class="t text-2xl" style="color:#A594CF">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#A594CF"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: the same pill in the dark muted purple, like the Start Time pill above it.</div>
+</div>
+<div class="fig">
+<div class="label new">1c · Sleep, note open with keyboard <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#6B5B95">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8E4F0"><span class="t text-sm font-medium" style="color:#6B5B95">Start Time: 8:54 AM</span></div>
+      <div class="v w-full mb-5 newmark"><div class="v flex-row items-center justify-between mb-2"><span class="t text-base font-semibold c-primary">Notes</span><span class="t text-base font-semibold" style="color:#6B5B95">Done</span></div><div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:80px"><span class="t text-base c-primary">Needed extra settling, rocked for 10 min<span class="caret"></span></span></div></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8E4F0"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#6B5B95">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#6B5B95"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#6B5B95"><span class="t text-2xl" style="color:#6B5B95">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#6B5B95"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="kbtag">iOS keyboard (approximate)</div>
+  <div class="kb"><div class="kb-sug"><span>“min”</span><span>minutes</span><span>mins</span></div><div class="kb-row"><div class="k">q</div><div class="k">w</div><div class="k">e</div><div class="k">r</div><div class="k">t</div><div class="k">y</div><div class="k">u</div><div class="k">i</div><div class="k">o</div><div class="k">p</div></div><div class="kb-row r2"><div class="k">a</div><div class="k">s</div><div class="k">d</div><div class="k">f</div><div class="k">g</div><div class="k">h</div><div class="k">j</div><div class="k">k</div><div class="k">l</div></div><div class="kb-row"><div class="k s w">⇧</div><div class="k">z</div><div class="k">x</div><div class="k">c</div><div class="k">v</div><div class="k">b</div><div class="k">n</div><div class="k">m</div><div class="k s w">⌫</div></div><div class="kb-row"><div class="k s w2">123</div><div class="k" style="font-size:16px">space</div><div class="k s w2">return</div></div><div class="kb-bot"><span>😊</span><span>🎙</span></div></div>
+  <div class="home"></div>
+</div>
+<div class="cap">Tapping the row swaps it for a <b>Notes</b> label with <b>Done</b> on the right (<code>common.done</code>, the same word the start-time picker uses), over the standard multiline field (<code>rounded-card-lg px-4 py-3 text-base bg-surface-secondary</code>, <code>minHeight 80</code>). The screen has no keyboard avoiding, and none is needed: the field sits in the top half, so it stays above the keyboard. The keyboard covers the timer and the buttons <b>while typing</b>. Done hides the keyboard and folds the field (the sleep drag handle does not dismiss the keyboard, unlike Feeding and Pumping), so Stop is one tap again. Return adds a new line, as in every other notes field.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">1c · Sleep, note open with keyboard <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#A594CF">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#2E2840"><span class="t text-sm font-medium" style="color:#A594CF">Start Time: 8:54 AM</span></div>
+      <div class="v w-full mb-5 newmark"><div class="v flex-row items-center justify-between mb-2"><span class="t text-base font-semibold c-primary">Notes</span><span class="t text-base font-semibold" style="color:#A594CF">Done</span></div><div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:80px"><span class="t text-base c-primary">Needed extra settling, rocked for 10 min<span class="caret"></span></span></div></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#2E2840"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#A594CF">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#A594CF"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#A594CF"><span class="t text-2xl" style="color:#A594CF">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#A594CF"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="kbtag">iOS keyboard (approximate)</div>
+  <div class="kb"><div class="kb-sug"><span>“min”</span><span>minutes</span><span>mins</span></div><div class="kb-row"><div class="k">q</div><div class="k">w</div><div class="k">e</div><div class="k">r</div><div class="k">t</div><div class="k">y</div><div class="k">u</div><div class="k">i</div><div class="k">o</div><div class="k">p</div></div><div class="kb-row r2"><div class="k">a</div><div class="k">s</div><div class="k">d</div><div class="k">f</div><div class="k">g</div><div class="k">h</div><div class="k">j</div><div class="k">k</div><div class="k">l</div></div><div class="kb-row"><div class="k s w">⇧</div><div class="k">z</div><div class="k">x</div><div class="k">c</div><div class="k">v</div><div class="k">b</div><div class="k">n</div><div class="k">m</div><div class="k s w">⌫</div></div><div class="kb-row"><div class="k s w2">123</div><div class="k" style="font-size:16px">space</div><div class="k s w2">return</div></div><div class="kb-bot"><span>😊</span><span>🎙</span></div></div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: field in <code>bg-surface-dark-secondary</code> #1A1918 with the dark keyboard. Same layout.</div>
+</div>
+<div class="fig">
+<div class="label new">1d · Sleep, note added and collapsed <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#6B5B95">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8E4F0"><span class="t text-sm font-medium" style="color:#6B5B95">Start Time: 8:54 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#E8E4F0"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#6B5B95">Needed extra settling, rocked for 10 min before she went down</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8E4F0"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#6B5B95">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#6B5B95"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#6B5B95"><span class="t text-2xl" style="color:#6B5B95">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#6B5B95"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">After Done, or after leaving and reopening the screen while the timer runs, the row shows the <b>note's first line</b>, cut off with an ellipsis, in place of "Add note". Tap it to reopen the field with the text for editing. Clearing the text and tapping Done brings back "Add note". Stop saves the note on the sleep entry.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">1d · Sleep, note added and collapsed <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Sleep</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">😴</span><span class="t text-lg font-semibold" style="color:#A594CF">Sleeping</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#2E2840"><span class="t text-sm font-medium" style="color:#A594CF">Start Time: 8:54 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#2E2840"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#A594CF">Needed extra settling, rocked for 10 min before she went down</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#2E2840"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#A594CF">47:12</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#A594CF"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#A594CF"><span class="t text-2xl" style="color:#A594CF">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#A594CF"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to wake baby</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: same row, accent text on the dark muted purple.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>2. Breastfeeding timer, running</h2>
+<div class="row">
+<div class="fig">
+<div class="label cur">2a · Breastfeeding, running <span class="tag cur">Today</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Feeding</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🤱</span><span class="t text-lg font-semibold" style="color:#8CB369">Breastfeeding</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#F5F2F0"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#8CB369"><span class="t text-base font-semibold c-white">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#8CB369">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#8CB369">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#F5F2F0"><span class="t text-sm font-medium" style="color:#8CB369">Start Time: 9:28 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#FFFFFF"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#8CB369">13:05</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#8CB369"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#8CB369"><span class="t text-2xl" style="color:#8CB369">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#8CB369"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">From <code>app/feeding/index.tsx</code> <code>BreastfeedingTimerView</code>. The tab bar is hidden while the timer runs. Start Time uses <code>ACTIVITY.feeding.chip</code> #F5F2F0, the timer box is white. About 136pt to spare.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">2a · Breastfeeding, running <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Feeding</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🤱</span><span class="t text-lg font-semibold" style="color:#A5C88A">Breastfeeding</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#363330"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#5A8A4D"><span class="t text-base font-semibold c-white">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#A5C88A">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#A5C88A">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#363330"><span class="t text-sm font-medium" style="color:#A5C88A">Start Time: 9:28 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#2D2A28"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#A5C88A">13:05</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#A5C88A"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#A5C88A"><span class="t text-2xl" style="color:#A5C88A">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#5A8A4D"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: accent #A5C88A, Stop and the selected side in <code>buttonDark</code> #5A8A4D, timer box #2D2A28, chip #363330.</div>
+</div>
+<div class="fig">
+<div class="label new">2b · Breastfeeding, Add note collapsed <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Feeding</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🤱</span><span class="t text-lg font-semibold" style="color:#8CB369">Breastfeeding</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#F5F2F0"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#8CB369"><span class="t text-base font-semibold c-white">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#8CB369">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#8CB369">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#F5F2F0"><span class="t text-sm font-medium" style="color:#8CB369">Start Time: 9:28 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#F5F2F0"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#8CB369">Add note</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#FFFFFF"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#8CB369">13:05</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#8CB369"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#8CB369"><span class="t text-2xl" style="color:#8CB369">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#8CB369"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>Placement:</b> the same pill under Start Time, in the chip color. This is the tallest timer screen (it has the side switch); with the row it still leaves about 40pt above and below. Stop moves down 28pt. The open field adds another 70pt and still fits without the keyboard. If the sleep screen's morning question card also shows, see the note at the end of this page.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">2b · Breastfeeding, Add note collapsed <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Feeding</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🤱</span><span class="t text-lg font-semibold" style="color:#A5C88A">Breastfeeding</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#363330"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#5A8A4D"><span class="t text-base font-semibold c-white">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#A5C88A">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#A5C88A">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#363330"><span class="t text-sm font-medium" style="color:#A5C88A">Start Time: 9:28 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#363330"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#A5C88A">Add note</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#2D2A28"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#A5C88A">13:05</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#A5C88A"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#A5C88A"><span class="t text-2xl" style="color:#A5C88A">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#5A8A4D"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: pill in #363330 with #A5C88A text, like Start Time.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>3. Tummy time timer, running</h2>
+<div class="row">
+<div class="fig">
+<div class="label cur">3a · Tummy time, running <span class="tag cur">Today</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Tummy Time</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">💪</span><span class="t text-lg font-semibold" style="color:#E67E22">Tummy time in progress</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#FEF3E2"><span class="t text-sm font-medium" style="color:#E67E22">Start Time: 9:35 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#FEF3E2"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#E67E22">6:21</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#E67E22"></div><span class="t text-base c-secondary">Timer is running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#E67E22"><span class="t text-2xl" style="color:#E67E22">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#E67E22"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">From <code>app/tummyTime/index.tsx</code> <code>RunningTimerView</code>: <code>TUMMY_ORANGE</code> #E67E22 on <code>TUMMY_ORANGE_MUTED</code> #FEF3E2. Same layout as sleep.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">3a · Tummy time, running <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Tummy Time</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">💪</span><span class="t text-lg font-semibold" style="color:#E67E22">Tummy time in progress</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#FEF3E2"><span class="t text-sm font-medium" style="color:#E67E22">Start Time: 9:35 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#FEF3E2"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#E67E22">6:21</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#E67E22"></div><span class="t text-base c-secondary">Timer is running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#E67E22"><span class="t text-2xl" style="color:#E67E22">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#E67E22"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: the screen has no dark colors, so the orange and the light muted fill stay, as in the app.</div>
+</div>
+<div class="fig">
+<div class="label new">3b · Tummy time, Add note collapsed <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Tummy Time</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">💪</span><span class="t text-lg font-semibold" style="color:#E67E22">Tummy time in progress</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#FEF3E2"><span class="t text-sm font-medium" style="color:#E67E22">Start Time: 9:35 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#FEF3E2"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#E67E22">Add note</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#FEF3E2"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#E67E22">6:21</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#E67E22"></div><span class="t text-base c-secondary">Timer is running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#E67E22"><span class="t text-2xl" style="color:#E67E22">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#E67E22"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>Placement:</b> the same pill under Start Time. Same space and keyboard behaviour as sleep (1b–1d). The note text uses the orange, not the body text color, so it stays readable on the light fill in dark mode.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">3b · Tummy time, Add note collapsed <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Tummy Time</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-8"><span class="t text-4xl mr-3">💪</span><span class="t text-lg font-semibold" style="color:#E67E22">Tummy time in progress</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#FEF3E2"><span class="t text-sm font-medium" style="color:#E67E22">Start Time: 9:35 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#FEF3E2"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#E67E22">Add note</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#FEF3E2"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#E67E22">6:21</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#E67E22"></div><span class="t text-base c-secondary">Timer is running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#E67E22"><span class="t text-2xl" style="color:#E67E22">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#E67E22"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: the pill keeps the light orange fill, like Start Time.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>4. Pumping: running timer and the amount step after Stop</h2>
+<div class="row">
+<div class="fig">
+<div class="label cur">4a · Pumping, running <span class="tag cur">Today</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🫙</span><span class="t text-lg font-semibold" style="color:#7B9BC9">Pumping</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#E8EDF5"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8EDF5"><span class="t text-sm font-medium" style="color:#7B9BC9">Start Time: 9:22 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8EDF5"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#7B9BC9">18:40</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#7B9BC9"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#7B9BC9"><span class="t text-2xl" style="color:#7B9BC9">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#7B9BC9"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">From <code>app/pumping/index.tsx</code> <code>RunningTimerView</code>: <code>screenBlue</code> #7B9BC9 on <code>screenBlueMuted</code> #E8EDF5. Stop opens the amount step; Cancel there goes back to the running timer.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">4a · Pumping, running <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🫙</span><span class="t text-lg font-semibold" style="color:#7B9BC9">Pumping</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#E8EDF5"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8EDF5"><span class="t text-sm font-medium" style="color:#7B9BC9">Start Time: 9:22 AM</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8EDF5"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#7B9BC9">18:40</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#7B9BC9"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#7B9BC9"><span class="t text-2xl" style="color:#7B9BC9">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#7B9BC9"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: no dark colors in code; blue and light fill stay.</div>
+</div>
+<div class="fig">
+<div class="label new">4b · Pumping, Add note collapsed <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🫙</span><span class="t text-lg font-semibold" style="color:#7B9BC9">Pumping</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#E8EDF5"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8EDF5"><span class="t text-sm font-medium" style="color:#7B9BC9">Start Time: 9:22 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#E8EDF5"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#7B9BC9">Left side sore, less than usual</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8EDF5"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#7B9BC9">18:40</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#7B9BC9"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#7B9BC9"><span class="t text-2xl" style="color:#7B9BC9">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#7B9BC9"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>Recommended: the note lives on the running screen</b>, like the other timers (same pill, same place, same saving). Shown with a note already typed. One reason this matters for pumping: when another caregiver's phone stops the timer, the amount step never shows, so a note that only existed on the amount step could not be written during the run.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">4b · Pumping, Add note collapsed <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6"><div class="v items-center w-full">
+      <div class="v flex-row items-center mb-4"><span class="t text-4xl mr-3">🫙</span><span class="t text-lg font-semibold" style="color:#7B9BC9">Pumping</span></div>
+      <div class="v flex-row rounded-pill p-1 mb-8" style="background:#E8EDF5"><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">L</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">B</span></div><div class="v min-w-64 min-h-48 rounded-pill items-center justify-center px-4"><span class="t text-base font-semibold" style="color:#7B9BC9">R</span></div></div>
+      <div class="v mb-5 py-3 px-5 rounded-full" style="background:#E8EDF5"><span class="t text-sm font-medium" style="color:#7B9BC9">Start Time: 9:22 AM</span></div>
+      <div class="v mb-5 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#E8EDF5"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#7B9BC9">Left side sore, less than usual</span></div>
+      <div class="v px-12 py-8 rounded-card-lg mb-8" style="background:#E8EDF5"><span class="t text-timer-xl text-center font-bold tracking-tight" style="color:#7B9BC9">18:40</span></div>
+      <div class="v flex-row items-center mb-10"><div class="v w-3 h-3 rounded-full mr-2" style="background:#7B9BC9"></div><span class="t text-base c-secondary">Timer running</span></div>
+      <div class="v flex-row items-center gap-6"><div class="v w-16 h-16 rounded-full items-center justify-center border-2" style="border-color:#7B9BC9"><span class="t text-2xl" style="color:#7B9BC9">&#x23F8;&#xFE0E;</span></div><div class="v w-touch-xl h-touch-xl rounded-full items-center justify-center" style="background:#7B9BC9"><span class="t text-3xl c-white">&#x23F9;&#xFE0E;</span></div></div>
+      <span class="t text-sm c-tertiary mt-3">Tap to stop</span>
+      <div class="v" style="margin-top:26px;padding:8px 12px"><span class="t text-sm c-tertiary">✕ Discard timer</span></div>
+    </div></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: unchanged colors, as in the app.</div>
+</div>
+<div class="fig">
+<div class="label new">4c · Pumping amount step, note carried over <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6">
+      <div class="v items-center w-full">
+        <div class="v w-20 h-20 rounded-full items-center justify-center mb-6" style="background:#E8EDF5"><span class="t text-4xl">🫙</span></div>
+        <span class="t text-2xl font-bold c-primary mb-2">How much did you pump?</span>
+        <span class="t text-base c-secondary mb-8 text-center">Enter the volume pumped</span>
+        <div class="v mb-4">
+          <div class="v flex-row rounded-pill p-1" style="background:#E8EDF5">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#7B9BC9">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#7B9BC9"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v flex-row items-center rounded-card-lg px-4 py-3 mb-4 w-full max-w-250" style="background:#E8EDF5">
+          <span class="t flex-1 text-3xl font-semibold text-center" style="color:#5A7AA8">90</span>
+          <span class="t text-lg font-medium ml-2" style="color:#7B9BC9">ml</span>
+        </div>
+        <span class="t text-sm c-secondary mb-2">Quick Amounts</span>
+        <div class="v flex-row flex-wrap gap-2 justify-center mb-6"><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">30</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">60</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">90</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">120</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">150</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">180</span></div></div>
+        <div class="v items-center mb-6"><span class="t text-sm c-secondary">90 ml = 3.0 oz</span></div>
+        <div class="v mb-6 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#E8EDF5"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#7B9BC9">Left side sore, less than usual</span></div>
+        <div class="v flex-row gap-4 w-full">
+          <div class="v flex-1 py-4 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">Cancel</span></div>
+          <div class="v flex-1 py-4 rounded-button-lg items-center" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">Save</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>Also shown on the amount step</b>, as the same row between the amount preview and Cancel / Save, because a pumping note is often about the result ("less than usual"), which is only known now. It shows the note typed during the run, or "Add note", and opens the same field. Caveat: this step has no ScrollView or keyboard avoiding today, and the amount field's number pad already covers Cancel / Save. If the note can be opened here, the step needs a ScrollView with keyboard avoiding so the field stays above the keyboard. Drawn after tapping 90 (which hides the number pad).</div>
+</div>
+<div class="fig">
+<div class="label dk-l">4c · Pumping amount step, note carried over <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Pumping</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl emo">⚙️</span></div>
+      </div>
+    </div>
+    <div class="v flex-1 items-center justify-center px-6">
+      <div class="v items-center w-full">
+        <div class="v w-20 h-20 rounded-full items-center justify-center mb-6" style="background:#E8EDF5"><span class="t text-4xl">🫙</span></div>
+        <span class="t text-2xl font-bold c-primary mb-2">How much did you pump?</span>
+        <span class="t text-base c-secondary mb-8 text-center">Enter the volume pumped</span>
+        <div class="v mb-4">
+          <div class="v flex-row rounded-pill p-1" style="background:#E8EDF5">
+            <div class="v px-3 py-1 rounded-pill"><span class="t text-sm font-semibold" style="color:#7B9BC9">oz</span></div>
+            <div class="v px-3 py-1 rounded-pill" style="background:#7B9BC9"><span class="t text-sm font-semibold" style="color:#fff">ml</span></div>
+          </div>
+        </div>
+        <div class="v flex-row items-center rounded-card-lg px-4 py-3 mb-4 w-full max-w-250" style="background:#E8EDF5">
+          <span class="t flex-1 text-3xl font-semibold text-center" style="color:#5A7AA8">90</span>
+          <span class="t text-lg font-medium ml-2" style="color:#7B9BC9">ml</span>
+        </div>
+        <span class="t text-sm c-secondary mb-2">Quick Amounts</span>
+        <div class="v flex-row flex-wrap gap-2 justify-center mb-6"><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">30</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">60</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">90</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">120</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">150</span></div><div class="v min-w-56 py-2 px-3 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">180</span></div></div>
+        <div class="v items-center mb-6"><span class="t text-sm c-secondary">90 ml = 3.0 oz</span></div>
+        <div class="v mb-6 py-3 px-5 rounded-full flex-row items-center max-w-full newmark" style="background:#E8EDF5"><span class="t text-sm mr-2 emo">📝</span><span class="t text-sm font-medium one-line" style="flex-shrink:1;min-width:0;color:#7B9BC9">Left side sore, less than usual</span></div>
+        <div class="v flex-row gap-4 w-full">
+          <div class="v flex-1 py-4 rounded-button-lg items-center" style="background:#E8EDF5"><span class="t text-base font-semibold" style="color:#7B9BC9">Cancel</span></div>
+          <div class="v flex-1 py-4 rounded-button-lg items-center" style="background:#7B9BC9"><span class="t text-base font-semibold c-white">Save</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: unchanged colors, as in the app.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>5. Diaper quick log</h2>
+<div class="row">
+<div class="fig">
+<div class="label cur">5a · Log Diaper Change, Wet picked <span class="tag cur">Today</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Log Diaper Change</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch"></div>
+      </div>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <div class="v items-center mb-6"><div class="v w-24 h-24 rounded-full items-center justify-center" style="background:#EFE7E2"><span class="t text-5xl">🚼</span></div></div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#E0A099;background:#EFE7E2"><span class="t text-3xl mr-4">💧</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Wet</span><span class="t text-sm c-secondary">Wet only - no solid waste</span></div><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#E0A099"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dirty</span><span class="t text-sm c-secondary">Dirty - solid waste present</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Mixed</span><span class="t text-sm c-secondary">Both wet and dirty</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">✨</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dry</span><span class="t text-sm c-secondary">Clean check - no changes needed</span></div></div></div>
+
+        <div class="v py-3 px-6 rounded-button-lg self-center mb-6" style="background:#EFE7E2"><span class="t text-lg font-semibold" style="color:#B8706A">Log Past Diaper</span></div>
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#B8706A"><span class="t" style="color:#fff;font-size:20px;font-weight:700">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">From <code>app/diaper/index.tsx</code>. The screen already has a <code>KeyboardAvoidingView</code> and a <code>ScrollView</code>, but no text field. Log Diaper is pinned below the list.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">5a · Log Diaper Change, Wet picked <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Log Diaper Change</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch"></div>
+      </div>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <div class="v items-center mb-6"><div class="v w-24 h-24 rounded-full items-center justify-center" style="background:#322E2B"><span class="t text-5xl">🚼</span></div></div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#EAB8B2;background:#322E2B"><span class="t text-3xl mr-4">💧</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Wet</span><span class="t text-sm c-secondary">Wet only - no solid waste</span></div><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#EAB8B2"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dirty</span><span class="t text-sm c-secondary">Dirty - solid waste present</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Mixed</span><span class="t text-sm c-secondary">Both wet and dirty</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">✨</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dry</span><span class="t text-sm c-secondary">Clean check - no changes needed</span></div></div></div>
+
+        <div class="v py-3 px-6 rounded-button-lg self-center mb-6" style="background:#322E2B"><span class="t text-lg font-semibold" style="color:#EAB8B2">Log Past Diaper</span></div>
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#7A4A44"><span class="t" style="color:#fff;font-size:20px;font-weight:700">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: selected border #EAB8B2 on <code>cardElevated</code> #322E2B, Log Diaper in <code>buttonDark</code> #7A4A44.</div>
+</div>
+<div class="fig">
+<div class="label new">5b · Log Diaper Change, with Notes <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Log Diaper Change</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch"></div>
+      </div>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <div class="v items-center mb-6"><div class="v w-24 h-24 rounded-full items-center justify-center" style="background:#EFE7E2"><span class="t text-5xl">🚼</span></div></div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#E0A099;background:#EFE7E2"><span class="t text-3xl mr-4">💧</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Wet</span><span class="t text-sm c-secondary">Wet only - no solid waste</span></div><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#E0A099"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dirty</span><span class="t text-sm c-secondary">Dirty - solid waste present</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Mixed</span><span class="t text-sm c-secondary">Both wet and dirty</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">✨</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dry</span><span class="t text-sm c-secondary">Clean check - no changes needed</span></div></div></div>
+        <div class="v mb-6 newmark"><span class="t text-base font-semibold c-primary mb-3">Notes</span><div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:80px"><span class="t text-base ph">Add notes (optional)</span></div></div>
+        <div class="v py-3 px-6 rounded-button-lg self-center mb-6" style="background:#EFE7E2"><span class="t text-lg font-semibold" style="color:#B8706A">Log Past Diaper</span></div>
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#B8706A"><span class="t" style="color:#fff;font-size:20px;font-weight:700">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>Placement:</b> the standard Notes block (label <code>diaper.notes</code>, placeholder <code>diaper.notesPlaceholder</code>, both already in <code>en.json</code>) goes after the type list, and after the color grid when Dirty or Mixed is picked. It comes before Log Past Diaper, because that link leaves the screen and the note belongs to this entry. At 390×844 the field is fully visible and the link scrolls just below. The existing <code>KeyboardAvoidingView</code> keeps Log Diaper above the keyboard; the ScrollView needs <code>keyboardShouldPersistTaps="handled"</code>, like the other note screens.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">5b · Log Diaper Change, with Notes <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v"><div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div></div>
+      <div class="v flex-row items-center w-full px-4">
+        <div class="v w-touch h-touch items-center justify-center rounded-full"><span class="t text-xl c-secondary" style="opacity:.45">×</span></div>
+        <div class="v flex-1 items-center">
+          <span class="t text-lg font-semibold c-primary">Log Diaper Change</span>
+          <span class="t text-sm c-secondary">Sofija</span>
+        </div>
+        <div class="v w-touch"></div>
+      </div>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <div class="v items-center mb-6"><div class="v w-24 h-24 rounded-full items-center justify-center" style="background:#322E2B"><span class="t text-5xl">🚼</span></div></div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#EAB8B2;background:#322E2B"><span class="t text-3xl mr-4">💧</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Wet</span><span class="t text-sm c-secondary">Wet only - no solid waste</span></div><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#EAB8B2"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dirty</span><span class="t text-sm c-secondary">Dirty - solid waste present</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Mixed</span><span class="t text-sm c-secondary">Both wet and dirty</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">✨</span><div class="v flex-1"><span class="t text-base font-medium c-primary">Dry</span><span class="t text-sm c-secondary">Clean check - no changes needed</span></div></div></div>
+        <div class="v mb-6 newmark"><span class="t text-base font-semibold c-primary mb-3">Notes</span><div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:80px"><span class="t text-base ph">Add notes (optional)</span></div></div>
+        <div class="v py-3 px-6 rounded-button-lg self-center mb-6" style="background:#322E2B"><span class="t text-lg font-semibold" style="color:#EAB8B2">Log Past Diaper</span></div>
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#7A4A44"><span class="t" style="color:#fff;font-size:20px;font-weight:700">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: field in #1A1918 with the gray placeholder, as on the other note screens.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>6. Diaper Log past</h2>
+<div class="row">
+<div class="fig">
+<div class="label cur">6a · Log Past Diaper, Wet picked <span class="tag cur">Today</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div>
+      <span class="t text-lg font-semibold c-primary">Log Past Diaper</span>
+      <span class="t text-sm c-secondary">Sofija</span>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <span class="t text-base font-medium c-primary mb-3">Change Time</span>
+        <div class="v flex-row gap-3 mb-6">
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#FBF0EE"><span class="t text-base" style="color:#A1524A">Mon, Nov 23, 26</span><span class="t emo" style="color:#E0A099">📅</span></div>
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#FBF0EE"><span class="t text-base" style="color:#A1524A">9:41 AM</span><span class="t emo" style="color:#E0A099">🕐</span></div>
+        </div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#E0A099;background:#FBF0EE"><span class="t text-3xl mr-4">💧</span><span class="t text-base font-medium flex-1" style="color:#A1524A">Wet</span><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#E0A099"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><span class="t text-base font-medium flex-1 c-primary">Dirty</span></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><span class="t text-base font-medium flex-1 c-primary">Mixed</span></div></div>
+
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#E0A099"><span class="t c-white text-lg font-semibold">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">From <code>app/diaper/manual.tsx</code>. It differs from the quick log: date and time on top, no picture, no descriptions, no Dry, and Log Diaper in the light accent. So it gets its own Today frame.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">6a · Log Past Diaper, Wet picked <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div>
+      <span class="t text-lg font-semibold c-primary">Log Past Diaper</span>
+      <span class="t text-sm c-secondary">Sofija</span>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <span class="t text-base font-medium c-primary mb-3">Change Time</span>
+        <div class="v flex-row gap-3 mb-6">
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#302525"><span class="t text-base" style="color:#EAB8B2">Mon, Nov 23, 26</span><span class="t emo" style="color:#EAB8B2">📅</span></div>
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#302525"><span class="t text-base" style="color:#EAB8B2">9:41 AM</span><span class="t emo" style="color:#EAB8B2">🕐</span></div>
+        </div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#EAB8B2;background:#302525"><span class="t text-3xl mr-4">💧</span><span class="t text-base font-medium flex-1" style="color:#EAB8B2">Wet</span><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#EAB8B2"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><span class="t text-base font-medium flex-1 c-primary">Dirty</span></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><span class="t text-base font-medium flex-1 c-primary">Mixed</span></div></div>
+
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#EAB8B2"><span class="t c-white text-lg font-semibold">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: muted fill #302525, text #EAB8B2. White text on the light pink Log Diaper button is how the app draws it today.</div>
+</div>
+<div class="fig">
+<div class="label new">6b · Log Past Diaper, with Notes <span class="tag new">Proposed</span></div>
+<div class="phone">
+  <div class="sb dark"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#000" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div>
+      <span class="t text-lg font-semibold c-primary">Log Past Diaper</span>
+      <span class="t text-sm c-secondary">Sofija</span>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <span class="t text-base font-medium c-primary mb-3">Change Time</span>
+        <div class="v flex-row gap-3 mb-6">
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#FBF0EE"><span class="t text-base" style="color:#A1524A">Mon, Nov 23, 26</span><span class="t emo" style="color:#E0A099">📅</span></div>
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#FBF0EE"><span class="t text-base" style="color:#A1524A">9:41 AM</span><span class="t emo" style="color:#E0A099">🕐</span></div>
+        </div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#E0A099;background:#FBF0EE"><span class="t text-3xl mr-4">💧</span><span class="t text-base font-medium flex-1" style="color:#A1524A">Wet</span><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#E0A099"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><span class="t text-base font-medium flex-1 c-primary">Dirty</span></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><span class="t text-base font-medium flex-1 c-primary">Mixed</span></div></div>
+        <div class="v mb-6 newmark"><span class="t text-base font-semibold c-primary mb-3">Notes</span><div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:80px"><span class="t text-base ph">Add notes (optional)</span></div></div>
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#E0A099"><span class="t c-white text-lg font-semibold">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap"><b>Placement:</b> the same Notes block as the last item in the scroll, after the type list (and the color grid for Dirty or Mixed), as on Log Past Sleep. It fits with room to spare. The screen already has a <code>KeyboardAvoidingView</code>, and tapping the header hides the keyboard.</div>
+</div>
+<div class="fig">
+<div class="label dk-l">6b · Log Past Diaper, with Notes <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
+<div class="phone dk">
+  <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" fill="#fff" fill-opacity=".4"/></svg></span></div>
+  <div class="parent"></div>
+  <div class="sheet">
+    <div class="v items-center pt-2 pb-3">
+      <div class="v w-9 h-1 rounded-full bg-gray-300 mb-3"></div>
+      <span class="t text-lg font-semibold c-primary">Log Past Diaper</span>
+      <span class="t text-sm c-secondary">Sofija</span>
+    </div>
+    <div class="scroll"><div class="v px-6 pb-6">
+        <span class="t text-base font-medium c-primary mb-3">Change Time</span>
+        <div class="v flex-row gap-3 mb-6">
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#302525"><span class="t text-base" style="color:#EAB8B2">Mon, Nov 23, 26</span><span class="t emo" style="color:#EAB8B2">📅</span></div>
+          <div class="v flex-1 flex-row items-center justify-between rounded-card-lg px-4 py-3" style="background:#302525"><span class="t text-base" style="color:#EAB8B2">9:41 AM</span><span class="t emo" style="color:#EAB8B2">🕐</span></div>
+        </div>
+        <span class="t text-base font-medium c-primary mb-3">What type of diaper?</span>
+        <div class="v gap-3 mb-6"><div class="v flex-row items-center p-4 rounded-card-lg border-2" style="border-color:#EAB8B2;background:#302525"><span class="t text-3xl mr-4">💧</span><span class="t text-base font-medium flex-1" style="color:#EAB8B2">Wet</span><div class="v w-6 h-6 rounded-full items-center justify-center" style="background:#EAB8B2"><span class="t c-white text-sm">✓</span></div></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💩</span><span class="t text-base font-medium flex-1 c-primary">Dirty</span></div><div class="v flex-row items-center p-4 rounded-card-lg border border-border"><span class="t text-3xl mr-4">💧💩</span><span class="t text-base font-medium flex-1 c-primary">Mixed</span></div></div>
+        <div class="v mb-6 newmark"><span class="t text-base font-semibold c-primary mb-3">Notes</span><div class="v rounded-card-lg px-4 py-3 bg-surface-secondary" style="min-height:80px"><span class="t text-base ph">Add notes (optional)</span></div></div>
+    </div></div>
+    <div class="v px-6 pb-6">
+      <div class="v w-full py-4 rounded-button-lg items-center justify-center" style="background:#EAB8B2"><span class="t c-white text-lg font-semibold">Log Diaper</span></div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="cap">Dark: same block in dark.</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<h2>7. Where the note is saved</h2>
+<div class="textbox">
+<table>
+<tr><th>Entry</th><th>Saved entry on the phone (AsyncStorage)</th><th>Supabase column</th><th>Running timer on the phone</th><th>Running timer on the server</th></tr>
+<tr><td>Breastfeed</td><td><code>notes?: string</code> in <code>src/services/feeding-storage.ts</code></td><td><code>feedings.notes TEXT</code></td><td><code>@active_feeding_timer:&lt;baby&gt;</code> (per user)</td><td rowspan="4">One row per baby and timer type in <code>active_timers</code>; the timer details are in <code>timer_data</code> (a JSON field). Created by the <code>acquire_timer_lock</code> function, changed by <code>updateTimerData</code> (replaces the whole JSON; used for side changes) and <code>toggle_timer_pause</code> (merges keys). Since migration 066 any household member may update it.</td></tr>
+<tr><td>Sleep</td><td><code>notes?: string</code> in <code>sleep-storage.ts</code></td><td><code>sleep_sessions.notes TEXT</code></td><td><code>@active_sleep_timer:&lt;baby&gt;</code></td></tr>
+<tr><td>Tummy time</td><td><code>notes?: string</code> in <code>tummyTime-storage.ts</code></td><td><code>tummy_time_sessions.notes TEXT</code></td><td><code>@active_tummyTime_timer:&lt;baby&gt;</code></td></tr>
+<tr><td>Pumping</td><td><code>notes?: string</code> in <code>pumping-storage.ts</code></td><td><code>pumping_sessions.notes TEXT</code></td><td><code>@active_pumping_timer:&lt;baby&gt;</code></td></tr>
+<tr><td>Diaper</td><td><code>notes?: string</code> in <code>diaper-storage.ts</code>; synced by <code>activity-sync-service.ts</code></td><td><b><code>diapers.notes TEXT</code></b> (confirmed, <code>001_initial_schema.sql</code>)</td><td colspan="2">No timer</td></tr>
+</table>
+<p class="note">All five tables have had a <code>notes</code> column since migration 001, and every edit screen (<code>app/edit/{feeding,sleep,tummyTime,pumping,diaper}.tsx</code>) already edits it. No timer stop path writes notes today. Stops build the entry from the timer state (<code>adapter.buildRecord</code>). A stop from another phone (<code>stopRemoteTimerLifecycle</code>) builds it from the server row's <code>timer_data</code>.</p>
+<table style="margin-top:14px">
+<tr><th>What happens to a note typed while running</th><th>(a) Kept only on this phone until Stop</th><th>(b) Also carried in the server row's <code>timer_data</code></th></tr>
+<tr><td>Leave the screen and reopen it while running</td><td>Kept, if the note is stored with the phone's running-timer state (context plus AsyncStorage), not in the screen's own state</td><td>Kept</td></tr>
+<tr><td>App killed mid-timer</td><td>Kept, once saved to AsyncStorage (save on Done and when the field loses focus)</td><td>Kept; on restart the timer is rebuilt from the server row too</td></tr>
+<tr><td>Another caregiver's phone stops the timer</td><td><b>Lost.</b> Their phone saves the entry without it, and this phone clears its timer when the server row goes away</td><td><b>Saved.</b> Their phone reads the note from <code>timer_data</code> and puts it on the entry</td></tr>
+<tr><td>Other household phones while running</td><td>Can't see it</td><td>See it and can edit it (row 1d)</td></tr>
+<tr><td>Timer discarded</td><td>Gone with the timer</td><td>Gone with the timer</td></tr>
+<tr><td>Feed or pump under 60 s</td><td colspan="2">Gone: these short sessions are thrown away on stop (<code>discardsShortSessions</code>) along with the note</td></tr>
+</table>
+<ul style="margin-top:12px">
+<li><b>Decided: (a), the note stays on this phone until Stop.</b> Reason: it needs no server or database change. Known limit, accepted: if another caregiver's phone stops the timer, the note typed on this phone is lost.</li>
+<li>Not chosen, (b): carrying the note in <code>timer_data</code> would let any phone that stops the timer save it, but needs a new server function that merges only the note key and can be wiped by older app versions. It can be added later.</li>
+</ul>
+</div>
+
+<h2>8. New strings</h2>
+<div class="textbox">
+<table>
+<tr><th>Key</th><th>English</th><th>Used for</th></tr>
+<tr><td><code>common.addNote</code></td><td>Add note</td><td>Collapsed row on the four running timers and the pumping amount step</td></tr>
+<tr><td><code>common.editNote</code></td><td>Edit note</td><td>Screen reader label for the row once it shows a note</td></tr>
+<tr><td><code>pumping.notesPlaceholder</code></td><td>Add notes (optional)</td><td>Pumping field placeholder; feeding, sleep, tummy time and diaper already have one</td></tr>
+</table>
+<p class="note">Reused as is: <code>common.notes</code> ("Notes") as the field label on the timers, <code>common.done</code>, <code>sleep/feeding/tummyTime.notesPlaceholder</code>, and <code>diaper.notes</code> / <code>diaper.notesPlaceholder</code> (the diaper edit screen already uses the placeholder). All ten locale files need the three new keys. Found while reading: the Bottle form's notes label reads <code>{t("feeding.duration")} / Notes</code> (it shows "Duration / Notes") and the Solids label is a hard-coded English "Notes".</p>
+<p class="note">Space check: with the sleep screen's morning question card showing (<code>mt-5</code> under the timer), the open note field plus that card could overflow 844pt. That screen would then need a ScrollView. Not drawn.</p>
+</div>
+
+</div></body></html>

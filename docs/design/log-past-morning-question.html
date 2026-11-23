@@ -188,7 +188,7 @@ h2 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin-
 <body><div class="wrap">
 
 <h1>Log past sleep: ask "First nap or back to sleep?" for morning sleeps</h1>
-<p class="lead">From a parent's feedback: with a 7:00–20:00 day, a sleep logged through <b>Log past</b> from 5:55 to 8:21 was saved as a <b>nap</b>, because 81 minutes fall after 7:00 and only 65 before. The screen never asked. The proposal: when a logged sleep <b>starts in the morning window</b> (from 3 h 3 min before day start up to day start), tapping <b>Log Sleep</b> swaps the button for the existing morning question card, and <b>tapping an answer saves</b>. "Today" frames are rebuilt from <code>app/sleep/manual.tsx</code> with the same rules as <code>feedback-fixes.html</code> (rem = 14px, colors from <code>ACTIVITY.sleep</code>, English from <code>en.json</code>, iOS page sheet 390×844, dark twin on the right). The card is <code>MorningSleepConfirmation</code> as it is drawn on the home sleep card today, unchanged. <span style="outline:2px dashed #E08A00;outline-offset:2px">Dashed orange outlines</span> mark what changes and are not part of the design.</p>
+<p class="lead">From a parent's feedback: with a 7:00–20:00 day, a sleep logged through <b>Log past</b> from 5:55 to 8:21 was saved as a <b>nap</b>, because 81 minutes fall after 7:00 and only 65 before. The screen never asked. The proposal: when a logged sleep <b>starts in the morning window</b> (from 3 h 3 min before day start up to day start) <b>and ends after day start</b>, tapping <b>Log Sleep</b> swaps the button for the existing morning question card, and <b>tapping an answer saves</b>. "Today" frames are rebuilt from <code>app/sleep/manual.tsx</code> with the same rules as <code>feedback-fixes.html</code> (rem = 14px, colors from <code>ACTIVITY.sleep</code>, English from <code>en.json</code>, iOS page sheet 390×844, dark twin on the right). The card is <code>MorningSleepConfirmation</code> as it is drawn on the home sleep card today, unchanged. <span style="outline:2px dashed #E08A00;outline-offset:2px">Dashed orange outlines</span> mark what changes and are not part of the design.</p>
 
 <!-- ================================================================== -->
 <h2>A. Today: the sleep is filled in, nothing asks</h2>
@@ -332,7 +332,7 @@ h2 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin-
   </div>
   <div class="home"></div>
 </div>
-<div class="cap">The pinned button is swapped for the morning question card, in the same spot. <b>First nap</b> saves it as a nap. <b>Back to sleep</b> saves it as night sleep. Either tap saves and closes the screen, like Log Sleep does today. The minutes before and after 7:00 don't matter. While saving, both buttons dim. If the parent changes the start or end time while the card shows, the card goes away and <b>Log Sleep</b> comes back. Pulling the sheet down saves nothing, as today.</div>
+<div class="cap">The pinned button is swapped for the morning question card, in the same spot. <b>First nap</b> saves it as a nap. <b>Back to sleep</b> saves it as night sleep. Either tap saves and closes the screen, like Log Sleep does today. How many minutes fall before and after 7:00 doesn't matter. While saving, both buttons dim. If the parent changes the start or end time while the card shows, the card goes away and <b>Log Sleep</b> comes back. Pulling the sheet down saves nothing, as today.</div>
 </div>
 <div class="fig">
 <div class="label dk-l">B · Same sleep, after tapping Log Sleep <span class="tag" style="background:#2A2725;color:#F5F2F0">Dark</span></div>
@@ -390,12 +390,13 @@ h2 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin-
 <h2>C. Which sleeps get the question</h2>
 <div class="textbox">
 <table>
-<tr><th>Sleep starts (day start 7:00)</th><th>What happens on Log Sleep</th><th>Saved as</th></tr>
-<tr><td>Before 3:57 (for example 2:30)</td><td>Saves straight away, as today</td><td>Picked by minutes on each side, as today</td></tr>
-<tr><td><b>3:57 up to 6:59</b> (for example 5:55)</td><td><b>Question card replaces the button</b></td><td><b>The parent's answer:</b> First nap = nap, Back to sleep = night</td></tr>
-<tr><td>7:00 or later (for example 13:00, 18:30)</td><td>Saves straight away, as today</td><td>Picked by minutes on each side, as today</td></tr>
+<tr><th>Sleep (day start 7:00)</th><th>What happens on Log Sleep</th><th>Saved as</th></tr>
+<tr><td>Starts before 3:57 (for example 2:30–7:30)</td><td>Saves straight away, as today</td><td>Picked by minutes on each side, as today</td></tr>
+<tr><td><b>Starts 3:57–6:59 and ends after 7:00</b> (for example 5:55–8:21)</td><td><b>Question card replaces the button</b></td><td><b>The parent's answer:</b> First nap = nap, Back to sleep = night</td></tr>
+<tr><td>Starts 3:57–6:59 and ends at 7:00 or earlier (for example 5:00–6:30)</td><td>Saves straight away, as today</td><td>Night (every minute is before 7:00)</td></tr>
+<tr><td>Starts 7:00 or later (for example 13:00, 18:30)</td><td>Saves straight away, as today</td><td>Picked by minutes on each side, as today</td></tr>
 </table>
-<p class="note">The window moves with the baby's day start: it always runs from 3 h 3 min before day start up to day start. How long the sleep runs, whether a night sleep is logged, and how long the baby was awake before it do not matter.</p>
+<p class="note">The window moves with the baby's day start: the start must fall from 3 h 3 min before day start up to one minute before it, and the end must be later than day start (a sleep ending exactly at day start does not ask). Whether a night sleep is logged and how long the baby was awake before do not matter.</p>
 </div>
 
 </div></body></html>
