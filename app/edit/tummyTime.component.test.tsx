@@ -41,7 +41,7 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ id: "tummy-1" }),
 }));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock("expo-router/react-navigation", () => ({
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: jest.fn(),
 }));
@@ -348,7 +348,7 @@ describe("EditTummyTimeScreen start and duration editing", () => {
     ];
     const screen = await renderInitialized();
 
-    const preventRemove = jest.requireMock("@react-navigation/native")
+    const preventRemove = jest.requireMock("expo-router/react-navigation")
       .usePreventRemove as jest.Mock;
     const lastCall =
       preventRemove.mock.calls[preventRemove.mock.calls.length - 1];

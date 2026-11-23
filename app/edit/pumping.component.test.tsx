@@ -1,7 +1,7 @@
 import React from "react";
 import { Alert } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { usePreventRemove } from "@react-navigation/native";
+import { usePreventRemove } from "expo-router/react-navigation";
 import { clearStaleSidesOnTimeEdit, type StoredPumpingEntry } from "@/services/pumping-storage";
 import EditPumpingScreen from "./pumping";
 
@@ -42,7 +42,7 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ id: "pumping-1" }),
 }));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock("expo-router/react-navigation", () => ({
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: jest.fn(),
 }));
