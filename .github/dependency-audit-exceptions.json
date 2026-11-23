@@ -1,3 +1,19 @@
 {
-  "exceptions": []
+  "exceptions": [
+    {
+      "advisory": "GHSA-qr28-fpjm-wq7f",
+      "package": "decode-uri-component",
+      "dependencyPaths": [
+        "node_modules/decode-uri-component"
+      ],
+      "exposure": "The only caller is query-string inside expo-router, which decodes the query string of links opened in the app; the app has no direct decode-uri-component import. A crafted link with a very long run of percent-encoded characters can make the app unresponsive while it parses that link. The impact is limited to the device that opens the link: no data is disclosed and no code runs.",
+      "reason": "No compatible remediation exists. The patched 0.5.1 release is ESM-only and cannot replace the CommonJS 0.2.x line that query-string 7 requires, and npm offers only the major Expo Router 58 upgrade. Owner approved temporary risk acceptance on 2026-11-23; remove this entry with the Expo SDK 58 upgrade.",
+      "upstream": "https://github.com/advisories/GHSA-qr28-fpjm-wq7f",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-01-31",
+      "allowedDependents": [
+        "query-string"
+      ]
+    }
+  ]
 }
