@@ -1165,6 +1165,10 @@ async function main() {
     console.error(
       `\nHousehold timer suite failed: ${error instanceof Error ? error.message : String(error)}`
     );
+    if (error instanceof Error && error.cause) {
+      console.error(`Cause: ${String(error.cause)}`);
+      console.error(error.stack);
+    }
     collectDiagnostics(status);
   } finally {
     await cleanup();

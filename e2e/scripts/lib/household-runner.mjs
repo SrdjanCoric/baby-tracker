@@ -197,6 +197,18 @@ export function assertLocalEndpoint(value, label) {
   }
 }
 
+// The runner blocks the event loop while Maestro runs, so a pooled
+// connection can be closed by the server without Node noticing. The next
+// request on that socket fails once; a fresh connection succeeds.
+export async function fetchWithStaleSocketRetry(fetchImpl, url, init) {
+  try {
+    return await fetchImpl(url, init);
+  } catch (error) {
+    if (error?.cause?.code !== "UND_ERR_SOCKET") throw error;
+    return await fetchImpl(url, init);
+  }
+}
+
 async function readSuccessfulJson(response, label) {
   const body = await response.text();
   if (!response.ok) {
@@ -217,7 +229,8 @@ export async function authenticateLocalCaregiver({
   fetchImpl = fetch,
 }) {
   assertLocalEndpoint(apiUrl, "Supabase API");
-  const response = await fetchImpl(
+  const response = await fetchWithStaleSocketRetry(
+    fetchImpl,
     `${apiUrl}/auth/v1/token?grant_type=password`,
     {
       method: "POST",
@@ -244,7 +257,8 @@ export async function fetchWidgetActivitySnapshot({
   fetchImpl = fetch,
 }) {
   assertLocalEndpoint(apiUrl, "Supabase API");
-  const response = await fetchImpl(
+  const response = await fetchWithStaleSocketRetry(
+    fetchImpl,
     `${apiUrl}/rest/v1/rpc/get_baby_activity_snapshot`,
     {
       method: "POST",
