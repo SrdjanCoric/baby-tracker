@@ -7,11 +7,6 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "sofibaby",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F5A472"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sofibaby.app",
@@ -112,6 +107,17 @@
           "note": "Auth token comes from the SENTRY_AUTH_TOKEN env var on EAS. DSN comes from EXPO_PUBLIC_SENTRY_DSN."
         }
       ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F5A472",
+          "ios": {
+            "enableFullScreenImage_legacy": true
+          }
+        }
+      ],
       "expo-router",
       "expo-apple-authentication",
       [
@@ -145,7 +151,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "static"
+            "useFrameworks": "static",
+            "enableSceneSupport": true
           }
         }
       ]
