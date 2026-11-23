@@ -94,6 +94,7 @@
     "plugins": [
       "./plugins/with-import-storage",
       "./plugins/with-16kb-pages",
+      "./plugins/with-optional-android-hardware",
       "./plugins/with-live-activity-controller",
       "./plugins/with-shared-supabase-session",
       "./plugins/with-switch-event-emitter-guard",
