@@ -32,7 +32,7 @@ const IOS_NOTIFICATION_LIMIT = 64;
 
 type NotificationRequest = {
   identifier: string;
-  content: { title: string | null; body: string | null; data: Record<string, unknown> };
+  content: { title: string | null; body: string | null; data?: Record<string, unknown> };
   trigger: unknown;
 };
 

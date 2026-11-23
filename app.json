@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "scheme": "sofibaby",
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -60,7 +59,6 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F5A472"
       },
-      "edgeToEdgeEnabled": false,
       "package": "com.sofibaby.app",
       "googleServicesFile": "./google-services.json",
       "intentFilters": [
