@@ -65,7 +65,7 @@ describe("store review cadence", () => {
     storage.set(
       PROMPT_HISTORY_KEY,
       JSON.stringify(
-        [366, 130, 70].map((daysAgo) =>
+        [366, 230, 100].map((daysAgo) =>
           new Date(NOW.getTime() - daysAgo * DAY_MS).toISOString()
         )
       )
@@ -74,17 +74,22 @@ describe("store review cadence", () => {
     await expect(shouldRequestReview(100)).resolves.toBe(true);
   });
 
-  it("refuses a prompt within 60 days of the newest history entry", async () => {
+  it.each([
+    ["refuses a second prompt 29 days after the first", [29], false],
+    ["allows a second prompt 30 days after the first", [30], true],
+    ["refuses a third prompt 89 days after the second", [120, 89], false],
+    ["allows a third prompt 90 days after the second", [120, 90], true],
+  ])("%s", async (_description, daysAgoList, expected) => {
     storage.set(
       PROMPT_HISTORY_KEY,
       JSON.stringify(
-        [90, 30].map((daysAgo) =>
+        daysAgoList.map((daysAgo) =>
           new Date(NOW.getTime() - daysAgo * DAY_MS).toISOString()
         )
       )
     );
 
-    await expect(shouldRequestReview(100)).resolves.toBe(false);
+    await expect(shouldRequestReview(100)).resolves.toBe(expected);
   });
 
   it("honors a recent prompt when another history timestamp is invalid", async () => {
@@ -150,7 +155,7 @@ describe("store review cadence", () => {
 
   it("migrates a legacy last prompt and preserves its cooldown", async () => {
     const legacyLastPrompt = new Date(
-      NOW.getTime() - 30 * DAY_MS
+      NOW.getTime() - 20 * DAY_MS
     ).toISOString();
     storage.set(LEGACY_LAST_PROMPT_KEY, legacyLastPrompt);
     storage.set(LEGACY_PROMPT_COUNT_KEY, "3");

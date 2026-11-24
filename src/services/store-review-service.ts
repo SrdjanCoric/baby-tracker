@@ -8,7 +8,9 @@ const PROMPT_HISTORY_KEY = "@store_review:prompt_history";
 
 const MIN_ACTIVITY_COUNT = 100;
 const MIN_DAYS_SINCE_FIRST_USE = 7;
-const COOLDOWN_DAYS = 60;
+// Days to wait after the latest prompt: a month after the first one, then three months.
+const DAYS_AFTER_FIRST_PROMPT = 30;
+const DAYS_AFTER_LATER_PROMPTS = 90;
 const MAX_PROMPTS_PER_YEAR = 3;
 const DAY_START_HOUR = 10;
 const DAY_END_HOUR = 18;
@@ -98,6 +100,10 @@ export async function shouldRequestReview(
   const yearlyPromptCount = validPromptTimes.filter(
     (timestamp) => timestamp >= Date.now() - YEAR_WINDOW_MS
   ).length;
+  const waitDays =
+    validPromptTimes.length <= 1
+      ? DAYS_AFTER_FIRST_PROMPT
+      : DAYS_AFTER_LATER_PROMPTS;
   if (yearlyPromptCount >= MAX_PROMPTS_PER_YEAR) return false;
 
   const firstUseStr = await AsyncStorage.getItem(FIRST_USE_KEY);
@@ -110,7 +116,7 @@ export async function shouldRequestReview(
   if (Number.isFinite(latestPromptTime)) {
     const daysSinceLastPrompt =
       (Date.now() - latestPromptTime) / (1000 * 60 * 60 * 24);
-    if (daysSinceLastPrompt < COOLDOWN_DAYS) return false;
+    if (daysSinceLastPrompt < waitDays) return false;
   }
 
   return true;
