@@ -3,6 +3,7 @@ import {
   isValidThemePreference,
   isValidThemeMode,
   resolveThemeMode,
+  toNativeColorScheme,
 } from "./theme";
 
 describe("theme utilities", () => {
@@ -74,6 +75,18 @@ describe("theme utilities", () => {
 
     it("should return 'light' when preference is 'system' and system theme is undefined", () => {
       expect(resolveThemeMode("system", undefined)).toBe("light");
+    });
+  });
+
+  describe("toNativeColorScheme", () => {
+    it("passes an explicit light or dark preference through", () => {
+      expect(toNativeColorScheme("light")).toBe("light");
+      expect(toNativeColorScheme("dark")).toBe("dark");
+    });
+
+    it("maps the system preference to the string React Native accepts on Android", () => {
+      // Android's native setColorScheme takes a non-null string and crashes on null.
+      expect(toNativeColorScheme("system")).toBe("unspecified");
     });
   });
 });

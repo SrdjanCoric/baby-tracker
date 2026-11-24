@@ -20,3 +20,14 @@ export function resolveThemeMode(
   if (preference === "dark") return "dark";
   return systemColorScheme ?? "light";
 }
+
+export type NativeColorScheme = ThemeMode | "unspecified";
+
+/**
+ * The value to hand to React Native's `Appearance.setColorScheme`.
+ * "unspecified" means "follow the device". It must never be null: the Android
+ * native module declares the parameter non-null and crashes the app on null.
+ */
+export function toNativeColorScheme(preference: ThemePreference): NativeColorScheme {
+  return preference === "system" ? "unspecified" : preference;
+}
