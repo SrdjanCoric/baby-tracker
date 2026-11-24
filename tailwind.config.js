@@ -1,5 +1,10 @@
 /** @type {import('tailwindcss').Config} */
+const { platformSelect } = require("nativewind/theme");
 const { SURFACE, TEXT, ACTION, BORDER, ACTIVITY } = require("./src/constants/colors.js");
+
+// Android measures weight 600 narrower than it draws it, which drops the last word
+// of a label. Bold measures correctly, so semibold text is bold on Android.
+const SEMIBOLD = platformSelect({ android: "700", default: "600" });
 
 module.exports = {
   content: [
@@ -11,6 +16,9 @@ module.exports = {
   darkMode: "class",
   theme: {
     extend: {
+      fontWeight: {
+        semibold: SEMIBOLD,
+      },
       fontFamily: {
         sans: ['Nunito-Regular', 'System'],
         'sans-medium': ['Nunito-Medium', 'System'],
@@ -165,12 +173,12 @@ module.exports = {
       },
       fontSize: {
         "timer-xl": ["3.5rem", { lineHeight: "1", fontWeight: "700" }],
-        timer: ["3rem", { lineHeight: "1", fontWeight: "600" }],
-        "timer-sm": ["2rem", { lineHeight: "1", fontWeight: "600" }],
-        stat: ["2rem", { lineHeight: "1.2", fontWeight: "600" }],
-        "stat-sm": ["1.5rem", { lineHeight: "1.2", fontWeight: "600" }],
+        timer: ["3rem", { lineHeight: "1", fontWeight: SEMIBOLD }],
+        "timer-sm": ["2rem", { lineHeight: "1", fontWeight: SEMIBOLD }],
+        stat: ["2rem", { lineHeight: "1.2", fontWeight: SEMIBOLD }],
+        "stat-sm": ["1.5rem", { lineHeight: "1.2", fontWeight: SEMIBOLD }],
         "time-since": ["1.75rem", { lineHeight: "1.2", fontWeight: "700" }],
-        "activity-label": ["0.75rem", { lineHeight: "1", fontWeight: "600", letterSpacing: "0.05em" }],
+        "activity-label": ["0.75rem", { lineHeight: "1", fontWeight: SEMIBOLD, letterSpacing: "0.05em" }],
       },
       spacing: {
         touch: "44px",

@@ -15,6 +15,7 @@ import { SleepDailyChart } from "./SleepDailyChart";
 import { TrendChart } from "./TrendChart";
 import { MetricCard, AverageRow, NapScheduleRow } from "./MetricCard";
 import type { SleepPatternColors } from "./useSleepPatternColors";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 const PERIOD_OPTIONS = [7, 14, 30] as const;
 export type SleepSummaryPeriod = (typeof PERIOD_OPTIONS)[number];
@@ -87,7 +88,7 @@ function SleepSplitBar({
       <Text
         style={{
           fontSize: 13,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           color: colors.textSecondary,
           marginBottom: 8,
         }}
@@ -187,7 +188,7 @@ function DailyOverviewCard({
       <Text
         style={{
           fontSize: 15,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           color: colors.textPrimary,
           marginBottom: 12,
         }}
@@ -266,7 +267,7 @@ function DailyOverviewCard({
                     flex: DAILY_OVERVIEW_COLUMNS[valueIndex].flex,
                     minWidth: 0,
                     fontSize: 14,
-                    fontWeight: "600",
+                    fontWeight: SEMIBOLD_FONT_WEIGHT,
                     color: colors.textPrimary,
                     textAlign: "right",
                   }}
@@ -433,7 +434,7 @@ export function SummaryView({
           <Text
             style={{
               fontSize: 15,
-              fontWeight: "600",
+              fontWeight: SEMIBOLD_FONT_WEIGHT,
               color: colors.textPrimary,
               marginBottom: 12,
             }}
@@ -459,7 +460,7 @@ export function SummaryView({
           <Text
             style={{
               fontSize: 15,
-              fontWeight: "600",
+              fontWeight: SEMIBOLD_FONT_WEIGHT,
               color: colors.textPrimary,
               marginBottom: 12,
             }}
@@ -540,7 +541,7 @@ export function SummaryView({
         <Text
           style={{
             fontSize: 15,
-            fontWeight: "600",
+            fontWeight: SEMIBOLD_FONT_WEIGHT,
             color: colors.textPrimary,
             marginBottom: 12,
           }}
@@ -577,7 +578,7 @@ export function SummaryView({
           <Text
             style={{
               fontSize: 15,
-              fontWeight: "600",
+              fontWeight: SEMIBOLD_FONT_WEIGHT,
               color: colors.textPrimary,
               marginBottom: 12,
             }}

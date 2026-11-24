@@ -1,6 +1,7 @@
 import { View, Text } from "react-native";
 import { useColorScheme } from "nativewind";
 import { SURFACE, TEXT, SEMANTIC } from "@/constants/colors";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface HighlightCardProps {
   accentColor: string;
@@ -49,7 +50,7 @@ export function HighlightCard({
       <Text
         style={{
           fontSize: 12,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           textTransform: "uppercase",
           letterSpacing: 0.5,
           color: labelColor ?? accentColor,

@@ -20,6 +20,7 @@ import {
 import { formatDuration } from "@/utils/time";
 import type { StoredFeedingEntry } from "@/services/feeding-storage";
 import { computeNiceBottleYAxis, computeNiceYAxis } from "@/utils/chart-axis";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 function makeMinuteFormatter(t: (key: string, opts?: Record<string, unknown>) => string) {
   return (v: number): string => {
@@ -125,7 +126,7 @@ export function FeedingWeekView() {
 
       {hasBreastData && (
         <View style={{ backgroundColor: cardBg, borderRadius: 12, padding: 16 }}>
-          <Text style={{ fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary }}>
+          <Text style={{ fontSize: 12, fontWeight: SEMIBOLD_FONT_WEIGHT, textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary }}>
             {t("stats.feeding.breastfeedingChart")}
           </Text>
           <Text style={{ fontSize: 11, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary, marginTop: 2, marginBottom: 12 }}>
@@ -144,7 +145,7 @@ export function FeedingWeekView() {
 
       {hasBottleData && (
         <View style={{ backgroundColor: cardBg, borderRadius: 12, padding: 16 }}>
-          <Text style={{ fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary }}>
+          <Text style={{ fontSize: 12, fontWeight: SEMIBOLD_FONT_WEIGHT, textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary }}>
             {t("stats.feeding.bottleChart")}
           </Text>
           <Text style={{ fontSize: 11, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary, marginTop: 2, marginBottom: 12 }}>

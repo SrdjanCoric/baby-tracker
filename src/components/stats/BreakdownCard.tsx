@@ -1,6 +1,7 @@
 import { View, Text } from "react-native";
 import { useColorScheme } from "nativewind";
 import { SURFACE, TEXT, BORDER } from "@/constants/colors";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface BreakdownRow {
   color: string;
@@ -28,7 +29,7 @@ export function BreakdownCard({ title, rows }: BreakdownCardProps) {
       <Text
         style={{
           fontSize: 12,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           textTransform: "uppercase",
           letterSpacing: 0.6,
           color: textTertiary,
@@ -60,7 +61,7 @@ export function BreakdownCard({ title, rows }: BreakdownCardProps) {
           <Text style={{ flex: 1, fontSize: 14, color: textSecondary, fontWeight: "500" }}>
             {row.label}
           </Text>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: textPrimary }}>
+          <Text style={{ fontSize: 16, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary }}>
             {row.count}
           </Text>
         </View>

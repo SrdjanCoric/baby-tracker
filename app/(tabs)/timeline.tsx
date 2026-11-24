@@ -34,6 +34,7 @@ import type { ActivityType } from "@/constants/activities";
 import { formatTemperature, getFeverStatus } from "@/utils/temperature";
 import { getHealthDisplayName } from "@/utils/health-display";
 import type { ActivityRangeStatus, UtcActivityRange } from "@/services/activity-range-loader";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface TimelineEntry {
   id: string;
@@ -791,7 +792,7 @@ export default function TimelineScreen() {
               </Text>
             </View>
           </View>
-          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 20, fontWeight: "600" }}>›</Text>
+          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 20, fontWeight: SEMIBOLD_FONT_WEIGHT }}>›</Text>
         </Pressable>
       )}
 

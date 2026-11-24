@@ -15,6 +15,7 @@ import { useColorScheme } from "nativewind";
 import { useTranslation } from "react-i18next";
 import { useUnits } from "@/contexts";
 import { selectDailyTips, Tip, TipCategory } from "@/utils/tip-selector";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface TipCarouselProps {
   babyId?: string;
@@ -281,7 +282,7 @@ export function TipCarousel({ babyId, birthDate, onDismiss }: TipCarouselProps) 
               <Text
                 style={{
                   fontSize: 14,
-                  fontWeight: "600",
+                  fontWeight: SEMIBOLD_FONT_WEIGHT,
                   lineHeight: 14 * 1.55,
                   color: c.text,
                   marginBottom: 12,

@@ -17,6 +17,7 @@ import {
 } from "@/utils/statistics";
 import type { StoredDiaperEntry } from "@/services/diaper-storage";
 import { computeNiceCountYAxis } from "@/utils/chart-axis";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 export function DiapersWeekView() {
   const { t, i18n } = useTranslation();
@@ -85,7 +86,7 @@ export function DiapersWeekView() {
 
       {chartData.some((d) => d.segments.some((s) => s.value > 0)) && (
         <View style={{ backgroundColor: cardBg, borderRadius: 12, padding: 16 }}>
-          <Text style={{ fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary, marginBottom: 8 }}>
+          <Text style={{ fontSize: 12, fontWeight: SEMIBOLD_FONT_WEIGHT, textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary, marginBottom: 8 }}>
             {t("stats.diapers.dailyDiapers")}
           </Text>
           <StackedBarChartWithAxis

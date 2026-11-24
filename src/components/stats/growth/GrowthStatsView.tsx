@@ -10,6 +10,7 @@ import { calculatePercentileFromMeasurement, calculateAgeInMonths } from "@/util
 import { formatPercentile, isUnderTwoYears, getGrowthTrendArrow } from "@/utils/growth-helpers";
 import { useUnits } from "@/contexts";
 import { kgToLbs, cmToInches } from "@/utils/growth";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface MeasurementData {
   value: number;
@@ -158,7 +159,7 @@ export function GrowthStatsView() {
               backgroundColor: `${accentColor}20`,
             }}
           >
-            <Text style={{ fontSize: 12, fontWeight: "600", color: textAccent }}>
+            <Text style={{ fontSize: 12, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textAccent }}>
               {formatPercentile(data.percentile)}
             </Text>
           </View>
@@ -234,7 +235,7 @@ export function GrowthStatsView() {
       >
         <View style={{ padding: 16 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-            <Text style={{ fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5, color: textAccent }}>
+            <Text style={{ fontSize: 12, fontWeight: SEMIBOLD_FONT_WEIGHT, textTransform: "uppercase", letterSpacing: 0.5, color: textAccent }}>
               {t("stats.growth.latestMeasurements")}
             </Text>
             {measurements.latestDate && (
@@ -266,7 +267,7 @@ export function GrowthStatsView() {
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ fontSize: 14, fontWeight: "600", color: textAccent }}>
+            <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textAccent }}>
               {t("stats.growth.viewGrowthCharts")}
             </Text>
             <Text style={{ fontSize: 14, marginLeft: 6, color: textAccent }}>→</Text>

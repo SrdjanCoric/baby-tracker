@@ -22,6 +22,7 @@ import {
 import type { MilestoneCategory } from "@/constants/milestones";
 import { ACTIVITY, SURFACE, TEXT } from "@/constants/colors";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 const GOLD = ACTIVITY.milestones.accent;
 const GOLD_DARK = ACTIVITY.milestones.accentDark;
@@ -142,7 +143,7 @@ export default function MilestonesScreen() {
               <Text
                 style={{
                   fontSize: 11,
-                  fontWeight: "600",
+                  fontWeight: SEMIBOLD_FONT_WEIGHT,
                   color: isDark ? "#8A8588" : "#7A756E",
                   lineHeight: 13,
                 }}

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useColorScheme } from "nativewind";
 import { SEMANTIC, SURFACE, TEXT as TEXT_COLORS } from "@/constants/colors";
 import type { ActivityRangeStatus } from "@/services/activity-range-loader";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface ActivityRangeBoundaryProps {
   status: ActivityRangeStatus;
@@ -50,7 +51,7 @@ export function ActivityRangeBoundary({
           onPress={onRetry}
           style={{ marginTop: 12, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8, backgroundColor: actionColor }}
         >
-          <Text style={{ color: TEXT_COLORS.light.inverse, fontWeight: "600" }}>
+          <Text style={{ color: TEXT_COLORS.light.inverse, fontWeight: SEMIBOLD_FONT_WEIGHT }}>
             {t("common.retry")}
           </Text>
         </Pressable>

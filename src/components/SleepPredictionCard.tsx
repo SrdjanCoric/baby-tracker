@@ -15,6 +15,7 @@ import { deriveSleepPredictionPresentation } from "@/utils/sleep-prediction-pres
 import { formatDurationShort, formatTime, type TranslateFn } from "@/utils/time";
 import { useTimeFormat } from "@/contexts/time-format-context";
 import { MorningSleepConfirmation } from "./MorningSleepConfirmation";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface SleepPredictionCardProps {
   babyName?: string;
@@ -330,7 +331,7 @@ const SleepPredictionCardInner = ({
       return (
         <>
           {renderHeader()}
-          <Text style={{ fontSize: 14, fontWeight: "600", color: textPrimary, marginBottom: 12 }}>
+          <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary, marginBottom: 12 }}>
             {t("dashboard.startAt2Months")}
           </Text>
           <Pressable
@@ -361,11 +362,11 @@ const SleepPredictionCardInner = ({
           {renderHeader()}
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
             <View style={{ flex: 1, marginRight: 12 }}>
-              <Text style={{ fontSize: 14, fontWeight: "600", color: textPrimary, marginBottom: 8 }}>
+              <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary, marginBottom: 8 }}>
                 {t("dashboard.startAt2Months")}
               </Text>
               <Pressable onPress={handleManualWakeWindows} hitSlop={4}>
-                <Text style={{ fontSize: 12, color: sleepAccent, fontWeight: "600" }}>
+                <Text style={{ fontSize: 12, color: sleepAccent, fontWeight: SEMIBOLD_FONT_WEIGHT }}>
                   {t("dashboard.manualWakeWindows")}
                 </Text>
               </Pressable>
@@ -394,7 +395,7 @@ const SleepPredictionCardInner = ({
         return (
           <>
             {renderHeader()}
-            <Text style={{ fontSize: 14, fontWeight: "600", color: textPrimary, marginBottom: 4 }}>
+            <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary, marginBottom: 4 }}>
               {t("dashboard.setupTitle")}
             </Text>
             <Text style={{ fontSize: 12, color: textSecondary, marginBottom: 16 }}>
@@ -404,7 +405,7 @@ const SleepPredictionCardInner = ({
             <View style={{ gap: 12, marginBottom: 16 }}>
               <View>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text style={{ fontSize: 13, fontWeight: "600", color: textPrimary }}>
+                  <Text style={{ fontSize: 13, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary }}>
                     {t("dashboard.dayStartLabel")}
                   </Text>
                   <Pressable
@@ -416,7 +417,7 @@ const SleepPredictionCardInner = ({
                       borderRadius: 8,
                     }}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: "600", color: sleepAccent }}>
+                    <Text style={{ fontSize: 13, fontWeight: SEMIBOLD_FONT_WEIGHT, color: sleepAccent }}>
                       {formatHour(setupDayStart)}
                     </Text>
                   </Pressable>
@@ -467,7 +468,7 @@ const SleepPredictionCardInner = ({
 
               <View>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text style={{ fontSize: 13, fontWeight: "600", color: textPrimary }}>
+                  <Text style={{ fontSize: 13, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary }}>
                     {t("dashboard.dayEndLabel")}
                   </Text>
                   <Pressable
@@ -479,7 +480,7 @@ const SleepPredictionCardInner = ({
                       borderRadius: 8,
                     }}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: "600", color: sleepAccent }}>
+                    <Text style={{ fontSize: 13, fontWeight: SEMIBOLD_FONT_WEIGHT, color: sleepAccent }}>
                       {formatHour(setupDayEnd)}
                     </Text>
                   </Pressable>
@@ -549,7 +550,7 @@ const SleepPredictionCardInner = ({
       return (
         <>
           {renderHeader()}
-          <Text style={{ fontSize: 14, fontWeight: "600", color: textPrimary, marginBottom: 12 }}>
+          <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary, marginBottom: 12 }}>
             {t("dashboard.setupTitle")}
           </Text>
           <Pressable
@@ -596,7 +597,7 @@ const SleepPredictionCardInner = ({
               {t("dashboard.ageBasedNote", { count: daysRemaining })}
             </Text>
             <Pressable onPress={handleManualWakeWindows} hitSlop={4} style={{ marginTop: 4 }}>
-              <Text style={{ fontSize: 11, color: sleepAccent, fontWeight: "600" }}>
+              <Text style={{ fontSize: 11, color: sleepAccent, fontWeight: SEMIBOLD_FONT_WEIGHT }}>
                 {t("dashboard.manualWakeWindows")}
               </Text>
             </Pressable>
@@ -611,7 +612,7 @@ const SleepPredictionCardInner = ({
           {renderHeader()}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <LoadingDots color={sleepAccent} />
-            <Text style={{ fontSize: 14, fontWeight: "600", color: textPrimary }}>
+            <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary }}>
               {babyName
                 ? t("dashboard.computing", { name: babyName })
                 : t("dashboard.computingGeneric")}
@@ -672,7 +673,7 @@ const SleepPredictionCardInner = ({
       return (
         <>
           {renderHeader()}
-          <Text style={{ fontSize: 14, fontWeight: "600", color: textPrimary }}>
+          <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary }}>
             {t("dashboard.trackSleep")}
           </Text>
         </>

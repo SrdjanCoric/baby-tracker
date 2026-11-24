@@ -13,6 +13,7 @@ import {
   calculateExtendedFeedingStats,
 } from "@/utils/statistics";
 import { formatDuration, timeSince } from "@/utils/time";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 export function FeedingTodayView() {
   const { t } = useTranslation();
@@ -83,7 +84,7 @@ export function FeedingTodayView() {
               <Text
                 style={{
                   fontSize: 11,
-                  fontWeight: "600",
+                  fontWeight: SEMIBOLD_FONT_WEIGHT,
                   textTransform: "uppercase",
                   letterSpacing: 0.8,
                   color: textTertiary,
@@ -115,7 +116,7 @@ export function FeedingTodayView() {
               <Text style={{ flex: 1, fontSize: 14, color: textSecondary, fontWeight: "500" }}>
                 {row.label}
               </Text>
-              <Text style={{ fontSize: 16, fontWeight: "600", color: textPrimary }}>
+              <Text style={{ fontSize: 16, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary }}>
                 {row.value}
               </Text>
             </View>

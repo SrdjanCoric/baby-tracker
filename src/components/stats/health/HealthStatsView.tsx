@@ -13,6 +13,7 @@ import { formatTemperature, getFeverStatus } from "@/utils/temperature";
 import { timeSince } from "@/utils/time";
 import { StatsMetricCard } from "../StatsMetricCard";
 import { getHealthDisplayName } from "@/utils/health-display";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 function buildMedicationSubtitle(lastMed: StoredHealthEntry | null, t: TFunction): string {
   if (!lastMed || !lastMed.medicationName) {
@@ -215,7 +216,7 @@ export function HealthStatsView() {
           <Text
             style={{
               fontSize: 13,
-              fontWeight: "600",
+              fontWeight: SEMIBOLD_FONT_WEIGHT,
               textTransform: "uppercase",
               letterSpacing: 0.5,
               color: textAccent,
@@ -280,7 +281,7 @@ export function HealthStatsView() {
                 <Text
                   style={{
                     fontSize: 13,
-                    fontWeight: "600",
+                    fontWeight: SEMIBOLD_FONT_WEIGHT,
                     color:
                       progress === total
                         ? successLight
@@ -305,7 +306,7 @@ export function HealthStatsView() {
             <Text
               style={{
                 fontSize: 13,
-                fontWeight: "600",
+                fontWeight: SEMIBOLD_FONT_WEIGHT,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
                 color: textAccent,
@@ -361,7 +362,7 @@ export function HealthStatsView() {
             <Text
               style={{
                 fontSize: 13,
-                fontWeight: "600",
+                fontWeight: SEMIBOLD_FONT_WEIGHT,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
                 color: textAccent,

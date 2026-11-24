@@ -12,6 +12,7 @@ import {
   NativeSyntheticEvent,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface SleepPredictionInfoModalProps {
   visible: boolean;
@@ -180,7 +181,7 @@ export function SleepPredictionInfoModal({
                 />
               ))}
             </View>
-            <Text style={{ fontSize: 11, color: textSecondary, fontWeight: "600" }}>
+            <Text style={{ fontSize: 11, color: textSecondary, fontWeight: SEMIBOLD_FONT_WEIGHT }}>
               {currentPage + 1} / {PAGES}
             </Text>
           </View>

@@ -17,6 +17,7 @@ import { getFeverStatus, getFeverColor, QUICK_TEMPS_CELSIUS, DEFAULT_TEMP_CELSIU
 import { getHealthDisplayName } from "@/utils/health-display";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { exitModal } from "@/navigation";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 const HEALTH_ACCENT = ACTIVITY.health.accent;
 const HEALTH_ACCENT_DARK = ACTIVITY.health.accentDark;
@@ -770,7 +771,7 @@ export default function HealthScreen() {
                               <Text
                                 style={{
                                   fontSize: 10,
-                                  fontWeight: "600",
+                                  fontWeight: SEMIBOLD_FONT_WEIGHT,
                                   marginTop: 4,
                                   color: isNext ? warningColor : isDark ? TEXT.dark.tertiary : TEXT.light.tertiary,
                                 }}

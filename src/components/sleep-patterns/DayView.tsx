@@ -11,6 +11,7 @@ import {
 import { DateNavigator } from "./DateNavigator";
 import { Legend } from "./Legend";
 import type { SleepPatternColors } from "./useSleepPatternColors";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 const PX_PER_HOUR = 60;
 const AXIS_WIDTH = 38;
@@ -60,7 +61,7 @@ export function DayView({
       />
       {totalDaySeconds > 0 && (
         <View style={{ alignItems: "center", paddingBottom: 6 }}>
-          <Text style={{ fontSize: 13, fontWeight: "600", color: colors.textSecondary }}>
+          <Text style={{ fontSize: 13, fontWeight: SEMIBOLD_FONT_WEIGHT, color: colors.textSecondary }}>
             {t("sleepPatterns.totalSleep")}: {formatDuration(totalDaySeconds, "short")}
           </Text>
         </View>

@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import { useColorScheme } from "nativewind";
 import { SURFACE, TEXT, BORDER } from "@/constants/colors";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 interface StatCardDetail {
   label: string;
@@ -41,7 +42,7 @@ export function StatCard({ accentColor, labelColor, label, value, subtitle, deta
       <Text
         style={{
           fontSize: 12,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           textTransform: "uppercase",
           letterSpacing: 0.5,
           color: labelColor ?? accentColor,
@@ -74,7 +75,7 @@ export function StatCard({ accentColor, labelColor, label, value, subtitle, deta
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                   <Text style={{ fontSize: 13, color: textSecondary }}>{detail.label}</Text>
                   {detail.value && (
-                    <Text style={{ fontSize: 13, fontWeight: "600", color: textPrimary }}>{detail.value}</Text>
+                    <Text style={{ fontSize: 13, fontWeight: SEMIBOLD_FONT_WEIGHT, color: textPrimary }}>{detail.value}</Text>
                   )}
                 </View>
               )}

@@ -4,6 +4,7 @@ import { Text, View, useColorScheme, Platform, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SURFACE, TEXT, ACTION, BORDER } from "@/constants/colors";
 import type { BottomTabBarButtonProps } from "expo-router/js-tabs";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 type TabIconProps = {
   name: string;
@@ -82,7 +83,7 @@ export default function TabLayout() {
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           marginTop: 2,
         },
         headerStyle: {
@@ -91,7 +92,7 @@ export default function TabLayout() {
         headerShadowVisible: false,
         headerTintColor: headerTextColor,
         headerTitleStyle: {
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           fontSize: 18,
         },
       }}

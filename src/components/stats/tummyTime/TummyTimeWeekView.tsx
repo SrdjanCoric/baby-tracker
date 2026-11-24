@@ -16,6 +16,7 @@ import {
 import { formatDuration, formatDurationShort, type TranslateFn } from "@/utils/time";
 import type { StoredTummyTimeEntry } from "@/services/tummyTime-storage";
 import { computeNiceYAxis } from "@/utils/chart-axis";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 export function TummyTimeWeekView() {
   const { t, i18n } = useTranslation();
@@ -71,7 +72,7 @@ export function TummyTimeWeekView() {
 
       {dailyMin.some((d) => d.value > 0) && (
         <View style={{ backgroundColor: cardBg, borderRadius: 12, padding: 16 }}>
-          <Text style={{ fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary }}>
+          <Text style={{ fontSize: 12, fontWeight: SEMIBOLD_FONT_WEIGHT, textTransform: "uppercase", letterSpacing: 0.6, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary }}>
             {t("stats.tummyTime.dailyTummyTime")}
           </Text>
           <Text style={{ fontSize: 11, color: isDark ? TEXT_COLORS.dark.tertiary : TEXT_COLORS.light.tertiary, marginTop: 2, marginBottom: 12 }}>

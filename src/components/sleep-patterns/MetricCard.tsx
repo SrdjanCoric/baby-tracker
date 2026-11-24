@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 import type { SleepPatternColors } from "./useSleepPatternColors";
+import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 
 export function MetricCard({
   label,
@@ -68,7 +69,7 @@ export function AverageRow({
       }}
     >
       <Text style={{ fontSize: 14, color: colors.textSecondary }}>{label}</Text>
-      <Text style={{ fontSize: 14, fontWeight: "600", color: colors.textPrimary }}>
+      <Text style={{ fontSize: 14, fontWeight: SEMIBOLD_FONT_WEIGHT, color: colors.textPrimary }}>
         {value}
       </Text>
     </View>
@@ -110,7 +111,7 @@ export function NapScheduleRow({
         style={{
           flex: 1,
           fontSize: 14,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           color: colors.textPrimary,
           textAlign: "right",
         }}
@@ -121,7 +122,7 @@ export function NapScheduleRow({
         style={{
           flex: 1,
           fontSize: 14,
-          fontWeight: "600",
+          fontWeight: SEMIBOLD_FONT_WEIGHT,
           color: colors.textPrimary,
           textAlign: "right",
         }}
