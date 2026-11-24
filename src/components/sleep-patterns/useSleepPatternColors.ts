@@ -30,7 +30,8 @@ export function useSleepPatternColors(): SleepPatternColors {
     gridLine: isDark ? BORDER.dark.strong : BORDER.light.strong,
     accentColor: isDark ? ACTION.dark.primary : ACTION.light.primary,
     nightColor: isDark ? ACTIVITY.sleep.buttonDark : ACTIVITY.sleep.button,
-    napColor: isDark ? ACTIVITY.sleep.accentDark : ACTIVITY.sleep.accent,
+    // The same pale purple in both themes, so a nap is easy to tell from night sleep.
+    napColor: ACTIVITY.sleep.accentDark,
     napTextColor: "#463B58",
     isDark,
   };

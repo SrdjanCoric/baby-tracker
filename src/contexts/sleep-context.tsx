@@ -1,3 +1,4 @@
+import { findLastSleepForAwakeTime } from "@/utils/sleep-intervals";
 import { useTimerMutationAccessError } from "@/hooks/useTimerMutationAccessError";
 import { TimerNoteStorage } from "@/services/timer-note-storage";
 import React, {
@@ -71,7 +72,9 @@ import {
   detectBedtimeDrift,
   detectMorningDrift,
   resolveMorningSleep,
+  BEDTIME_ZONE_MINUTES,
   classifyNewMorningSleep,
+  isAutomaticNightContinuation,
   findPendingMorningConfirmations,
   getMorningThreshold,
 } from "@/utils/sleepPredictions";
@@ -702,6 +705,13 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         },
         dayStartHour: wakeConfig?.dayStartHour ?? 6,
         dayEndHour: wakeConfig?.dayEndHour ?? 19,
+        isNightContinuation: (startedAt, endedAt) =>
+          isAutomaticNightContinuation(
+            sleeps,
+            { startedAt, endedAt },
+            wakeConfig?.dayStartHour ?? 6,
+            wakeConfig?.napContinuationMinutes ?? 25
+          ),
       });
 
       await restoreTimerLifecycle({
@@ -1536,6 +1546,13 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
           },
           dayStartHour: state.wakeWindowConfig?.dayStartHour ?? 6,
           dayEndHour: state.wakeWindowConfig?.dayEndHour ?? 19,
+          isNightContinuation: (startedAt, endedAt) =>
+            isAutomaticNightContinuation(
+              state.sleeps,
+              { startedAt, endedAt },
+              state.wakeWindowConfig?.dayStartHour ?? 6,
+              state.wakeWindowConfig?.napContinuationMinutes ?? 25
+            ),
         });
         const sleepInput = adapter.buildRecord(timerStartTime, endTime, {
           timerInstanceId: effectiveTimer.timerInstanceId,
@@ -1579,6 +1596,8 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [
+      state.sleeps,
+      state.wakeWindowConfig?.napContinuationMinutes,
       selectedBaby,
       state.activeTimer,
       state.wakeWindowConfig?.dayStartHour,
@@ -1626,6 +1645,13 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
             dispatch({ type: "RESTORE_TIMER", payload: restoredTimer }),
           dayStartHour: state.wakeWindowConfig?.dayStartHour ?? 6,
           dayEndHour: state.wakeWindowConfig?.dayEndHour ?? 19,
+          isNightContinuation: (startedAt, endedAt) =>
+            isAutomaticNightContinuation(
+              state.sleeps,
+              { startedAt, endedAt },
+              state.wakeWindowConfig?.dayStartHour ?? 6,
+              state.wakeWindowConfig?.napContinuationMinutes ?? 25
+            ),
         });
         return await stopRemoteTimerLifecycle({
           adapter,
@@ -1712,6 +1738,13 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         },
         dayStartHour: state.wakeWindowConfig?.dayStartHour ?? 6,
         dayEndHour: state.wakeWindowConfig?.dayEndHour ?? 19,
+        isNightContinuation: (startedAt, endedAt) =>
+          isAutomaticNightContinuation(
+            state.sleeps,
+            { startedAt, endedAt },
+            state.wakeWindowConfig?.dayStartHour ?? 6,
+            state.wakeWindowConfig?.napContinuationMinutes ?? 25
+          ),
       });
 
       await editRunningTimerStartTime({
@@ -1752,6 +1785,8 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       await refreshLocks();
     },
     [
+      state.sleeps,
+      state.wakeWindowConfig?.napContinuationMinutes,
       refreshLocks,
       selectedBaby,
       state.activeTimer,
@@ -2104,15 +2139,22 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     [selectedBaby, user?.householdId]
   );
 
+  // The awake time shown on the dashboard starts from this sleep, so it follows the
+  // same five-minute rule as the predictions.
   const getLastSleep = useCallback((): StoredSleepEntry | null => {
-    if (state.sleeps.length === 0) return null;
-
-    const sorted = [...state.sleeps].sort(
-      (a, b) =>
-        new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
+    const bedtimeHour =
+      state.sleepPredictionModel?.medianBedtimeStart ??
+      state.wakeWindowConfig?.dayEndHour ??
+      19;
+    return findLastSleepForAwakeTime(
+      state.sleeps,
+      bedtimeHour - BEDTIME_ZONE_MINUTES / 60
     );
-    return sorted[0];
-  }, [state.sleeps]);
+  }, [
+    state.sleeps,
+    state.sleepPredictionModel?.medianBedtimeStart,
+    state.wakeWindowConfig?.dayEndHour,
+  ]);
 
   const getTodaysTotalSleepMinutes = useCallback((): number => {
     const now = new Date();

@@ -8,6 +8,8 @@ export interface OngoingSleepTimer {
   isPaused?: boolean;
   /** Set while a pause is open; its elapsed time is not yet in totalPausedMs. */
   pausedAt?: Date;
+  /** The morning answer given for this timer, so the running block shows it. */
+  morningClassification?: StoredSleepEntry["morningClassification"];
 }
 
 /** A running timer rendered as a sleep entry. Never persisted; marks the row as in flight. */
@@ -52,6 +54,9 @@ export function buildOngoingSleepEntry({
     startedAt: timer.startTime.toISOString(),
     endedAt: endedAt.toISOString(),
     durationSeconds,
+    ...(timer.morningClassification
+      ? { morningClassification: timer.morningClassification }
+      : {}),
     createdAt: timer.startTime.toISOString(),
     updatedAt: now.toISOString(),
     isOngoing: true,

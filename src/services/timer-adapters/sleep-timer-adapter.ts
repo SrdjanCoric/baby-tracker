@@ -2,6 +2,7 @@ import type { SleepType } from "@/constants/activities";
 import type { MorningClassificationState } from "@/types/sleep";
 import { MORNING_CLASSIFICATION_VERSION } from "@/types/sleep";
 import { classifySleepByTimeRange } from "@/utils/sleep-patterns";
+import { startsInMorningWindow } from "@/utils/sleepPredictions";
 import {
   SleepStorageService,
   type ActiveSleepTimerData,
@@ -46,6 +47,11 @@ interface CreateSleepTimerAdapterOptions {
   dispatchRestoreTimer(restoredTimer: RestoredSleepTimer): void;
   dayStartHour: number;
   dayEndHour: number;
+  /**
+   * Whether a sleep that needed no morning question is the night carrying on.
+   * Without it, any such sleep that starts in the morning window counts as night.
+   */
+  isNightContinuation?(startedAt: Date, endedAt: Date): boolean;
 }
 
 /** The stored-timer translation alone, for callers that never build a record. */
@@ -129,6 +135,7 @@ export function createSleepTimerAdapter({
   dispatchRestoreTimer,
   dayStartHour,
   dayEndHour,
+  isNightContinuation = (startedAt) => startsInMorningWindow(startedAt, dayStartHour),
 }: CreateSleepTimerAdapterOptions): TimerLifecycleAdapter<
   SleepTimerPayload,
   ActiveSleepTimerData,
@@ -158,7 +165,11 @@ export function createSleepTimerAdapter({
           ? "nap"
           : payload.morningClassification === "confirmed_night_continuation"
             ? "night"
-            : classifySleepByTimeRange(startedAt, endedAt, dayStartHour, dayEndHour),
+            : // No question was needed for a morning-window sleep: it is the night carrying on.
+              payload.morningClassification === "automatic" &&
+                isNightContinuation(startedAt, endedAt)
+              ? "night"
+              : classifySleepByTimeRange(startedAt, endedAt, dayStartHour, dayEndHour),
       startedAt,
       endedAt,
       durationSeconds: calculateTimerDurationSeconds(

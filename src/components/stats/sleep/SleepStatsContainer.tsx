@@ -42,6 +42,7 @@ export function SleepStatsContainer({ activeTab }: SleepStatsContainerProps) {
   } = useSleep();
   const dayStartHour = wakeWindowConfig?.dayStartHour ?? 6;
   const dayEndHour = wakeWindowConfig?.dayEndHour ?? 19;
+  const napContinuationMinutes = wakeWindowConfig?.napContinuationMinutes ?? 25;
   const { selectedBaby } = useBaby();
   const { timeFormat } = useTimeFormat();
   const locale = i18n.language;
@@ -95,13 +96,13 @@ export function SleepStatsContainer({ activeTab }: SleepStatsContainerProps) {
   const isNewborn = isUnderThreeMonths(selectedBaby?.birthDate);
 
   const dayViewData = useMemo(
-    () => buildDayViewData(sleepsWithOngoing, selectedDate, PX_PER_HOUR, new Date(), dayStartHour, locale, dayEndHour),
-    [sleepsWithOngoing, selectedDate, dayStartHour, dayEndHour, locale]
+    () => buildDayViewData(sleepsWithOngoing, selectedDate, PX_PER_HOUR, new Date(), dayStartHour, locale, dayEndHour, napContinuationMinutes),
+    [sleepsWithOngoing, selectedDate, dayStartHour, dayEndHour, locale, napContinuationMinutes]
   );
 
   const weekViewData = useMemo(
-    () => buildWeekViewData(sleepsWithOngoing, weekEndDate, new Date(), dayStartHour, locale, dayEndHour),
-    [sleepsWithOngoing, weekEndDate, dayStartHour, dayEndHour, locale]
+    () => buildWeekViewData(sleepsWithOngoing, weekEndDate, new Date(), dayStartHour, locale, dayEndHour, napContinuationMinutes),
+    [sleepsWithOngoing, weekEndDate, dayStartHour, dayEndHour, locale, napContinuationMinutes]
   );
 
   const navigateDay = (offset: number) => {
@@ -150,7 +151,7 @@ export function SleepStatsContainer({ activeTab }: SleepStatsContainerProps) {
         timeFormat={timeFormat}
         dayStartHour={dayStartHour}
         dayEndHour={dayEndHour}
-        napContinuationMinutes={wakeWindowConfig?.napContinuationMinutes ?? 25}
+        napContinuationMinutes={napContinuationMinutes}
         colors={colors}
         isNewborn={isNewborn}
         locale={locale}

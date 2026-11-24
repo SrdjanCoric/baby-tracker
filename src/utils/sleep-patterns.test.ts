@@ -13,6 +13,7 @@ import {
   sleepDayKey,
   classifySleepType,
   classifySleepByTimeRange,
+  resolveDisplayedSleepType,
   splitSleepAtDayBoundary,
   getSleepDate,
 } from "./sleep-patterns";
@@ -368,17 +369,198 @@ describe("buildDayViewData", () => {
     expect(result.blocks).toHaveLength(0);
   });
 
-  it("auto-classifies block type based on start hour", () => {
+  it("classifies a block by the clock when the sleep has no saved type", () => {
     const date = new Date(2025, 2, 5);
     const sleep = makeSleep({
       startedAt: localISO(2025, 3, 5, 20, 0),
       endedAt: localISO(2025, 3, 5, 21, 0),
-      type: "nap",
+      type: undefined as unknown as "night",
       durationSeconds: 3600,
     });
 
     const result = buildDayViewData([sleep], date, pxPerHour);
     expect(result.blocks[0].type).toBe("night");
+  });
+});
+
+describe("chart sleep type and joined naps", () => {
+  const pxPerHour = 60;
+  const date = new Date(2027, 2, 5);
+
+  it("shows a morning sleep saved as night sleep as night in the day chart", () => {
+    const sleep = makeSleep({
+      startedAt: localISO(2027, 3, 5, 8, 0),
+      endedAt: localISO(2027, 3, 5, 10, 32),
+      type: "night",
+      durationSeconds: 152 * 60,
+    });
+
+    const result = buildDayViewData([sleep], date, pxPerHour);
+
+    expect(result.blocks).toHaveLength(1);
+    expect(result.blocks[0].type).toBe("night");
+  });
+
+  it("shows an evening sleep saved as a nap as a nap in the day chart", () => {
+    const sleep = makeSleep({
+      startedAt: localISO(2027, 3, 5, 20, 0),
+      endedAt: localISO(2027, 3, 5, 20, 40),
+      type: "nap",
+      durationSeconds: 40 * 60,
+    });
+
+    const result = buildDayViewData([sleep], date, pxPerHour);
+
+    expect(result.blocks[0].type).toBe("nap");
+  });
+
+  it("draws naps within the continuation time as one block of time asleep", () => {
+    const sleeps = [
+      makeSleep({
+        id: "a",
+        startedAt: localISO(2027, 3, 5, 13, 0),
+        endedAt: localISO(2027, 3, 5, 13, 40),
+        type: "nap",
+        durationSeconds: 40 * 60,
+      }),
+      makeSleep({
+        id: "b",
+        startedAt: localISO(2027, 3, 5, 13, 45),
+        endedAt: localISO(2027, 3, 5, 14, 30),
+        type: "nap",
+        durationSeconds: 45 * 60,
+      }),
+    ];
+
+    const result = buildDayViewData(sleeps, date, pxPerHour, new Date(2027, 2, 5, 18), 6, "en", 19, 20);
+
+    expect(result.blocks).toHaveLength(1);
+    // 13:00 to 14:30 is 90 px at 60 px per hour.
+    expect(result.blocks[0].heightPx).toBeCloseTo(90);
+    // 40 min + 45 min asleep; the 5 awake minutes are not counted.
+    expect(result.blocks[0].durationSeconds).toBe(85 * 60);
+    expect(result.totalSleepSeconds).toBe(85 * 60);
+  });
+
+  it("keeps naps apart when the awake gap is longer than the continuation time", () => {
+    const sleeps = [
+      makeSleep({
+        id: "a",
+        startedAt: localISO(2027, 3, 5, 13, 0),
+        endedAt: localISO(2027, 3, 5, 13, 40),
+        type: "nap",
+        durationSeconds: 40 * 60,
+      }),
+      makeSleep({
+        id: "b",
+        startedAt: localISO(2027, 3, 5, 14, 5),
+        endedAt: localISO(2027, 3, 5, 14, 30),
+        type: "nap",
+        durationSeconds: 25 * 60,
+      }),
+    ];
+
+    const result = buildDayViewData(sleeps, date, pxPerHour, new Date(2027, 2, 5, 18), 6, "en", 19, 20);
+
+    expect(result.blocks).toHaveLength(2);
+  });
+
+  it("never joins a nap to a night sleep", () => {
+    const sleeps = [
+      makeSleep({
+        id: "a",
+        startedAt: localISO(2027, 3, 5, 6, 30),
+        endedAt: localISO(2027, 3, 5, 7, 30),
+        type: "night",
+        durationSeconds: 3600,
+      }),
+      makeSleep({
+        id: "b",
+        startedAt: localISO(2027, 3, 5, 7, 35),
+        endedAt: localISO(2027, 3, 5, 8, 30),
+        type: "nap",
+        durationSeconds: 55 * 60,
+      }),
+    ];
+
+    const result = buildDayViewData(sleeps, date, pxPerHour, new Date(2027, 2, 5, 18), 6, "en", 19, 20);
+
+    expect(result.blocks.map((block) => block.type)).toEqual(["night", "nap"]);
+  });
+
+  it("uses the saved type and joined naps in the week chart", () => {
+    const sleeps = [
+      makeSleep({
+        id: "n",
+        startedAt: localISO(2027, 3, 5, 8, 0),
+        endedAt: localISO(2027, 3, 5, 9, 0),
+        type: "night",
+        durationSeconds: 3600,
+      }),
+      makeSleep({
+        id: "a",
+        startedAt: localISO(2027, 3, 5, 13, 0),
+        endedAt: localISO(2027, 3, 5, 13, 40),
+        type: "nap",
+        durationSeconds: 40 * 60,
+      }),
+      makeSleep({
+        id: "b",
+        startedAt: localISO(2027, 3, 5, 13, 45),
+        endedAt: localISO(2027, 3, 5, 14, 30),
+        type: "nap",
+        durationSeconds: 45 * 60,
+      }),
+    ];
+
+    const columns = buildWeekViewData(sleeps, date, new Date(2027, 2, 5, 18), 6, "en", 19, 20);
+    const today = columns[columns.length - 1];
+
+    expect(today.blocks.map((block) => block.type)).toEqual(["night", "nap"]);
+  });
+});
+
+describe("resolveDisplayedSleepType", () => {
+  const resolve = (
+    sleep: { type: "nap" | "night"; morningClassification?: StoredSleepEntry["morningClassification"] },
+    start: Date,
+    end: Date
+  ) => resolveDisplayedSleepType(sleep, start, end, 7, 20);
+
+  it("shows the saved type for a sleep that starts on 26 November 2026 or later", () => {
+    expect(
+      resolve({ type: "night" }, new Date(2026, 10, 26, 8, 0), new Date(2026, 10, 26, 10, 30))
+    ).toBe("night");
+    expect(
+      resolve({ type: "nap" }, new Date(2026, 10, 26, 21, 0), new Date(2026, 10, 26, 21, 40))
+    ).toBe("nap");
+  });
+
+  it("classifies a sleep that starts before 26 November 2026 by the clock", () => {
+    // A long night saved as a nap by an old app version still shows as night.
+    expect(
+      resolve({ type: "nap" }, new Date(2026, 10, 25, 19, 14), new Date(2026, 10, 26, 6, 53))
+    ).toBe("night");
+    expect(
+      resolve({ type: "night" }, new Date(2026, 10, 25, 13, 0), new Date(2026, 10, 25, 14, 0))
+    ).toBe("nap");
+  });
+
+  it("lets a morning answer decide at any age", () => {
+    expect(
+      resolve(
+        { type: "nap", morningClassification: "confirmed_night_continuation" },
+        new Date(2026, 7, 3, 8, 0),
+        new Date(2026, 7, 3, 10, 30)
+      )
+    ).toBe("night");
+    expect(
+      resolve(
+        { type: "night", morningClassification: "confirmed_first_nap" },
+        new Date(2026, 7, 3, 5, 30),
+        new Date(2026, 7, 3, 6, 15)
+      )
+    ).toBe("nap");
   });
 });
 
@@ -429,12 +611,12 @@ describe("buildWeekViewData", () => {
     );
   });
 
-  it("auto-classifies block type based on start hour", () => {
+  it("classifies a block by the clock when the sleep has no saved type", () => {
     const weekEnd = new Date(2025, 2, 5);
     const sleep = makeSleep({
       startedAt: localISO(2025, 3, 5, 21, 0),
       endedAt: localISO(2025, 3, 5, 22, 0),
-      type: "nap",
+      type: undefined as unknown as "night",
       durationSeconds: 3600,
     });
 
@@ -1445,7 +1627,9 @@ describe("buildDailySleepBars", () => {
     expect(mar6Bar).toBeDefined();
     expect(mar7Bar).toBeDefined();
     expect(mar6Bar!.nightHours).toBe(8);
-    expect(mar7Bar!.napHours).toBe(2);
+    // The hours after day start still belong to the night sleep, not to a nap.
+    expect(mar7Bar!.nightHours).toBe(2);
+    expect(mar7Bar!.napHours).toBe(0);
   });
 });
 
@@ -1604,15 +1788,15 @@ describe("getSleepDate", () => {
 });
 
 describe("calculateSleepSummary by saved type", () => {
-  // Finished days are Wed 4 March to Tue 10 March 2026, with a 7:00–20:00 day.
-  const now = new Date(2026, 2, 11, 10, 0, 0);
+  // Finished days are 4 March to 10 March 2027, with a 7:00–20:00 day.
+  const now = new Date(2027, 2, 11, 10, 0, 0);
   const sleep = (
     type: "nap" | "night",
     start: [number, number, number?],
     end: [number, number, number?]
   ) => {
-    const startedAt = localISO(2026, 3, start[0], start[1], start[2] ?? 0);
-    const endedAt = localISO(2026, 3, end[0], end[1], end[2] ?? 0);
+    const startedAt = localISO(2027, 3, start[0], start[1], start[2] ?? 0);
+    const endedAt = localISO(2027, 3, end[0], end[1], end[2] ?? 0);
     return makeSleep({
       type,
       startedAt,
@@ -1623,7 +1807,7 @@ describe("calculateSleepSummary by saved type", () => {
   const summarize = (sleeps: StoredSleepEntry[], dayStartHour = 7, dayEndHour = 20) =>
     calculateSleepSummary(sleeps, 7, now, dayStartHour, dayEndHour);
   const row = (summary: ReturnType<typeof summarize>, day: number) =>
-    summary.dailyOverview.find((r) => r.dateKey === `2026-03-${String(day).padStart(2, "0")}`)!;
+    summary.dailyOverview.find((r) => r.dateKey === `2027-03-${String(day).padStart(2, "0")}`)!;
   const clock = (date: Date) => `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
   const mondayNight = sleep("night", [9, 20], [10, 5, 30]);
 
@@ -1736,19 +1920,19 @@ describe("calculateSleepSummary daily overview", () => {
 });
 
 describe("calculateSleepSummary continued naps", () => {
-  const now = new Date(2026, 2, 11, 10, 0, 0);
+  const now = new Date(2027, 2, 11, 10, 0, 0);
   type Clock = [number, number];
   const sleep = (type: "nap" | "night", start: Clock, end: Clock, day = 6, endDay = day) =>
     makeSleep({
       type,
-      startedAt: localISO(2026, 3, day, start[0], start[1]),
-      endedAt: localISO(2026, 3, endDay, end[0], end[1]),
+      startedAt: localISO(2027, 3, day, start[0], start[1]),
+      endedAt: localISO(2027, 3, endDay, end[0], end[1]),
     });
   const nap = (start: Clock, end: Clock, day = 6) => sleep("nap", start, end, day);
   const summarize = (sleeps: StoredSleepEntry[], napContinuationMinutes?: number) =>
     calculateSleepSummary(sleeps, 7, now, 7, 20, napContinuationMinutes);
   const row = (summary: ReturnType<typeof summarize>, day = 6) =>
-    summary.dailyOverview.find((r) => r.dateKey === `2026-03-0${day}`)!;
+    summary.dailyOverview.find((r) => r.dateKey === `2027-03-0${day}`)!;
 
   it.each([
     ["awake 10 min", [nap([13, 0], [13, 40]), nap([13, 50], [14, 30])], 1],

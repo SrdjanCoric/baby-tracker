@@ -45,6 +45,11 @@ describe("sleep timer adapter", () => {
     ["bedtime guessed as a nap from its start hour", "nap", "automatic", [5, 19, 40], [6, 6, 30], "night"],
     ["daytime sleep guessed as night", "night", "automatic", [5, 13, 0], [5, 14, 0], "nap"],
     ["unanswered morning sleep", "nap", "unresolved", [6, 5, 55], [6, 6, 40], "night"],
+    // 05:40 to 08:30 is mostly daytime, but no question was needed: the night carried on.
+    ["automatic morning resettle that runs past day start", "nap", "automatic", [6, 5, 40], [6, 8, 30], "night"],
+    // Starts at day start, outside the morning window, so the clock decides.
+    ["automatic sleep right at day start", "night", "automatic", [6, 7, 0], [6, 8, 0], "nap"],
+    ["unanswered morning sleep that runs past day start", "night", "unresolved", [6, 5, 40], [6, 8, 30], "nap"],
   ] as const)(
     "decides the saved type at stop: %s",
     (_name, guessedType, morningClassification, start, end, expectedType) => {

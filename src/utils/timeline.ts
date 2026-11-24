@@ -9,7 +9,7 @@ import type { StoredDiaperEntry } from "@/services/diaper-storage";
 import type { StoredPumpingEntry } from "@/services/pumping-storage";
 import type { StoredGrowthEntry } from "@/services/growth-storage";
 import type { StoredTummyTimeEntry } from "@/services/tummyTime-storage";
-import { classifySleepByTimeRange, localDateKey, splitSleepAtDayBoundary } from "@/utils/sleep-patterns";
+import { localDateKey, resolveDisplayedSleepType, splitSleepAtDayBoundary } from "@/utils/sleep-patterns";
 import {
   joinContinuedNaps,
   unionCompletedSleepIntervals,
@@ -147,7 +147,8 @@ export function calculateDailySummary(
     // when it straddles the day/night boundary.
     sleepSeconds += daySegments.reduce((sum, seg) => sum + seg.seconds, 0);
 
-    const type = classifySleepByTimeRange(
+    const type = resolveDisplayedSleepType(
+      sleep,
       new Date(sleep.startedAt),
       new Date(sleep.endedAt!),
       dayStartHour,

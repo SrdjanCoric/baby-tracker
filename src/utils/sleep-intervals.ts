@@ -83,3 +83,39 @@ export function joinContinuedNaps<T extends { startedAt: string; endedAt?: strin
   }
   return joined;
 }
+
+/** A sleep shorter than this does not restart the awake time; predictions ignore it too. */
+export const MIN_AWAKE_RESET_SLEEP_MS = 5 * 60 * 1000;
+/** Near bedtime the limit is longer, again as in the predictions. */
+export const MIN_AWAKE_RESET_BEDTIME_SLEEP_MS = 15 * 60 * 1000;
+
+/**
+ * The sleep the current awake time is counted from: the latest-started sleep,
+ * skipping finished sleeps shorter than five minutes, and shorter than fifteen
+ * minutes when they start in the bedtime zone.
+ * bedtimeZoneStartHour is the hour of day the bedtime zone opens.
+ */
+export function findLastSleepForAwakeTime<
+  T extends { startedAt: string; endedAt?: string | null }
+>(sleeps: readonly T[], bedtimeZoneStartHour?: number): T | null {
+  const sorted = [...sleeps].sort(
+    (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
+  );
+  for (const sleep of sorted) {
+    if (sleep.endedAt) {
+      const start = new Date(sleep.startedAt);
+      const durationMs = new Date(sleep.endedAt).getTime() - start.getTime();
+      if (durationMs < MIN_AWAKE_RESET_SLEEP_MS) continue;
+      const startHour = start.getHours() + start.getMinutes() / 60;
+      if (
+        bedtimeZoneStartHour !== undefined &&
+        startHour >= bedtimeZoneStartHour &&
+        durationMs < MIN_AWAKE_RESET_BEDTIME_SLEEP_MS
+      ) {
+        continue;
+      }
+    }
+    return sleep;
+  }
+  return null;
+}

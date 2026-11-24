@@ -39,6 +39,7 @@ export default function SleepPatternsScreen() {
   } = useSleep();
   const dayStartHour = wakeWindowConfig?.dayStartHour ?? 6;
   const dayEndHour = wakeWindowConfig?.dayEndHour ?? 19;
+  const napContinuationMinutes = wakeWindowConfig?.napContinuationMinutes ?? 25;
   const { selectedBaby } = useBaby();
   const { timeFormat } = useTimeFormat();
   const locale = i18n.language;
@@ -77,13 +78,13 @@ export default function SleepPatternsScreen() {
   }, [loadSleepRange, rangeStatus, requestedRange]);
 
   const dayViewData = useMemo(
-    () => buildDayViewData(selectedSleeps, selectedDate, PX_PER_HOUR, new Date(), dayStartHour, locale, dayEndHour),
-    [selectedSleeps, selectedDate, dayStartHour, dayEndHour, locale]
+    () => buildDayViewData(selectedSleeps, selectedDate, PX_PER_HOUR, new Date(), dayStartHour, locale, dayEndHour, napContinuationMinutes),
+    [selectedSleeps, selectedDate, dayStartHour, dayEndHour, locale, napContinuationMinutes]
   );
 
   const weekViewData = useMemo(
-    () => buildWeekViewData(selectedSleeps, weekEndDate, new Date(), dayStartHour, locale, dayEndHour),
-    [selectedSleeps, weekEndDate, dayStartHour, dayEndHour, locale]
+    () => buildWeekViewData(selectedSleeps, weekEndDate, new Date(), dayStartHour, locale, dayEndHour, napContinuationMinutes),
+    [selectedSleeps, weekEndDate, dayStartHour, dayEndHour, locale, napContinuationMinutes]
   );
 
   const navigateDay = (offset: number) => {
@@ -146,7 +147,7 @@ export default function SleepPatternsScreen() {
             timeFormat={timeFormat}
             dayStartHour={dayStartHour}
             dayEndHour={dayEndHour}
-            napContinuationMinutes={wakeWindowConfig?.napContinuationMinutes ?? 25}
+            napContinuationMinutes={napContinuationMinutes}
             colors={colors}
             isNewborn={isNewborn}
             locale={locale}

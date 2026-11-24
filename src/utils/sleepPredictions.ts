@@ -65,6 +65,29 @@ export function getMorningThreshold(dayStartHour: number): number {
   return dayStartHour - 3 - 3 / 60;
 }
 
+/** Minutes before day start in which a sleep can still belong to the night. */
+const MORNING_WINDOW_MINUTES = 183;
+
+/**
+ * True when a sleep starts in the morning window: the last 183 minutes before
+ * day start. A sleep that starts there and needs no morning question is the
+ * night carrying on.
+ */
+export function startsInMorningWindow(startedAt: Date, dayStartHour: number): boolean {
+  const hours = Math.floor(dayStartHour);
+  const minutes = Math.round((dayStartHour - hours) * 60);
+  for (const dayOffset of [0, 1]) {
+    const dayStart = new Date(startedAt);
+    dayStart.setDate(dayStart.getDate() + dayOffset);
+    dayStart.setHours(hours, minutes, 0, 0);
+    const windowStart = dayStart.getTime() - MORNING_WINDOW_MINUTES * 60 * 1000;
+    if (startedAt.getTime() >= windowStart && startedAt.getTime() < dayStart.getTime()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export interface MorningSleepSession {
   startedAt: Date | string;
   endedAt?: Date | string | null;
@@ -286,6 +309,30 @@ export function classifyNewMorningSleep<T extends MorningSleepSession>(
   return resolution.pendingConfirmations.includes(versionedCandidate)
     ? "unresolved"
     : "automatic";
+}
+
+/**
+ * True when a finished sleep that needed no morning question is the night carrying on.
+ * It asks resolveMorningSleep, so the saved type agrees with what the predictions do.
+ */
+export function isAutomaticNightContinuation<T extends MorningSleepSession>(
+  sleeps: readonly T[],
+  candidate: { startedAt: Date; endedAt: Date },
+  dayStartHour: number,
+  continuationAllowanceMinutes: number = SLEEP_MERGE_THRESHOLD_MINUTES
+): boolean {
+  if (!startsInMorningWindow(candidate.startedAt, dayStartHour)) return false;
+  const versionedCandidate: MorningSleepSession = {
+    ...candidate,
+    morningClassification: "automatic",
+    morningClassificationVersion: MORNING_CLASSIFICATION_VERSION,
+  };
+  return resolveMorningSleep(
+    [...sleeps, versionedCandidate],
+    dayStartHour,
+    candidate.endedAt,
+    continuationAllowanceMinutes
+  ).continuations.includes(versionedCandidate);
 }
 
 /** Imported history settles undecided mornings: wakings before 05:00 are night feeds. */
