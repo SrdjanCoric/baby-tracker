@@ -12,8 +12,8 @@ const MIN_DAYS_SINCE_FIRST_USE = 7;
 const DAYS_AFTER_FIRST_PROMPT = 30;
 const DAYS_AFTER_LATER_PROMPTS = 90;
 const MAX_PROMPTS_PER_YEAR = 3;
-const DAY_START_HOUR = 10;
-const DAY_END_HOUR = 18;
+const DAY_START_HOUR = 8;
+const DAY_END_HOUR = 21;
 const YEAR_WINDOW_MS = 365 * 24 * 60 * 60 * 1000;
 
 async function removeLegacyPromptState(

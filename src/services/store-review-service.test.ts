@@ -208,10 +208,15 @@ describe("store review cadence", () => {
     await expect(shouldRequestReview(100)).resolves.toBe(false);
   });
 
-  it("refuses review outside the daytime prompt window", async () => {
-    vi.setSystemTime(new Date(2026, 7, 9, 9, 0, 0));
+  it.each([
+    ["refuses review before 08:00", 7, 59, false],
+    ["allows review from 08:00", 8, 0, true],
+    ["allows review until 21:00", 20, 59, true],
+    ["refuses review from 21:00", 21, 0, false],
+  ])("%s", async (_description, hour, minute, expected) => {
+    vi.setSystemTime(new Date(2026, 7, 9, hour, minute, 0));
 
-    await expect(shouldRequestReview(100)).resolves.toBe(false);
+    await expect(shouldRequestReview(100)).resolves.toBe(expected);
   });
 
   it("refuses review when the platform API is unavailable", async () => {
