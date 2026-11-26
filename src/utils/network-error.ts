@@ -34,6 +34,9 @@ export function isTransportFailure(error: unknown): boolean {
     code === "" &&
     typeof message === "string" &&
     (message.startsWith("TypeError: Network request failed") ||
-      message.startsWith("TypeError: Network request timed out"))
+      message.startsWith("TypeError: Network request timed out") ||
+      // Expo's native fetch, wrapped by PostgREST: no server answer reached the app
+      // (host not resolvable, connection lost, ...).
+      message.startsWith("Error: fetch failed:"))
   );
 }

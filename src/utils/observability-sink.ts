@@ -46,9 +46,7 @@ export interface ObservabilitySink {
 }
 
 let activeSink: ObservabilitySink | null = null;
-let networkOnline: boolean | null = null;
 const reportedTimerPermissionFailures = new Set<string>();
-const reportedNetworkIssues = new Set<string>();
 
 export function networkOnlineFromNetInfo(state: {
   isConnected: boolean | null;
@@ -106,8 +104,6 @@ export function shouldReportIssue(name: string, now = Date.now()): boolean {
 export function resetObservabilityIssueLimiter(): void {
   issueCounters.clear();
   suppressed.clear();
-  reportedNetworkIssues.clear();
-  networkOnline = null;
   reportedTimerPermissionFailures.clear();
 }
 
@@ -169,9 +165,11 @@ export function reportIssue(issue: ObservabilityIssue): boolean {
     const networkIssue =
       issue.name === "realtime.channel_error" ||
       isTransportFailure(issue.error);
+    // A failure to reach the server says nothing about the app: the app keeps working
+    // offline and retries. It stays in the trail of any later crash, but is never sent
+    // as an issue of its own, so a flaky network cannot use up the reporting quota.
     if (
-      (networkIssue &&
-        (networkOnline === false || reportedNetworkIssues.has(issue.name))) ||
+      networkIssue ||
       !shouldReportIssue(
         timerPermissionFailure ? `${issue.name}:${timerResource}` : issue.name
       )
@@ -192,7 +190,6 @@ export function reportIssue(issue: ObservabilityIssue): boolean {
       }
       return false;
     }
-    if (networkIssue) reportedNetworkIssues.add(issue.name);
     sink.reportIssue(issue);
     if (timerPermissionFailure)
       reportedTimerPermissionFailures.add(timerResource);
@@ -216,10 +213,8 @@ export function recordBreadcrumb(
   }
 }
 
-/** Set a low-cardinality tag; network_online also tracks device connectivity before sink registration. */
+/** Set a low-cardinality tag. No-op until a sink is registered. */
 export function setContextTag(key: string, value: ObservabilityTagValue): void {
-  if (key === "network_online")
-    networkOnline = typeof value === "boolean" ? value : null;
   const sink = activeSink;
   if (!sink) return;
   try {

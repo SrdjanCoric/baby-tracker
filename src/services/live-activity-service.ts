@@ -1,5 +1,5 @@
 import { Platform, NativeModules } from "react-native";
-import { reportIssue } from "@/utils/observability-sink";
+import { recordBreadcrumb, reportIssue } from "@/utils/observability-sink";
 import { calculateRunningTimerSeconds } from "@/utils/timer-duration";
 
 export type TimerActivityType = "feeding" | "sleep" | "pumping" | "tummyTime";
@@ -9,6 +9,15 @@ export interface LiveActivityTimerIdentity {
   babyId: string;
   timerInstanceId: string;
   userId: string;
+}
+
+/**
+ * ActivityKit's refusal to start an activity while the app is not in the
+ * foreground. The localized prefix varies by device language; this phrase does not.
+ */
+function isBackgroundStartRefusal(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.includes("Target is not foreground");
 }
 
 const LIVE_ACTIVITY_CHECK_TIMEOUT_MS = 3000;
@@ -90,6 +99,12 @@ export async function startTimerLiveActivity(
     );
     return activityId;
   } catch (error) {
+    if (isBackgroundStartRefusal(error)) {
+      // iOS only starts a Live Activity while the app is on screen; a timer restored
+      // in the background simply has none until the next start.
+      recordBreadcrumb({ category: "live_activity", message: "start skipped in background", level: "info" });
+      return null;
+    }
     console.error("[LiveActivity] Failed to start:", error);
     reportIssue({ name: "live_activity.operation_failed", area: "live_activity", level: "warning", error, tags: { op: "start" } });
     return null;

@@ -156,6 +156,37 @@ describe('RealTimeSync', () => {
       expect(received).toHaveBeenCalledWith(expect.objectContaining({ new: null, old: { id: 'baby-1', household_id: mockHouseholdId } }));
     });
 
+    it.each([
+      ['a removed account', { eventType: 'DELETE', new: {}, old: { id: 'user-9' } }, false],
+      ['a user moved to another family', { eventType: 'UPDATE', new: { id: 'user-9', household_id: 'other' }, old: { id: 'user-9', household_id: 'another' } }, true],
+    ])('ignores a user change it cannot place (%s), reporting it only when unexpected', async (_description, payload, reported) => {
+      const { supabase } = await import('@/services/supabase');
+      const { setObservabilitySink, resetObservabilityIssueLimiter } = await import('@/utils/observability-sink');
+      const sink = { reportIssue: vi.fn(), addBreadcrumb: vi.fn(), setTag: vi.fn() };
+      resetObservabilityIssueLimiter();
+      setObservabilitySink(sink);
+      try {
+        const channel = { on: vi.fn().mockReturnThis(), subscribe: vi.fn().mockReturnValue({ unsubscribe: vi.fn() }) };
+        vi.mocked(supabase.channel).mockReturnValue(channel as never);
+        const received = vi.fn();
+        realTimeSync.onRemoteChange(received);
+        await realTimeSync.subscribeToHousehold(mockHouseholdId, ['baby-1']);
+        const usersListener = channel.on.mock.calls.find(call => call[1].table === 'users')![2];
+
+        usersListener(payload);
+
+        expect(received).not.toHaveBeenCalled();
+        expect(sink.reportIssue).toHaveBeenCalledTimes(reported ? 1 : 0);
+        if (!reported) {
+          expect(sink.addBreadcrumb).toHaveBeenCalledWith(
+            expect.objectContaining({ category: 'realtime', message: 'ignored a deletion from outside the family' })
+          );
+        }
+      } finally {
+        setObservabilitySink(null);
+      }
+    });
+
     it('filters the household and chunks baby listeners at 100 ids', async () => {
       const { supabase } = await import('@/services/supabase');
       const channel = { on: vi.fn().mockReturnThis(), subscribe: vi.fn().mockReturnValue({ unsubscribe: vi.fn() }) };

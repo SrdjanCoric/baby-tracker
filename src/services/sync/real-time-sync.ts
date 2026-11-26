@@ -1,6 +1,6 @@
 import { supabase } from '@/services/supabase';
 import { SyncableTable } from './types';
-import { reportIssue } from '@/utils/observability-sink';
+import { recordBreadcrumb, reportIssue } from '@/utils/observability-sink';
 
 export interface RemoteChange {
   table: SyncableTable | string;
@@ -167,6 +167,18 @@ export class RealTimeSync {
     }
 
     if (!this.verifyChangeOwnership(change)) {
+      // The server announces a deleted row to every listener with only its id, so a
+      // deletion from another family (for example a removed account) cannot be
+      // placed. Ignoring it is correct and expected, not worth a report.
+      if (change.eventType === 'DELETE' && !change.old?.household_id && !change.old?.baby_id) {
+        recordBreadcrumb({
+          category: 'realtime',
+          message: 'ignored a deletion from outside the family',
+          level: 'info',
+          data: { table },
+        });
+        return;
+      }
       reportIssue({
         name: 'realtime.change_rejected',
         area: 'realtime',

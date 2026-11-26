@@ -65,7 +65,8 @@ describe("observability connectivity", () => {
       });
       sink.reportIssue(issue);
       sink.reportIssue(issue);
-      expect(dsn ? Sentry.captureMessage : report).toHaveBeenCalledTimes(1);
+      // A network failure stays a breadcrumb after reconnecting too.
+      expect(dsn ? Sentry.captureMessage : report).not.toHaveBeenCalled();
       sink.setObservabilitySink(null);
     }
   );

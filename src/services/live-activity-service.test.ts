@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetObservabilityIssueLimiter, setObservabilitySink } from "@/utils/observability-sink";
 
-const { bind, pause, resume } = vi.hoisted(() => ({
+const { bind, pause, resume, start } = vi.hoisted(() => ({
   bind: vi.fn(),
   pause: vi.fn(),
   resume: vi.fn(),
+  start: vi.fn(),
 }));
 vi.mock("react-native", () => ({
   Platform: { OS: "ios" },
@@ -13,11 +14,13 @@ vi.mock("react-native", () => ({
       bindTimerActivity: bind,
       pauseTimerActivity: pause,
       resumeTimerActivity: resume,
+      startTimerActivity: start,
     },
   },
 }));
 import {
   bindTimerLiveActivity,
+  startTimerLiveActivity,
   syncTimerLiveActivityPause,
 } from "./live-activity-service";
 
@@ -36,6 +39,41 @@ it("reports one failed Live Activity bind without exposing timer identity", asyn
   expect(sink.reportIssue).toHaveBeenCalledExactlyOnceWith({
     name: "live_activity.operation_failed", area: "live_activity",
     level: "warning", error, tags: { op: "bind" },
+  });
+});
+
+describe("startTimerLiveActivity", () => {
+  it.each([
+    ["English", "The operation couldn’t be completed. Target is not foreground"],
+    ["Italian", "Impossibile completare l’operazione. Target is not foreground"],
+  ])("leaves only a breadcrumb when iOS refuses a start from the background (%s)", async (_language, message) => {
+    const sink = { reportIssue: vi.fn(), addBreadcrumb: vi.fn(), setTag: vi.fn() };
+    resetObservabilityIssueLimiter();
+    setObservabilitySink(sink);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    start.mockRejectedValue(Object.assign(new Error(message), { code: "START_FAILED" }));
+
+    await expect(startTimerLiveActivity("sleep", "Baby")).resolves.toBeNull();
+
+    expect(sink.reportIssue).not.toHaveBeenCalled();
+    expect(sink.addBreadcrumb).toHaveBeenCalledWith(
+      expect.objectContaining({ category: "live_activity", message: "start skipped in background" })
+    );
+  });
+
+  it("still reports any other start failure", async () => {
+    const sink = { reportIssue: vi.fn(), addBreadcrumb: vi.fn(), setTag: vi.fn() };
+    resetObservabilityIssueLimiter();
+    setObservabilitySink(sink);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = Object.assign(new Error("Maximum number of activities reached"), { code: "START_FAILED" });
+    start.mockRejectedValue(error);
+
+    await startTimerLiveActivity("sleep", "Baby");
+
+    expect(sink.reportIssue).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      name: "live_activity.operation_failed", error, tags: { op: "start" },
+    }));
   });
 });
 

@@ -187,7 +187,7 @@ describe("observability sink", () => {
   });
 
   it.each([false, true, null])(
-    "filters channel errors with online state %s",
+    "keeps channel errors out of reported issues with online state %s",
     (online) => {
       const sink = createSink();
       setObservabilitySink(sink);
@@ -195,12 +195,13 @@ describe("observability sink", () => {
       for (let i = 0; i < 100; i += 1) {
         reportIssue({ name: "realtime.channel_error", area: "realtime" });
       }
-      expect(sink.reportIssue).toHaveBeenCalledTimes(online === false ? 0 : 1);
+      expect(sink.reportIssue).not.toHaveBeenCalled();
+      expect(sink.addBreadcrumb).toHaveBeenCalledTimes(1);
     }
   );
 
   it.each([false, true, null])(
-    "filters network errors per issue name with online state %s",
+    "keeps network errors out of reported issues with online state %s",
     (online) => {
       const sink = createSink();
       setObservabilitySink(sink);
@@ -214,22 +215,47 @@ describe("observability sink", () => {
           });
         }
       }
-      expect(sink.reportIssue).toHaveBeenCalledTimes(online === false ? 0 : 2);
+      expect(sink.reportIssue).not.toHaveBeenCalled();
+      expect(sink.addBreadcrumb).toHaveBeenCalledTimes(2);
     }
   );
 
-  it("does not spend the online allowance while offline or reset it on reconnect", () => {
+  it.each([
+    [
+      "an unresolvable host on Android",
+      'Error: fetch failed: java.net.UnknownHostException: Unable to resolve host "example.supabase.co": No address associated with hostname',
+    ],
+    [
+      "a lost connection on iPhone",
+      "Error: fetch failed: UnexpectedException: The network connection was lost. (at ExpoModulesCore/Promise.swift:56)",
+    ],
+  ])("treats the native fetch failure for %s as a network failure", (_description, message) => {
     const sink = createSink();
     setObservabilitySink(sink);
-    const issue = { name: "realtime.channel_error", area: "realtime" };
-    setContextTag("network_online", false);
-    for (let i = 0; i < 100; i += 1) reportIssue(issue);
     setContextTag("network_online", true);
-    reportIssue(issue);
-    setContextTag("network_online", false);
-    reportIssue(issue);
-    setContextTag("network_online", true);
-    reportIssue(issue);
+
+    reportIssue({
+      name: "timers.restore_failed",
+      area: "timers",
+      error: { message, details: message, hint: "", code: "" },
+    });
+
+    expect(sink.reportIssue).not.toHaveBeenCalled();
+    expect(sink.addBreadcrumb).toHaveBeenCalledWith(
+      expect.objectContaining({ category: "timers", message: "timers.restore_failed" })
+    );
+  });
+
+  it("keeps reporting a server error whose message mentions fetch", () => {
+    const sink = createSink();
+    setObservabilitySink(sink);
+
+    reportIssue({
+      name: "sync.fetch_failed",
+      area: "sync",
+      error: { message: "Error: fetch failed: permission denied", code: "42501" },
+    });
+
     expect(sink.reportIssue).toHaveBeenCalledTimes(1);
   });
 
@@ -273,18 +299,17 @@ describe("observability sink", () => {
     new TypeError("Load failed"),
     { name: "AuthRetryableFetchError", message: "request failed" },
   ])(
-    "filters strict transport failures offline and dedups online: %s",
+    "keeps strict transport failures out of reported issues offline and online: %s",
     (error) => {
       const sink = createSink();
       setObservabilitySink(sink);
       const issue = { name: "auth.profile_fetch_failed", area: "auth", error };
       setContextTag("network_online", false);
       reportIssue(issue);
-      expect(sink.reportIssue).not.toHaveBeenCalled();
       setContextTag("network_online", true);
       reportIssue(issue);
       reportIssue(issue);
-      expect(sink.reportIssue).toHaveBeenCalledTimes(1);
+      expect(sink.reportIssue).not.toHaveBeenCalled();
     }
   );
 
@@ -292,18 +317,17 @@ describe("observability sink", () => {
     new TypeError("Network request timed out"),
     { message: "TypeError: Network request timed out", code: "" },
   ])(
-    "filters timed-out transport failures offline and dedups online: %s",
+    "keeps timed-out transport failures out of reported issues offline and online: %s",
     (error) => {
       const sink = createSink();
       setObservabilitySink(sink);
       const issue = { name: "timers.restore_failed", area: "timers", error };
       setContextTag("network_online", false);
       reportIssue(issue);
-      expect(sink.reportIssue).not.toHaveBeenCalled();
       setContextTag("network_online", true);
       reportIssue(issue);
       reportIssue(issue);
-      expect(sink.reportIssue).toHaveBeenCalledTimes(1);
+      expect(sink.reportIssue).not.toHaveBeenCalled();
     }
   );
 
@@ -320,15 +344,14 @@ describe("observability sink", () => {
     setContextTag("network_online", false);
     const issue = { name: "timers.lock_load_failed", area: "timers", error };
     reportIssue(issue);
-    expect(sink.reportIssue).not.toHaveBeenCalled();
     setContextTag("network_online", true);
     reportIssue(issue);
     reportIssue(issue);
-    expect(sink.reportIssue).toHaveBeenCalledTimes(1);
+    expect(sink.reportIssue).not.toHaveBeenCalled();
     expect(sink.addBreadcrumb).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps network dedup across time windows and sink registration", () => {
+  it("leaves one breadcrumb per minute for a repeated network failure", () => {
     const sink = createSink();
     setObservabilitySink(sink);
     const issue = {
@@ -337,12 +360,12 @@ describe("observability sink", () => {
       error: new TypeError("Network request failed"),
     };
     reportIssue(issue);
+    reportIssue(issue);
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + 120_000);
     try {
-      setObservabilitySink(null);
-      setObservabilitySink(sink);
       reportIssue(issue);
-      expect(sink.reportIssue).toHaveBeenCalledTimes(1);
+      expect(sink.reportIssue).not.toHaveBeenCalled();
+      expect(sink.addBreadcrumb).toHaveBeenCalledTimes(2);
     } finally {
       vi.restoreAllMocks();
     }
@@ -361,7 +384,7 @@ describe("observability sink", () => {
     setContextTag("network_online", true);
     reportIssue(issue);
     reportIssue(issue);
-    expect(sink.reportIssue).toHaveBeenCalledTimes(1);
+    expect(sink.reportIssue).not.toHaveBeenCalled();
     expect(sink.addBreadcrumb).toHaveBeenCalledTimes(1);
     expect(sink.addBreadcrumb).toHaveBeenCalledWith({
       category: "realtime",
