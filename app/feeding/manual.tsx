@@ -1,4 +1,5 @@
 import { useQuickAmounts } from "@/hooks/useQuickAmounts";
+import { useRecentSolidFoods } from "@/hooks/useRecentSolidFoods";
 import { useCallback, useRef, useState, useMemo } from "react";
 import {
   Pressable,
@@ -105,23 +106,7 @@ export default function ManualFeedingScreen() {
   const [reaction, setReaction] = useState<SolidReaction | null>(null);
 
   // Get recent foods for suggestions
-  const recentFoods = useMemo(() => {
-    const solidFeedings = feedings
-      .filter((f) => f.type === "solid" && f.foodType)
-      .sort(
-        (a, b) =>
-          new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
-      );
-
-    const uniqueFoods: string[] = [];
-    for (const f of solidFeedings) {
-      if (f.foodType && !uniqueFoods.includes(f.foodType)) {
-        uniqueFoods.push(f.foodType);
-      }
-      if (uniqueFoods.length >= 6) break;
-    }
-    return uniqueFoods;
-  }, [feedings]);
+  const recentFoods = useRecentSolidFoods(feedings);
 
   const suggestedFoods = useMemo(() => {
     if (recentFoods.length > 0) {

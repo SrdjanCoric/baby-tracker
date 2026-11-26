@@ -1,4 +1,5 @@
 import { useQuickAmounts } from "@/hooks/useQuickAmounts";
+import { useRecentSolidFoods } from "@/hooks/useRecentSolidFoods";
 import { DiscardTimerLink } from "@/components/timer/DiscardTimerLink";
 import { useConfirmDiscardTimer } from "@/hooks/useConfirmDiscardTimer";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
@@ -1120,20 +1121,7 @@ function SolidsForm({ selectedBaby, addFeeding, feedings, onLogPast, onComplete,
   const [isSaving, setIsSaving] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
 
-  const recentFoods = useMemo(() => {
-    const solidFeedings = feedings
-      .filter((f) => f.type === "solid" && f.foodType)
-      .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
-
-    const uniqueFoods: string[] = [];
-    for (const f of solidFeedings) {
-      if (f.foodType && !uniqueFoods.includes(f.foodType)) {
-        uniqueFoods.push(f.foodType);
-      }
-      if (uniqueFoods.length >= 6) break;
-    }
-    return uniqueFoods;
-  }, [feedings]);
+  const recentFoods = useRecentSolidFoods(feedings);
 
   const suggestedFoods = useMemo(() => {
     return recentFoods.length > 0 ? recentFoods : COMMON_FOODS.slice(0, 8);

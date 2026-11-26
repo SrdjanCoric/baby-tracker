@@ -1,4 +1,5 @@
 import { useCallback, useState, useMemo } from "react";
+import { useRecentSolidFoods } from "@/hooks/useRecentSolidFoods";
 import { MAX_FOOD_NAME_LENGTH } from "@/validators/feeding";
 import { Pressable, Text, TextInput, View, ScrollView, Keyboard } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -29,23 +30,7 @@ export default function SolidFeedingScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
 
-  const recentFoods = useMemo(() => {
-    const solidFeedings = feedings
-      .filter((f) => f.type === "solid" && f.foodType)
-      .sort(
-        (a, b) =>
-          new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
-      );
-
-    const uniqueFoods: string[] = [];
-    for (const f of solidFeedings) {
-      if (f.foodType && !uniqueFoods.includes(f.foodType)) {
-        uniqueFoods.push(f.foodType);
-      }
-      if (uniqueFoods.length >= 6) break;
-    }
-    return uniqueFoods;
-  }, [feedings]);
+  const recentFoods = useRecentSolidFoods(feedings);
 
   const suggestedFoods = useMemo(() => {
     if (recentFoods.length > 0) {

@@ -677,6 +677,34 @@ describe("FeedingScreen", () => {
       expect(mockReplace).toHaveBeenCalledWith("/(tabs)");
     });
 
+    it("keeps the recent food chips in place while the screen is open", () => {
+      // Saving a recent food moved its chip to the front while the screen closed,
+      // which crashed Android ("The specified child already has a parent").
+      const foods = ["Kiwi", "Plum", "Oats", "Rice", "Beans", "Melon"];
+      const solid = (foodType: string, minutesAgo: number) => ({
+        id: `solid-${foodType}-${minutesAgo}`,
+        babyId: "1",
+        type: "solid",
+        foodType,
+        startedAt: new Date(Date.now() - minutesAgo * 60 * 1000).toISOString(),
+      });
+      mockFeedings = foods.map((food, index) => solid(food, 600 - index * 60));
+      const chipOrder = () =>
+        screen.getAllByText(/^(Kiwi|Plum|Oats|Rice|Beans|Melon|Pear)$/).map((node) => node.props.children);
+
+      const { rerender } = render(<FeedingScreen />);
+      fireEvent.press(screen.getByTestId("type-solids"));
+      expect(chipOrder()).toEqual(["Melon", "Beans", "Rice", "Oats", "Plum", "Kiwi"]);
+
+      mockFeedings = [...mockFeedings, solid("Kiwi", 1)];
+      rerender(<FeedingScreen />);
+      expect(chipOrder()).toEqual(["Melon", "Beans", "Rice", "Oats", "Plum", "Kiwi"]);
+
+      mockFeedings = [...mockFeedings, solid("Pear", 0)];
+      rerender(<FeedingScreen />);
+      expect(chipOrder()).toEqual(["Pear", "Kiwi", "Melon", "Beans", "Rice", "Oats"]);
+    });
+
     it("renders content type selection", () => {
       render(<FeedingScreen />);
       fireEvent.press(screen.getByText("Bottle"));
