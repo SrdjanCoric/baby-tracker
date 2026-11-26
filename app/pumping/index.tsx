@@ -13,6 +13,8 @@ import { usePumping } from "@/contexts/pumping-context";
 import { useBaby, useUnits, useAuth, useTimeFormat, useActiveTimers } from "@/contexts";
 import { formatDuration, formatTime } from "@/utils/time";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
+import { validatePumpingVolume } from "@/validators/pumping";
+import { te } from "@/utils/translate-errors";
 import { useTimerAlertIntegration } from "@/hooks";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
@@ -131,7 +133,7 @@ export default function PumpingScreen() {
 
   const isStoppingRef = useRef(false);
   const handleConfirmStop = useCallback(async () => {
-    if (volumeMl === null || volumeMl <= 0) return;
+    if (volumeMl === null || validatePumpingVolume(volumeMl) !== null) return;
     if (isStoppingRef.current) return;
     isStoppingRef.current = true;
     try {
@@ -754,7 +756,8 @@ function VolumeInputView({
   const { t } = useTranslation();
   const { selectedBaby } = useBaby();
   const { amounts: quickAmounts } = useQuickAmounts("pumping", unit);
-  const canSave = volumeMl !== null && volumeMl > 0 && !isStopping;
+  const volumeError = volumeMl !== null ? validatePumpingVolume(volumeMl) : null;
+  const canSave = volumeMl !== null && volumeError === null && !isStopping;
 
   return (
     <View className="items-center w-full">
@@ -820,6 +823,15 @@ function VolumeInputView({
           />
         ))}
       </View>
+
+      {volumeError && (
+        <Text
+          className="text-red-500 text-sm mb-4 text-center"
+          accessibilityRole="alert"
+        >
+          {te(t, volumeError)}
+        </Text>
+      )}
 
       {/* Amount preview */}
       {volumeMl !== null && volumeMl > 0 && (

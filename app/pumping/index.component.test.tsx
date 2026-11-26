@@ -345,6 +345,23 @@ describe("PumpingScreen stop confirmation", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it("blocks saving an amount over 500 ml and explains why", () => {
+    render(<PumpingScreen />);
+
+    fireEvent.changeText(screen.getByTestId("volume-input"), "600");
+
+    expect(screen.getByText("validation.volumeTooLarge500ml")).toBeTruthy();
+    expect(screen.getByTestId("save-button").props.accessibilityState).toEqual({ disabled: true });
+    fireEvent.press(screen.getByTestId("save-button"));
+    expect(mockStopPumping).not.toHaveBeenCalled();
+
+    fireEvent.changeText(screen.getByTestId("volume-input"), "500");
+
+    expect(screen.queryByText("validation.volumeTooLarge500ml")).toBeNull();
+    fireEvent.press(screen.getByTestId("save-button"));
+    expect(mockStopPumping).toHaveBeenCalledWith(500);
+  });
+
   it("enters a disabled stopping state only after confirming a volume", () => {
     const { rerender } = render(<PumpingScreen />);
 

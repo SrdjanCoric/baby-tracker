@@ -18,6 +18,24 @@ import { isCrdtTable } from './crdt-sync';
 import { getCrdtSync } from './crdt-sync-instance';
 import { compareClocks, type ClockedRecord, type FieldClocks } from './crdt';
 import { recordBreadcrumb, reportIssue } from "@/utils/observability-sink";
+import { clearUnstorableNumbers } from "./storable-numbers";
+
+/** A server write failure that keeps the Postgres error code for classification. */
+class SyncWriteError extends Error {
+  constructor(message: string, readonly code: string | undefined) {
+    super(message);
+    this.name = "SyncWriteError";
+  }
+}
+
+/**
+ * Postgres errors that reject the record's own values (class 22 data exceptions and
+ * check violations). Sending the same record again fails the same way, so such a
+ * write is set aside instead of blocking every write queued behind it.
+ */
+function isRejectedAsBadData(code: string | undefined): code is string {
+  return code !== undefined && (code.startsWith("22") || code === "23514");
+}
 import type { RemoteChange } from "./real-time-sync";
 
 type SyncStateListener = (state: SyncState) => void;
@@ -898,6 +916,18 @@ export class SyncEngine {
           this.assertAuthRun(authRun);
           this.queue.remove(operation.id);
         } catch (error) {
+          if (error instanceof SyncWriteError && isRejectedAsBadData(error.code)) {
+            reportIssue({
+              name: 'sync.operation_rejected',
+              area: 'sync',
+              level: 'error',
+              error,
+              tags: { table: operation.table, type: operation.type, code: error.code },
+            });
+            await this.quarantineOperation(operation);
+            this.updateState({ pendingCount: this.queue.getCount() });
+            continue;
+          }
           this.queue.markRetry(operation.id);
           await this.persistQueueSerialized();
           this.updateState({ pendingCount: this.queue.getCount() });
@@ -921,7 +951,17 @@ export class SyncEngine {
     // through to the hard-delete path below (today's behavior — never worse).
     if (isCrdtTable(table) && (type === 'CREATE' || type === 'UPDATE' || (type === 'DELETE' && data))) {
       if (!data) throw new Error(`${type} operation requires data`);
-      const { field_clocks, ...record } = data;
+      const { field_clocks, ...unchecked } = data;
+      const { record, cleared } = clearUnstorableNumbers(table, unchecked);
+      if (cleared.length > 0) {
+        reportIssue({
+          name: "sync.unstorable_number_cleared",
+          area: "sync",
+          level: "warning",
+          tags: { table },
+          extra: { columns: cleared },
+        });
+      }
       const completion = operation.timerCompletion;
       const { data: result, error } = await supabase.rpc(
         completion ? "merge_record_and_complete_timer" : "merge_record",
@@ -940,7 +980,7 @@ export class SyncEngine {
         }
       );
       if (error) {
-        throw new Error(`Failed to merge ${table}: ${error.message}`);
+        throw new SyncWriteError(`Failed to merge ${table}: ${error.message}`, error.code);
       }
       this.assertAuthRun(authRun);
       if (

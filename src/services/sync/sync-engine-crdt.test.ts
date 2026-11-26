@@ -5,6 +5,7 @@ import { SyncEngine } from "./sync-engine";
 import { CrdtSync, type ShadowStore } from "./crdt-sync";
 import { MemoryClockStorage, type ClockedRecord } from "./crdt";
 import type { QueuedOperation } from "./types";
+import { reportIssue } from "@/utils/observability-sink";
 
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
@@ -22,6 +23,11 @@ vi.mock("@react-native-community/netinfo", () => ({
 }));
 
 vi.mock("expo-crypto", () => ({ randomUUID: () => "11111111-1111-1111-1111-111111111111" }));
+
+vi.mock("@/utils/observability-sink", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/utils/observability-sink")>()),
+  reportIssue: vi.fn(),
+}));
 
 let activityEngine: SyncEngine | null = null;
 vi.mock("@/contexts/sync-context", () => ({ getSyncEngine: () => activityEngine }));
@@ -208,6 +214,68 @@ describe("SyncEngine CRDT push path", () => {
 
     expect(rpc).not.toHaveBeenCalled();
     expect(insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("uploads an entry with a blank amount when the amount is too large for the server", async () => {
+    const engine = makeEngine();
+    engine.setOnlineForTesting(true);
+    await engine.enqueueOperation(op("CREATE", "pumping_sessions", "p1", {
+      id: "p1",
+      baby_id: "b1",
+      amount_ml: 14786.76,
+      duration_seconds: 900,
+    }));
+    await engine.sync();
+
+    expect(rpc).toHaveBeenCalledTimes(1);
+    const params = rpc.mock.calls[0][1];
+    expect(params.p_record.amount_ml).toBeNull();
+    expect(params.p_record.duration_seconds).toBe(900);
+    expect(params.p_field_clocks.amount_ml).toBeDefined();
+    expect(engine.getState().pendingCount).toBe(0);
+    expect(reportIssue).toHaveBeenCalledWith(expect.objectContaining({
+      name: "sync.unstorable_number_cleared",
+      tags: { table: "pumping_sessions" },
+      extra: { columns: ["amount_ml"] },
+    }));
+  });
+
+  it("sets aside an entry the server rejects as bad data and uploads the rest", async () => {
+    const engine = makeEngine();
+    engine.setOnlineForTesting(true);
+    rpc
+      .mockResolvedValueOnce({ data: null, error: { code: "22003", message: "numeric field overflow" } })
+      .mockResolvedValueOnce({ data: {}, error: null });
+    await engine.enqueueOperation(op("CREATE", "pumping_sessions", "p1", { id: "p1", baby_id: "b1" }));
+    await engine.enqueueOperation(op("CREATE", "feedings", "f1", { id: "f1", baby_id: "b1" }));
+    await engine.sync();
+
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc.mock.calls[1][1].p_record.id).toBe("f1");
+    expect(engine.getState().pendingCount).toBe(0);
+    expect(engine.getState().status).toBe("online");
+    expect(engine.getQuarantinedOperations().map((queued) => queued.entityId)).toEqual(["p1"]);
+    expect(reportIssue).toHaveBeenCalledWith(expect.objectContaining({
+      name: "sync.operation_rejected",
+      tags: { table: "pumping_sessions", type: "CREATE", code: "22003" },
+    }));
+  });
+
+  it("keeps an entry queued when the server fails for a reason that may pass", async () => {
+    const engine = new SyncEngine({ maxRetries: 1 });
+    engine.setAuthContext({ householdId: "h1", userId: "u1" });
+    engine.setCrdtSync(new CrdtSync({
+      deviceId: "devTest",
+      clockStorage: new MemoryClockStorage(),
+      shadowStore: new MemoryShadowStore(),
+    }));
+    engine.setOnlineForTesting(true);
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } });
+    await engine.enqueueOperation(op("CREATE", "pumping_sessions", "p1", { id: "p1", baby_id: "b1" }));
+    await expect(engine.sync()).rejects.toThrow("statement timeout");
+
+    expect(engine.getState().pendingCount).toBe(1);
+    expect(engine.getQuarantinedOperations()).toEqual([]);
   });
 });
 

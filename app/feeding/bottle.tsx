@@ -9,6 +9,8 @@ import { useNotificationIntegration } from "@/hooks";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import type { BottleContentType } from "@/constants/activities";
 import { exitModal } from "@/navigation";
+import { validateBottleAmount } from "@/validators/feeding";
+import { te } from "@/utils/translate-errors";
 
 const FEEDING_GREEN = "#88B04B";
 const FEEDING_GREEN_MUTED = "#E8F0E0";
@@ -88,7 +90,7 @@ export default function BottleFeedingScreen() {
     if (isSavingRef.current) return;
     if (!selectedBaby) return;
 
-    if (!contentType || !amountMl || amountMl <= 0) {
+    if (!contentType || amountMl === null || validateBottleAmount(amountMl, "bottle") !== null) {
       setShowValidation(true);
       return;
     }
@@ -123,6 +125,8 @@ export default function BottleFeedingScreen() {
     if (!amountMl || amountMl <= 0) {
       return t("feeding.enterAmountValidation");
     }
+    const amountError = validateBottleAmount(amountMl, "bottle");
+    if (amountError) return te(t, amountError);
     return null;
   }, [showValidation, contentType, amountMl, t]);
 
