@@ -411,6 +411,13 @@ describe("ManualFeedingScreen clock-time entry", () => {
     expect(screen.getByLabelText("feeding.duration").props.maxLength).toBe(3);
   });
 
+  it("caps a past solid food name at the 100 characters the server stores", () => {
+    mockParams = { type: "solids" };
+    const screen = render(<ManualFeedingScreen />);
+
+    expect(screen.getByLabelText("feeding.foodPlaceholder").props.maxLength).toBe(100);
+  });
+
   it.each([
     ["bottle" as const, "feeding.formula", "feeding.enterAmount", "120"],
     ["solids" as const, null, "feeding.foodPlaceholder", "banana"],

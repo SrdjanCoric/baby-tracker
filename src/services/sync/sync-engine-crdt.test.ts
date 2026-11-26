@@ -240,6 +240,28 @@ describe("SyncEngine CRDT push path", () => {
     }));
   });
 
+  it("uploads a feeding with its food list shortened when it is too long for the server", async () => {
+    const engine = makeEngine();
+    engine.setOnlineForTesting(true);
+    await engine.enqueueOperation(op("CREATE", "feedings", "f1", {
+      id: "f1",
+      baby_id: "b1",
+      type: "solids",
+      food_type: "x".repeat(130),
+    }));
+    await engine.sync();
+
+    const params = rpc.mock.calls[0][1];
+    expect(params.p_record.food_type).toBe("x".repeat(100));
+    expect(params.p_record.type).toBe("solids");
+    expect(engine.getState().pendingCount).toBe(0);
+    expect(reportIssue).toHaveBeenCalledWith(expect.objectContaining({
+      name: "sync.overlong_text_shortened",
+      tags: { table: "feedings" },
+      extra: { columns: ["food_type"] },
+    }));
+  });
+
   it("sets aside an entry the server rejects as bad data and uploads the rest", async () => {
     const engine = makeEngine();
     engine.setOnlineForTesting(true);

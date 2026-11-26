@@ -14,6 +14,7 @@ import { StartEndTimeSection } from "@/components/StartEndTimeSection";
 import {
   validateManualBreastfeedingTimes,
   validateManualFeedingDuration,
+  MAX_FOOD_NAME_LENGTH,
 } from "@/validators/feeding";
 import {
   initialSideDurationForm,
@@ -390,6 +391,7 @@ export default function EditFeedingScreen() {
           value={foodType}
           onChangeText={setFoodType}
           placeholder={t("feeding.foodPlaceholder")}
+          maxLength={MAX_FOOD_NAME_LENGTH}
           className="h-14 px-4 bg-surface-secondary dark:bg-surface-dark-secondary rounded-button-lg text-lg text-content-primary dark:text-content-dark-primary"
           placeholderTextColor="#999"
         />

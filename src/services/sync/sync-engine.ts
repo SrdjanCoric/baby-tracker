@@ -18,7 +18,7 @@ import { isCrdtTable } from './crdt-sync';
 import { getCrdtSync } from './crdt-sync-instance';
 import { compareClocks, type ClockedRecord, type FieldClocks } from './crdt';
 import { recordBreadcrumb, reportIssue } from "@/utils/observability-sink";
-import { clearUnstorableNumbers } from "./storable-numbers";
+import { fitStorableValues } from "./storable-values";
 
 /** A server write failure that keeps the Postgres error code for classification. */
 class SyncWriteError extends Error {
@@ -963,7 +963,7 @@ export class SyncEngine {
     if (isCrdtTable(table) && (type === 'CREATE' || type === 'UPDATE' || (type === 'DELETE' && data))) {
       if (!data) throw new Error(`${type} operation requires data`);
       const { field_clocks, ...unchecked } = data;
-      const { record, cleared } = clearUnstorableNumbers(table, unchecked);
+      const { record, cleared, trimmed } = fitStorableValues(table, unchecked);
       if (cleared.length > 0) {
         reportIssue({
           name: "sync.unstorable_number_cleared",
@@ -971,6 +971,15 @@ export class SyncEngine {
           level: "warning",
           tags: { table },
           extra: { columns: cleared },
+        });
+      }
+      if (trimmed.length > 0) {
+        reportIssue({
+          name: "sync.overlong_text_shortened",
+          area: "sync",
+          level: "warning",
+          tags: { table },
+          extra: { columns: trimmed },
         });
       }
       const completion = operation.timerCompletion;

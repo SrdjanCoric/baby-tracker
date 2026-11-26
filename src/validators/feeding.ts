@@ -62,6 +62,9 @@ export function validateFeedingDuration(durationSeconds: number | undefined): st
   return null;
 }
 
+/** Longest food name the server stores (feedings.food_type is varchar(100)). */
+export const MAX_FOOD_NAME_LENGTH = 100;
+
 export function validateBottleAmount(amountMl: number | undefined, type: FeedingType): string | null {
   if (type !== "bottle") {
     return null;

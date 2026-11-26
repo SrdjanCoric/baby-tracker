@@ -24,6 +24,7 @@ import {
   validateManualBreastfeedingTimes,
   validateManualFeedingDuration,
   validateManualBottleFeeding,
+  MAX_FOOD_NAME_LENGTH,
 } from "@/validators/feeding";
 import {
   resolveNewSideDurationForm,
@@ -701,6 +702,7 @@ export default function ManualFeedingScreen() {
                   value={foodType}
                   onChangeText={setFoodType}
                   placeholder={t("feeding.foodPlaceholder")}
+                  maxLength={MAX_FOOD_NAME_LENGTH}
                   placeholderTextColor="#9CA3AF"
                   returnKeyType="done"
                   autoCapitalize="none"

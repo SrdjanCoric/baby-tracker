@@ -3,7 +3,7 @@ import { DiscardTimerLink } from "@/components/timer/DiscardTimerLink";
 import { useConfirmDiscardTimer } from "@/hooks/useConfirmDiscardTimer";
 import { useDuplicateCheck } from "@/hooks/useDuplicateCheck";
 import { te } from "@/utils/translate-errors";
-import { validateBottleAmount } from "@/validators/feeding";
+import { MAX_FOOD_NAME_LENGTH, validateBottleAmount } from "@/validators/feeding";
 import { isTimerStarter } from "@/services/timer-starter";
 import { calculateRunningTimerSeconds } from "@/utils/timer-duration";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1207,6 +1207,7 @@ function SolidsForm({ selectedBaby, addFeeding, feedings, onLogPast, onComplete,
               value={foodType}
               onChangeText={(text) => { setFoodType(text); if (text.trim()) setShowValidation(false); }}
               placeholder={t("feeding.foodPlaceholder")}
+              maxLength={MAX_FOOD_NAME_LENGTH}
               placeholderTextColor="#9CA3AF"
               returnKeyType="done"
             />

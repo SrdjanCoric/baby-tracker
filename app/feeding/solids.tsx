@@ -1,4 +1,5 @@
 import { useCallback, useState, useMemo } from "react";
+import { MAX_FOOD_NAME_LENGTH } from "@/validators/feeding";
 import { Pressable, Text, TextInput, View, ScrollView, Keyboard } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -199,6 +200,7 @@ export default function SolidFeedingScreen() {
               value={foodType}
               onChangeText={handleFoodInputChange}
               placeholder={t("feeding.foodPlaceholder")}
+              maxLength={MAX_FOOD_NAME_LENGTH}
               placeholderTextColor="#9CA3AF"
               returnKeyType="done"
               autoCapitalize="none"
