@@ -261,7 +261,10 @@ describe("SyncEngine CRDT push path", () => {
     }));
   });
 
-  it("keeps an entry queued when the server fails for a reason that may pass", async () => {
+  it.each([
+    ["a statement timeout", "57014", "canceling statement due to statement timeout"],
+    ["a missing required field, which may be writes arriving out of order", "22023", "merge_record: baby_id is required to insert"],
+  ])("keeps an entry queued when the server fails with %s", async (_description, code, message) => {
     const engine = new SyncEngine({ maxRetries: 1 });
     engine.setAuthContext({ householdId: "h1", userId: "u1" });
     engine.setCrdtSync(new CrdtSync({
@@ -270,9 +273,9 @@ describe("SyncEngine CRDT push path", () => {
       shadowStore: new MemoryShadowStore(),
     }));
     engine.setOnlineForTesting(true);
-    rpc.mockResolvedValueOnce({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } });
-    await engine.enqueueOperation(op("CREATE", "pumping_sessions", "p1", { id: "p1", baby_id: "b1" }));
-    await expect(engine.sync()).rejects.toThrow("statement timeout");
+    rpc.mockResolvedValueOnce({ data: null, error: { code, message } });
+    await engine.enqueueOperation(op("UPDATE", "pumping_sessions", "p1", { notes: "x" }));
+    await expect(engine.sync()).rejects.toThrow(message);
 
     expect(engine.getState().pendingCount).toBe(1);
     expect(engine.getQuarantinedOperations()).toEqual([]);

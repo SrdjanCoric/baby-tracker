@@ -29,12 +29,23 @@ class SyncWriteError extends Error {
 }
 
 /**
- * Postgres errors that reject the record's own values (class 22 data exceptions and
- * check violations). Sending the same record again fails the same way, so such a
- * write is set aside instead of blocking every write queued behind it.
+ * Postgres errors that reject one of the record's own values. Sending the same
+ * record again fails the same way, so such a write is set aside instead of blocking
+ * every write queued behind it. Deliberately excludes 22023, which our own merge
+ * functions raise for a missing required field: that can come from writes arriving
+ * out of order, so it keeps retrying.
  */
+const BAD_VALUE_ERROR_CODES: ReadonlySet<string> = new Set([
+  "22001", // string_data_right_truncation
+  "22003", // numeric_value_out_of_range
+  "22007", // invalid_datetime_format
+  "22008", // datetime_field_overflow
+  "22P02", // invalid_text_representation
+  "23514", // check_violation
+]);
+
 function isRejectedAsBadData(code: string | undefined): code is string {
-  return code !== undefined && (code.startsWith("22") || code === "23514");
+  return code !== undefined && BAD_VALUE_ERROR_CODES.has(code);
 }
 import type { RemoteChange } from "./real-time-sync";
 
