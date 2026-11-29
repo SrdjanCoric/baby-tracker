@@ -534,6 +534,12 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
   const liveActivityIdRef = useRef<string | null>(null);
   const isStoppingRef = useRef(false);
   const [isStopping, setIsStopping] = useState(false);
+  // The baby whose sleep settings have finished loading. Until they have, the
+  // morning question would be worked out from stand-in settings and could
+  // appear and then vanish when the real ones arrive.
+  const [settingsLoadedBabyId, setSettingsLoadedBabyId] = useState<
+    string | null
+  >(null);
   const stopVersionRef = useRef(0);
   const handleTimerAccessError = useTimerMutationAccessError(
     selectedBaby?.id, user?.id, state.activeTimer?.timerInstanceId,
@@ -944,6 +950,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         );
         if (!isCurrentBinding()) return;
       }
+      setSettingsLoadedBabyId(selectedBaby.id);
 
       const newbornOptIn = await SleepStorageService.getNewbornNapOptIn(
         selectedBaby.id
@@ -1024,6 +1031,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     } finally {
       if (isCurrentBinding()) {
         dispatch({ type: "SET_LOADING", payload: false });
+        setSettingsLoadedBabyId(selectedBaby.id);
         finishBabyBinding(bindingToken, bindingStatus);
       }
     }
@@ -2018,14 +2026,19 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
+  const settingsLoaded =
+    selectedBaby != null && settingsLoadedBabyId === selectedBaby.id;
   const pendingMorningConfirmations = useMemo(
     () =>
-      findPendingMorningConfirmations(
-        state.sleeps,
-        state.wakeWindowConfig?.dayStartHour ?? 6,
-        state.wakeWindowConfig?.napContinuationMinutes ?? 25
-      ),
+      settingsLoaded
+        ? findPendingMorningConfirmations(
+            state.sleeps,
+            state.wakeWindowConfig?.dayStartHour ?? 6,
+            state.wakeWindowConfig?.napContinuationMinutes ?? 25
+          )
+        : [],
     [
+      settingsLoaded,
       state.sleeps,
       state.wakeWindowConfig?.dayStartHour,
       state.wakeWindowConfig?.napContinuationMinutes,
