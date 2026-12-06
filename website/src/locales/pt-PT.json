@@ -132,6 +132,13 @@
     "signatureName": "Srdjan",
     "signatureRole": "Pai da Sofija, criador do Sofi Baby Tracker"
   },
+  "support": {
+    "title": "Apoie o Sofi Baby Tracker",
+    "description": "O Sofi Baby Tracker é grátis, sem anúncios e sem subscrição. Se ajuda a sua família, pode oferecer um café a quem o criou. É opcional.",
+    "heading": "O Sofi é grátis. Um café ajuda a que continue assim.",
+    "intro": "Sou o Srdjan, pai da Sofija. Criei o Sofi e pago os custos de manutenção do meu bolso. Se a app ajuda a sua família, pode oferecer-me um café. É opcional, e nada na app está bloqueado.",
+    "note": "Abre a minha página do Ko-fi no seu navegador."
+  },
   "faq": {
     "label": "Perguntas",
     "title": "Perguntas frequentes",

@@ -132,6 +132,13 @@
     "signatureName": "Srđan",
     "signatureRole": "Sofijin tata, autor aplikacije Sofi Baby Tracker"
   },
+  "support": {
+    "title": "Podržite Sofi Baby Tracker",
+    "description": "Sofi Baby Tracker je besplatna aplikacija, bez reklama i bez pretplate. Ako pomaže vašoj porodici, možete da častite autora kafom. Potpuno je dobrovoljno.",
+    "heading": "Sofi je besplatna. Jedna kafa pomaže da tako i ostane.",
+    "intro": "Ja sam Srđan, Sofijin tata. Napravio sam Sofi i sam plaćam troškove održavanja. Ako aplikacija pomaže vašoj porodici, možete da me častite kafom. To je dobrovoljno, i ništa u aplikaciji nije zaključano.",
+    "note": "Otvara moju Ko-fi stranicu u pregledaču."
+  },
   "faq": {
     "label": "Pitanja",
     "title": "Česta pitanja",
