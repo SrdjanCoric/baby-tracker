@@ -360,3 +360,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .review-grid--all .review-card blockquote { padding-top: 0; }
 .review-grid--all .review-card blockquote::before { content: none; }
+
+/* Blog posts */
+.page-hero .answer p { margin: 0 0 12px; }
+.page-hero .answer p:last-child { margin-bottom: 0; }
+.post-body ol, .post-body ul { margin: 0 0 16px 1.3em; }
+.post-body li { margin-bottom: 6px; }
+.post-table { overflow-x: auto; margin: 0 0 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); background: #fff; }
+.post-table .data-table { min-width: 560px; }
+.post-list ul { list-style: none; padding: 0; margin: 0 0 24px; }
+.post-list li { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-list h2 { font-size: 1.3rem; margin: 0 0 6px; }
+.post-list p { margin: 0; }
+#download .hero-stores { justify-content: center; }
+.post-table tbody th { width: 26%; }

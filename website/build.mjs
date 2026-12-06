@@ -28,7 +28,7 @@ export const LOCALES = [
 ];
 
 const STATIC_FILES = [
-  "_headers", "_redirects", "robots.txt", "og-image.jpg",
+  "_headers", "_redirects", "robots.txt", "llms.txt", "og-image.jpg",
   "favicon.ico", "icon-48.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "screenshot-dashboard.jpg", "screenshot-feeding.jpg", "screenshot-feeding.webp",
   "screenshot-sleep.jpg", "screenshot-sleep.webp", "screenshot-stats.jpg", "screenshot-stats.webp",
@@ -438,7 +438,7 @@ function shape(value, prefix = "") {
   return [prefix];
 }
 
-function sitemap(lastmod) {
+function sitemap(lastmod, extraPaths = []) {
   const alternates = LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${url(l.path)}"/>`)
     .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${url("/")}"/>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -448,8 +448,8 @@ ${LOCALES.map((l) => `  <url>
     <lastmod>${lastmod}</lastmod>
 ${alternates}
   </url>`).join("\n")}
-${ENGLISH_PAGES.filter((p) => p.path !== "/").map((p) => `  <url>
-    <loc>${url(p.path)}</loc>
+${[...ENGLISH_PAGES.filter((p) => p.path !== "/").map((p) => p.path), ...extraPaths].map((path) => `  <url>
+    <loc>${url(path)}</loc>
     <lastmod>${lastmod}</lastmod>
   </url>`).join("\n")}
 </urlset>
@@ -489,6 +489,10 @@ function publishEnglishPage(html, page) {
       .concat(`<link rel="alternate" hreflang="x-default" href="${url("/")}">`).join("\n  ");
     out = out.replace(`<link rel="canonical" href="${url("/")}">`, `<link rel="canonical" href="${url("/")}">\n  ${alternates}`);
   }
+  // The language menus in the hand-made pages carry placeholder links.
+  for (const l of LOCALES) {
+    out = out.split(`href="#" hreflang="${l.hreflang}"`).join(`href="${l.path}" hreflang="${l.hreflang}"`);
+  }
   const leftovers = out.match(/TO VERIFY|TO CONFIRM|class="todo"|noindex|\.\.\/|proposal-flag/g);
   if (leftovers) throw new Error(`${page.src} still contains draft markers: ${[...new Set(leftovers)].join(", ")}`);
   if (!out.includes(`rel="canonical" href="${url(page.path)}"`)) throw new Error(`${page.src} canonical does not match ${page.path}`);
@@ -504,6 +508,241 @@ function buildEnglishPages() {
   }
   copyFileSync(join(root, "src/styles.css"), join(dist, "styles.css"));
   copyFileSync(join(root, "proposal/proposal.css"), join(dist, "proposal.css"));
+}
+
+// Blog posts are Markdown files in ./blog/posts with a small front matter block
+// (title, slug, description). They reuse the layout of the hand-made pages.
+const BLOG_DATE = "2026-12-06";
+const BLOG_ORDER = [
+  "is-nara-baby-still-free",
+  "best-free-nara-baby-alternatives-2027",
+  "is-huckleberry-worth-paying-for",
+  "best-free-baby-sleep-tracker-apps-2027",
+  "baby-tracker-apps-without-subscription",
+  "robin-baby-pro-free-alternative",
+];
+
+function parsePost(file) {
+  const raw = readFileSync(join(root, "blog/posts", `${file}.md`), "utf8");
+  const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match) throw new Error(`${file}.md has no front matter`);
+  const meta = {};
+  for (const line of match[1].split("\n")) {
+    const m = line.match(/^(\w+):\s*(.*)$/);
+    if (m) meta[m[1]] = m[2].replace(/^"(.*)"$/, "$1");
+  }
+  for (const key of ["title", "slug", "description"]) {
+    if (!meta[key]) throw new Error(`${file}.md is missing "${key}"`);
+  }
+  return { ...meta, body: match[2] };
+}
+
+const headingId = (text) => text.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function mdInline(text) {
+  return esc(text)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) =>
+      `<a href="${href}"${/^https?:/.test(href) ? ' rel="noopener"' : ""}>${label}</a>`)
+    .replace(/(^|[^*\w])\*([^*]+)\*(?![*\w])/g, "$1<em>$2</em>");
+}
+
+function mdBlocks(markdown) {
+  const lines = markdown.split("\n");
+  const html = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    let m;
+    if ((m = line.match(/^(#{2,3}) (.+)$/))) {
+      const tag = m[1].length === 2 ? "h2" : "h3";
+      html.push(`<${tag} id="${headingId(m[2])}">${mdInline(m[2])}</${tag}>`);
+      i++;
+    } else if (line.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      const cells = (row) => row.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const [head, , ...body] = rows;
+      html.push(`<div class="post-table"><table class="data-table"><thead><tr>${cells(head).map((c) => `<th scope="col">${mdInline(c)}</th>`).join("")}</tr></thead><tbody>${
+        body.map((r) => `<tr>${cells(r).map((c, n) => n === 0 ? `<th scope="row">${mdInline(c)}</th>` : `<td>${mdInline(c)}</td>`).join("")}</tr>`).join("")
+      }</tbody></table></div>`);
+    } else if (/^(- |\d+\. )/.test(line)) {
+      const ordered = /^\d+\. /.test(line);
+      const items = [];
+      while (i < lines.length && (ordered ? /^\d+\. /.test(lines[i]) : lines[i].startsWith("- "))) {
+        items.push(lines[i++].replace(/^(- |\d+\. )/, ""));
+      }
+      const tag = ordered ? "ol" : "ul";
+      html.push(`<${tag}>${items.map((it) => `<li>${mdInline(it)}</li>`).join("")}</${tag}>`);
+    } else if (line.startsWith("> ")) {
+      const quote = [];
+      while (i < lines.length && lines[i].startsWith("> ")) quote.push(lines[i++].slice(2));
+      html.push(`<div class="callout"><p>${mdInline(quote.join(" "))}</p></div>`);
+    } else {
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{2,3} |\||- |\d+\. |> )/.test(lines[i])) para.push(lines[i++]);
+      html.push(`<p>${mdInline(para.join(" "))}</p>`);
+    }
+  }
+  return html.join("\n");
+}
+
+function blogLayout() {
+  const html = readFileSync(join(root, "proposal", "pricing.html"), "utf8");
+  const take = (from, to) => {
+    const a = html.indexOf(from);
+    const b = to ? html.indexOf(to, a) : html.length;
+    if (a < 0 || b < 0) throw new Error(`pricing.html layout changed: missing ${from}`);
+    return html.slice(a, b);
+  };
+  return {
+    head: take("<!DOCTYPE html>", '  <script type="application/ld+json">'),
+    nav: take("</head>", '  <main id="main">').replace(' aria-current="page"', ""),
+    stores: take('<div class="hero-stores">', '<p class="hero-available">'),
+    footer: take("  </main>"),
+  };
+}
+
+function blogHead(layout, { title, description, path, type, jsonLd }) {
+  const setMeta = (html, attr, name, value) =>
+    html.replace(new RegExp(`(<meta ${attr}="${name}" content=")[^"]*(")`), `$1${esc(value)}$2`);
+  let head = layout.head
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url(path)}">`);
+  head = setMeta(head, "name", "description", description);
+  head = setMeta(head, "property", "og:title", title);
+  head = setMeta(head, "property", "og:description", description);
+  head = setMeta(head, "property", "og:url", url(path));
+  head = setMeta(head, "property", "og:type", type);
+  return `${head}${jsonLd.map((d) => `  <script type="application/ld+json">\n${JSON.stringify(d, null, 2)}\n  </script>\n`).join("")}`;
+}
+
+const breadcrumbLd = (items) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, path], n) => ({ "@type": "ListItem", position: n + 1, name, item: url(path) })),
+});
+
+function blogPostPage(post, layout) {
+  const path = post.slug;
+  const [, h1, rest] = post.body.match(/^\s*# (.+)\n([\s\S]*)$/) || [];
+  if (!h1) throw new Error(`${post.slug} has no "# " heading`);
+  const lines = rest.split("\n");
+  const storeLine = lines.findIndex((l) => l.startsWith("**Get Sofi Baby Tracker free:**"));
+  if (storeLine < 0) throw new Error(`${post.slug} has no store line`);
+  lines.splice(storeLine, 1);
+  const body = lines.join("\n");
+  // The opening paragraphs, before the first section, become the page intro.
+  const firstSection = body.search(/^## /m);
+  const intro = firstSection < 0 ? body : body.slice(0, firstSection);
+  const sections = firstSection < 0 ? "" : body.slice(firstSection);
+
+  const faq = [];
+  const quick = sections.match(/^## Quick answers\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
+  if (quick) {
+    for (const m of quick[1].matchAll(/^\*\*(.+?\?)\*\* (.+)$/gm)) {
+      const strip = (s) => s.replace(/\*\*|\*/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+      faq.push({ "@type": "Question", name: strip(m[1]), acceptedAnswer: { "@type": "Answer", text: strip(m[2]) } });
+    }
+  }
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: h1,
+      description: post.description,
+      url: url(path),
+      mainEntityOfPage: url(path),
+      datePublished: BLOG_DATE,
+      dateModified: BLOG_DATE,
+      inLanguage: "en",
+      image: url("/og-image.jpg"),
+      author: { "@type": "Person", name: "Srdjan", url: url("/#story") },
+      publisher: { "@type": "Organization", name: "Sofi Baby Tracker", url: url("/"), logo: { "@type": "ImageObject", url: url("/icon-512.png") } },
+      about: { "@type": "MobileApplication", name: "Sofi Baby Tracker", applicationCategory: "HealthApplication", operatingSystem: "iOS, Android", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+    },
+    breadcrumbLd([["Home", "/"], ["Guides", "/blog/"], [h1, path]]),
+  ];
+  if (faq.length) jsonLd.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq });
+
+  const html = `${blogHead(layout, { title: post.title, description: post.description, path, type: "article", jsonLd })}${layout.nav}  <main id="main">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="/blog/">Guides</a></li><li aria-current="page">${mdInline(h1)}</li></ol></nav>
+        <h1>${mdInline(h1)}</h1>
+        <div class="answer">${mdBlocks(intro)}</div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container--narrow prose post-body">
+${mdBlocks(sections)}
+      </div>
+    </section>
+
+    <section class="section section--cream" id="download">
+      <div class="container--narrow" style="text-align:center">
+        <h2>Get Sofi Baby Tracker free</h2>
+        <p>No ads, no subscription. iPhone, Android and Apple Watch.</p>
+        ${layout.stores}
+      </div>
+    </section>
+${layout.footer}`;
+  return publishEnglishPage(html, { src: `blog/posts/${post.slug}.md`, path });
+}
+
+function blogIndexPage(posts, layout) {
+  const path = "/blog/";
+  const title = "Baby tracker guides: free apps, pricing and switching | Sofi Baby Tracker";
+  const description = "Guides for parents comparing baby tracker apps: which ones are free, what Huckleberry, Nara, Robin and Napper charge for, and how to switch without losing your history.";
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      name: "Sofi Baby Tracker guides",
+      url: url(path),
+      description,
+      blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: url(p.slug), datePublished: BLOG_DATE })),
+    },
+    breadcrumbLd([["Home", "/"], ["Guides", path]]),
+  ];
+  const html = `${blogHead(layout, { title, description, path, type: "website", jsonLd })}${layout.nav}  <main id="main">
+    <header class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Guides</li></ol></nav>
+        <h1>Baby tracker guides</h1>
+        <p class="answer">Which baby tracker apps are really free, what the paid ones charge for, and how to move your history to Sofi Baby Tracker.</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container--narrow prose post-list">
+        <ul>
+${posts.map((p) => `          <li><h2><a href="${p.slug}">${esc(p.title)}</a></h2><p>${esc(p.description)}</p></li>`).join("\n")}
+        </ul>
+        <p>For the full side-by-side table, see <a href="best-free-baby-tracker-apps.html">Best free baby tracker apps</a>.</p>
+      </div>
+    </section>
+${layout.footer}`;
+  return publishEnglishPage(html, { src: "blog index", path });
+}
+
+function loadPosts() {
+  const files = readdirSync(join(root, "blog/posts")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
+  const unknown = files.filter((f) => !BLOG_ORDER.includes(f));
+  if (unknown.length) throw new Error(`Add these posts to BLOG_ORDER: ${unknown.join(", ")}`);
+  return BLOG_ORDER.map(parsePost);
+}
+
+function buildBlog(posts) {
+  const layout = blogLayout();
+  for (const post of posts) {
+    const out = join(dist, `${post.slug.replace(/^\//, "")}.html`);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, blogPostPage(post, layout));
+  }
+  writeFileSync(join(dist, "blog/index.html"), blogIndexPage(posts, layout));
 }
 
 function notFoundPage() {
@@ -554,8 +793,10 @@ function build() {
   }
   // The redesigned English pages replace the generated English homepage.
   buildEnglishPages();
+  const posts = loadPosts();
+  buildBlog(posts);
   for (const file of STATIC_FILES) copyFileSync(join(root, file), join(dist, file));
-  writeFileSync(join(dist, "sitemap.xml"), sitemap(new Date().toISOString().slice(0, 10)));
+  writeFileSync(join(dist, "sitemap.xml"), sitemap(new Date().toISOString().slice(0, 10), ["/blog/", ...posts.map((p) => p.slug)]));
   // Cloudflare Pages serves 404.html with a real 404 status. Without it, unknown
   // URLs return the homepage with 200, which search engines treat as soft 404s.
   writeFileSync(join(dist, "404.html"), notFoundPage());

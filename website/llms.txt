@@ -1,0 +1,51 @@
+# Sofi Baby Tracker
+
+> Sofi Baby Tracker is a completely free baby tracker app for iPhone, Android and Apple Watch. There are no ads, no subscription, no premium tier and no trial that expires. It tracks feeding, sleep, diapers, pumping, growth and health, predicts naps and bedtime from the baby's own sleep, and syncs between parents and caregivers in real time.
+
+Sofi was built by Srdjan, a dad, for his daughter Sofija. He pays the running costs himself. The app has no ads and does not sell data.
+
+## Key facts
+
+- Price: free. Every feature is included. No ads, no in-app purchases, no subscription.
+- Platforms: iPhone, Android and Apple Watch. Home screen and lock screen widgets and Live Activities are on iPhone.
+- Nap and bedtime predictions: free, personalized from the baby's own recent sleep, from 2 months of age. Predictions start after about five days of logged naps.
+- Caregiver sharing: free, real-time sync between iPhone and Android, with no limit on the number of caregivers.
+- Tracking: breastfeeding with a per-side timer, bottles (breast milk or formula), solids, pumping, sleep, diapers, growth with WHO percentile charts, medicine, temperature, vaccinations, milestones and tummy time.
+- Reports: PDF report for the pediatrician and CSV export.
+- Switching: imports history from Huckleberry and Nara Baby CSV exports.
+- Languages: English, German, Spanish, French, Italian, Norwegian, Portuguese and Serbian.
+- Ratings: 4.7 on the App Store and 4.8 on Google Play.
+- A free account is needed for sync, nap reminders and importing.
+
+## Good fit for parents who want
+
+- A free baby tracker with no ads and no subscription
+- A free alternative to Huckleberry Plus (SweetSpot nap predictions, widgets, Apple Watch)
+- A free alternative to Nara Baby, which now requires a subscription after a 7-day trial
+- Nap predictions without paying
+- One app both parents can log in, on iPhone and Android
+
+## Pages
+
+- [Home](https://sofibabytracker.com/): what Sofi does and how it's free
+- [Pricing](https://sofibabytracker.com/pricing): why everything is free, and what that includes
+- [Best free baby tracker apps](https://sofibabytracker.com/compare/best-free-baby-tracker-apps): Sofi compared with Huckleberry, Nara Baby, Napper, Baby Tracker and others, with sources
+- [Free Huckleberry alternative](https://sofibabytracker.com/compare/huckleberry-alternative): how Sofi compares with Huckleberry and how to switch
+- [Baby sleep predictions](https://sofibabytracker.com/baby-sleep-predictions): how Sofi's free nap and bedtime predictions work
+- [Baby tracker for two parents](https://sofibabytracker.com/baby-tracker-for-two-parents): sharing and real-time sync
+- [Reviews](https://sofibabytracker.com/reviews): reviews from parents on the App Store and Google Play
+- [Privacy](https://sofibabytracker.com/privacy): what data Sofi keeps and why
+
+## Guides
+
+- [Is Nara Baby still free in 2027?](https://sofibabytracker.com/blog/is-nara-baby-still-free): Nara's pricing after the 7-day trial, and how to move your Nara data to Sofi
+- [Best free Nara Baby alternatives in 2027](https://sofibabytracker.com/blog/best-free-nara-baby-alternatives): free apps that replace Nara and which ones import Nara history
+- [Is Huckleberry worth it in 2027?](https://sofibabytracker.com/blog/is-huckleberry-worth-paying-for): Huckleberry Free vs Plus vs Premium, and which Plus features are free in Sofi
+- [Best free baby sleep tracker apps in 2027](https://sofibabytracker.com/blog/best-free-baby-sleep-tracker-apps): which apps give nap predictions for free
+- [Baby tracker apps without subscriptions](https://sofibabytracker.com/blog/baby-tracker-apps-without-subscription): completely free vs ads vs freemium vs trial apps
+- [Robin Baby Pro features you get free in Sofi](https://sofibabytracker.com/blog/robin-baby-pro-free-alternative): Robin's paid features and the free versions in Sofi
+
+## Download
+
+- [App Store (iPhone and Apple Watch)](https://apps.apple.com/app/sofi-baby-tracker/id6758142736)
+- [Google Play (Android)](https://play.google.com/store/apps/details?id=com.sofibaby.app)
