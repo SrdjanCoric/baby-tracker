@@ -95,6 +95,21 @@
     }
     .nav-support a:hover { background: #FFE4D2; border-color: #F0B892; color: #8A3A12; }
     .nav-support svg { width: 17px; height: 17px; flex: none; color: #B4501C; }
+    .nav-logo { white-space: nowrap; }
+    /* Coffee pill in the top bar. It takes over from the link above when the
+       links collapse into the menu, so the ask stays visible on phones. */
+    .nav-coffee {
+      display: none; align-items: center; gap: 6px; white-space: nowrap;
+      padding: 7px 14px; border-radius: 999px;
+      background: #FFF1E8; border: 1px solid #F6D5BF;
+      color: #9A4318; font-size: 0.85rem; font-weight: 700;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-coffee:hover { background: #FFE4D2; border-color: #F0B892; color: #8A3A12; }
+    .nav-coffee svg { width: 17px; height: 17px; flex: none; color: #B4501C; }
+    .nav-coffee:focus-visible, .support-button:focus-visible {
+      outline: 3px solid var(--text-primary); outline-offset: 3px;
+    }
     .nav-right { display: flex; align-items: center; gap: 12px; }
     .nav-cta {
       background: var(--green); color: white !important;
@@ -396,6 +411,29 @@
     .story-support a:hover { background: #9A4318; transform: translateY(-1px); }
     .story-support svg { width: 20px; height: 20px; flex: none; color: #fff; }
 
+    /* ======== SUPPORT PAGE ======== */
+    .support-hero { padding: 96px 20px 44px; background: var(--cream); text-align: center; }
+    .support-hero-inner { max-width: 560px; margin: 0 auto; }
+    .support-app-icon {
+      width: 72px; height: 72px; border-radius: 18px;
+      margin: 0 auto 18px; box-shadow: var(--shadow-md);
+    }
+    .support-hero h1 { font-size: clamp(1.9rem, 7vw, 2.8rem); margin-bottom: 14px; }
+    .support-intro { font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 24px; }
+    .support-button {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; max-width: 380px; margin: 0 auto;
+      padding: 18px 24px; border-radius: 999px;
+      background: #B4501C; color: #fff;
+      font-size: 1.15rem; font-weight: 800;
+      box-shadow: 0 8px 22px rgba(180, 80, 28, 0.28);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .support-button:hover { background: #9A4318; transform: translateY(-1px); }
+    .support-button svg { width: 22px; height: 22px; flex: none; }
+    .support-note { margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary); }
+    .support-again { margin-top: 28px; }
+
     /* ======== SCREENSHOT SHOWCASE ======== */
     .showcase {
       padding: 80px 24px; background: var(--warm-white);
@@ -527,11 +565,8 @@
         border-bottom: 1px solid var(--border);
       }
       .nav-mobile-toggle { display: block; }
-      .nav-support {
-        align-self: stretch;
-        padding-top: 14px; border-top: 1px solid var(--border);
-      }
-      .nav-support a { display: inline-flex; }
+      .nav-support { display: none; }
+      .nav-coffee { display: inline-flex; }
     }
     @media (max-width: 640px) {
       .nav-cta { padding: 8px 16px; font-size: 0.85rem; }
@@ -543,6 +578,35 @@
       .phone-frame { width: 220px; height: 460px; }
       .footer-inner { flex-direction: column; text-align: center; }
       .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+    /* Top bar on tablets and phones: the coffee pill shrinks to the cup (the
+       label stays for screen readers) and the bar tightens step by step so
+       the logo never wraps. */
+    @media (max-width: 760px) {
+      .nav-coffee { padding: 9px 11px; }
+      .nav-coffee span {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
+    }
+    @media (max-width: 600px) {
+      .nav, .nav.scrolled { padding-left: 16px; padding-right: 16px; }
+      .nav .lang-menu { display: none; }   /* languages stay in the footer */
+      .nav-logo { font-size: 1.25rem; }
+      .nav-right { gap: 8px; }
+      .nav-cta { padding: 8px 12px; font-size: 0.8rem; }
+    }
+    @media (max-width: 440px) {
+      /* Translated download buttons are long; the baby icon carries the logo. */
+      .nav-logo-text {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
+    }
+    @media (max-width: 380px) {
+      .nav-logo { font-size: 1.15rem; gap: 6px; }
+      .nav-logo-icon { width: 32px; height: 32px; }
+      .nav-cta { padding: 8px 10px; }
     }
 
     /* ======== ANIMATIONS ======== */

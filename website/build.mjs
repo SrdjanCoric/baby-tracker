@@ -62,6 +62,72 @@ function storeBadges(t, onDark) {
           </a>`;
 }
 
+const KOFI = "https://ko-fi.com/sofibaby";
+const CUP = `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>`;
+// The support page lives next to each homepage: /support, /de/support, ...
+const supportPath = (l) => `${l.path}support`;
+const homePath = (l) => l.path;
+
+const langLinks = (locale, pathOf) => LOCALES.map((l) =>
+  `<li><a href="${pathOf(l)}" hreflang="${l.hreflang}" lang="${l.htmlLang}"${l === locale ? ' aria-current="page"' : ""}>${esc(l.name)}</a></li>`
+).join("\n          ");
+
+const hreflangLinks = (pathOf) => LOCALES.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${url(pathOf(l))}">`)
+  .concat(`<link rel="alternate" hreflang="x-default" href="${url(pathOf(LOCALES[0]))}">`).join("\n  ");
+
+// home: prefix for the in-page links ("" on a homepage, the homepage path elsewhere).
+// pathOf: where the logo and the language menu point for each locale.
+function navHtml(t, locale, { home = "", pathOf = homePath } = {}) {
+  return `  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="${pathOf(locale)}" class="nav-logo">
+        <span class="nav-logo-icon">&#x1F476;</span>
+        <span class="nav-logo-text">Sofi Baby</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="${home}#features">${esc(t.nav.features)}</a></li>
+        <li><a href="${home}#compare">${esc(t.nav.compare)}</a></li>
+        <li><a href="${home}#story">${esc(t.nav.story)}</a></li>
+        <li><a href="${home}#faq">${esc(t.nav.faq)}</a></li>
+        <li class="nav-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="${KOFI}" class="nav-coffee" target="_blank" rel="noopener">${CUP}<span>${esc(t.nav.support)}</span></a>
+        <details class="lang-menu">
+          <summary aria-label="${esc(t.nav.language)}">&#x1F310; ${esc(locale.file.slice(0, 2).toUpperCase())}</summary>
+          <ul>
+          ${langLinks(locale, pathOf)}
+          </ul>
+        </details>
+        <a href="${home}#download" class="nav-cta">${esc(t.nav.cta)}</a>
+        <button class="nav-mobile-toggle" id="navToggle" aria-label="${esc(t.nav.toggleMenu)}">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>`;
+}
+
+function footerHtml(t, locale, pathOf = homePath) {
+  return `  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span>&#x1F476;</span> Sofi Baby
+      </div>
+      <ul class="footer-links">
+        <li><a href="${APP_STORE}">App Store</a></li>
+        <li><a href="${PLAY_STORE}">Google Play</a></li>
+        <li><a href="${PRIVACY}" target="_blank" rel="noopener">${esc(t.footer.privacy)}</a></li>
+        <li><a href="${CONTACT}">${esc(t.footer.contact)}</a></li>
+      </ul>
+      <ul class="footer-langs" aria-label="${esc(t.nav.language)}">
+          ${langLinks(locale, pathOf)}
+      </ul>
+      <p class="footer-copy">${esc(t.footer.copyright)}</p>
+    </div>
+  </footer>`;
+}
+
 function compareRow(label, sofi, other) {
   const cell = (v) =>
     v === "check" ? `<span class="check">&#x2713;</span>` :
@@ -81,9 +147,6 @@ function render(t, locale) {
   const delays = [1, 2, 3, 4, 5, 5, 5];
   const alternates = LOCALES.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${url(l.path)}">`)
     .concat(`<link rel="alternate" hreflang="x-default" href="${url("/")}">`).join("\n  ");
-  const langLinks = (cls) => LOCALES.map((l) =>
-    `<li><a href="${l.path}" hreflang="${l.hreflang}" lang="${l.htmlLang}"${l === locale ? ' aria-current="page"' : ""}>${esc(l.name)}</a></li>`
-  ).join("\n          ");
 
   const appLd = {
     "@context": "https://schema.org",
@@ -201,33 +264,7 @@ ${readFileSync(join(root, "src/styles.css"), "utf8")}
 </head>
 <body>
 
-  <nav class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="${locale.path}" class="nav-logo">
-        <span class="nav-logo-icon">&#x1F476;</span>
-        Sofi Baby
-      </a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#features">${esc(t.nav.features)}</a></li>
-        <li><a href="#compare">${esc(t.nav.compare)}</a></li>
-        <li><a href="#story">${esc(t.nav.story)}</a></li>
-        <li><a href="#faq">${esc(t.nav.faq)}</a></li>
-        <li class="nav-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></li>
-      </ul>
-      <div class="nav-right">
-        <details class="lang-menu">
-          <summary aria-label="${esc(t.nav.language)}">&#x1F310; ${esc(locale.file.slice(0, 2).toUpperCase())}</summary>
-          <ul>
-          ${langLinks()}
-          </ul>
-        </details>
-        <a href="#download" class="nav-cta">${esc(t.nav.cta)}</a>
-        <button class="nav-mobile-toggle" id="navToggle" aria-label="${esc(t.nav.toggleMenu)}">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </nav>
+${navHtml(t, locale)}
 
   <section class="hero" id="home">
     <div class="hero-inner">
@@ -368,23 +405,7 @@ ${readFileSync(join(root, "src/styles.css"), "utf8")}
     </div>
   </section>
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <span>&#x1F476;</span> Sofi Baby
-      </div>
-      <ul class="footer-links">
-        <li><a href="${APP_STORE}">App Store</a></li>
-        <li><a href="${PLAY_STORE}">Google Play</a></li>
-        <li><a href="${PRIVACY}" target="_blank" rel="noopener">${esc(t.footer.privacy)}</a></li>
-        <li><a href="${CONTACT}">${esc(t.footer.contact)}</a></li>
-      </ul>
-      <ul class="footer-langs" aria-label="${esc(t.nav.language)}">
-          ${langLinks()}
-      </ul>
-      <p class="footer-copy">${esc(t.footer.copyright)}</p>
-    </div>
-  </footer>
+${footerHtml(t, locale)}
 
   <script>
     const nav = document.getElementById('nav');
@@ -433,6 +454,97 @@ ${readFileSync(join(root, "src/styles.css"), "utf8")}
 `;
 }
 
+// A short page for people who tap "Support Sofi" in the app: the ask and the
+// Ko-fi button first, the story below.
+function renderSupport(t, locale) {
+  const s = t.support;
+  const home = locale.path;
+  const button = `<a href="${KOFI}" class="support-button" target="_blank" rel="noopener">${CUP}${esc(t.nav.support)}</a>`;
+  return `<!DOCTYPE html>
+<html lang="${locale.htmlLang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(s.title)}</title>
+  <meta name="description" content="${esc(s.description)}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#FFF8F0">
+  <meta name="application-name" content="Sofi Baby Tracker">
+
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <meta property="og:site_name" content="Sofi Baby Tracker">
+  <meta property="og:title" content="${esc(s.title)}">
+  <meta property="og:description" content="${esc(s.description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${url(supportPath(locale))}">
+  <meta property="og:image" content="${url("/og-image.jpg")}">
+  <meta property="og:locale" content="${locale.og}">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Canonical and language alternates -->
+  <link rel="canonical" href="${url(supportPath(locale))}">
+  ${hreflangLinks(supportPath)}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+${readFileSync(join(root, "src/styles.css"), "utf8")}
+  </style>
+</head>
+<body>
+
+${navHtml(t, locale, { home, pathOf: (l) => (l === locale ? l.path : supportPath(l)) })}
+
+  <main>
+    <section class="support-hero">
+      <div class="support-hero-inner">
+        <img class="support-app-icon" src="/icon-192.png" alt="" width="72" height="72">
+        <h1>${esc(s.heading)}</h1>
+        <p class="support-intro">${esc(s.intro)}</p>
+        ${button}
+        <p class="support-note">${esc(s.note)}</p>
+      </div>
+    </section>
+
+    <section class="story" id="story">
+      <div class="story-inner">
+        <p class="section-label">${esc(t.story.label)}</p>
+        <h2>${esc(t.story.title)}</h2>
+        <div class="story-text">
+          ${t.story.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("\n          ")}
+        </div>
+        <div class="story-signature">
+          ${esc(t.story.signatureName)}<span>${esc(t.story.signatureRole)}</span>
+        </div>
+        <p class="support-again">${button}</p>
+      </div>
+    </section>
+  </main>
+
+${footerHtml(t, locale, supportPath)}
+
+  <script>
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+    const toggle = document.getElementById('navToggle');
+    const links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('active');
+      links.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
+`;
+}
+
 // Every locale must have exactly the English keys and list lengths.
 function shape(value, prefix = "") {
   if (Array.isArray(value)) return [`${prefix}[${value.length}]`, ...value.flatMap((v, i) => shape(v, `${prefix}[${i}]`))];
@@ -470,6 +582,7 @@ const ENGLISH_PAGES = [
   { src: "sleep-predictions.html", out: "baby-sleep-predictions.html", path: "/baby-sleep-predictions" },
   { src: "reviews.html", out: "reviews.html", path: "/reviews" },
   { src: "privacy.html", out: "privacy.html", path: "/privacy" },
+  { src: "support.html", out: "support.html", path: "/support", localize: supportPath },
 ];
 
 function publishEnglishPage(html, page) {
@@ -484,16 +597,16 @@ function publishEnglishPage(html, page) {
     .replace(/<meta name="robots" content="noindex">/g, '<meta name="robots" content="index, follow, max-image-preview:large">')
     .replace(/\s*<p class="proposal-flag">[\s\S]*?<\/p>/g, "")
     .replace(/\s*<div class="callout callout--draft"[\s\S]*?<\/div>/g, "");
-  if (page.path === "/") {
-    // The translated homepages list "/" as their English version; Google
-    // ignores hreflang unless the English page links back to all of them.
-    const alternates = LOCALES.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${url(l.path)}">`)
-      .concat(`<link rel="alternate" hreflang="x-default" href="${url("/")}">`).join("\n  ");
-    out = out.replace(`<link rel="canonical" href="${url("/")}">`, `<link rel="canonical" href="${url("/")}">\n  ${alternates}`);
+  // Pages that exist in every language (the homepage and /support) list their
+  // translations; Google ignores hreflang unless the English page links back.
+  const localize = page.localize || (page.path === "/" ? homePath : null);
+  if (localize) {
+    const canonical = `<link rel="canonical" href="${url(page.path)}">`;
+    out = out.replace(canonical, `${canonical}\n  ${hreflangLinks(localize)}`);
   }
   // The language menus in the hand-made pages carry placeholder links.
   for (const l of LOCALES) {
-    out = out.split(`href="#" hreflang="${l.hreflang}"`).join(`href="${l.path}" hreflang="${l.hreflang}"`);
+    out = out.split(`href="#" hreflang="${l.hreflang}"`).join(`href="${(page.localize || homePath)(l)}" hreflang="${l.hreflang}"`);
   }
   const leftovers = out.match(/TO VERIFY|TO CONFIRM|class="todo"|noindex|\.\.\/|proposal-flag/g);
   if (leftovers) throw new Error(`${page.src} still contains draft markers: ${[...new Set(leftovers)].join(", ")}`);
@@ -792,13 +905,15 @@ function build() {
     const out = join(dist, locale.path, "index.html");
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, render(t, locale));
+    // English /support is the hand-made page in ./proposal.
+    if (locale.path !== "/") writeFileSync(join(dist, `${supportPath(locale)}.html`), renderSupport(t, locale));
   }
   // The redesigned English pages replace the generated English homepage.
   buildEnglishPages();
   const posts = loadPosts();
   buildBlog(posts);
   for (const file of STATIC_FILES) copyFileSync(join(root, file), join(dist, file));
-  writeFileSync(join(dist, "sitemap.xml"), sitemap(new Date().toISOString().slice(0, 10), ["/blog/", ...posts.map((p) => p.slug)]));
+  writeFileSync(join(dist, "sitemap.xml"), sitemap(new Date().toISOString().slice(0, 10), ["/blog/", ...posts.map((p) => p.slug), ...LOCALES.filter((l) => l.path !== "/").map(supportPath)]));
   // Cloudflare Pages serves 404.html with a real 404 status. Without it, unknown
   // URLs return the homepage with 200, which search engines treat as soft 404s.
   writeFileSync(join(dist, "404.html"), notFoundPage());
