@@ -50,7 +50,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   }
   .nav-links.open a { display: block; padding: 10px 0; font-size: 1.05rem; }
   .nav-links.open .nav-support { margin-top: 8px; padding-top: 8px; }
-  .nav-links.open .nav-support a { display: flex; gap: 8px; }
+  .nav-links.open .nav-support a { display: inline-flex; gap: 8px; padding: 9px 16px; }
   .nav-mobile-toggle { display: block; }
 }
 @media (max-width: 480px) {

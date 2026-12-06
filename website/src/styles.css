@@ -86,8 +86,14 @@
       color: var(--text-secondary); transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--text-primary); }
-    .nav-support { padding-left: 22px; border-left: 1px solid var(--border); }
-    .nav-support a { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .nav-support a {
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+      padding: 7px 14px; border-radius: 999px;
+      background: #FFF1E8; border: 1px solid #F6D5BF;
+      color: #9A4318; font-weight: 700;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-support a:hover { background: #FFE4D2; border-color: #F0B892; color: #8A3A12; }
     .nav-support svg { width: 17px; height: 17px; flex: none; color: #B4501C; }
     .nav-right { display: flex; align-items: center; gap: 12px; }
     .nav-cta {
@@ -378,15 +384,17 @@
       color: var(--text-light); font-size: 0.88rem;
     }
     .story-support { margin-top: 20px; text-align: left; }
+    .story-support { margin-top: 24px; }
     .story-support a {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 8px 16px; border-radius: 999px;
-      border: 1px solid var(--border); background: #fff;
-      font-size: 0.92rem; font-weight: 700; color: var(--text-secondary);
-      transition: color 0.2s, border-color 0.2s;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 24px; border-radius: 999px;
+      background: #B4501C; color: #fff;
+      font-size: 1rem; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(180, 80, 28, 0.25);
+      transition: background 0.2s, transform 0.2s;
     }
-    .story-support a:hover { color: var(--text-primary); border-color: #FB9360; }
-    .story-support svg { width: 17px; height: 17px; flex: none; color: #B4501C; }
+    .story-support a:hover { background: #9A4318; transform: translateY(-1px); }
+    .story-support svg { width: 20px; height: 20px; flex: none; color: #fff; }
 
     /* ======== SCREENSHOT SHOWCASE ======== */
     .showcase {
@@ -520,9 +528,10 @@
       }
       .nav-mobile-toggle { display: block; }
       .nav-support {
-        align-self: stretch; padding-left: 0; border-left: none;
+        align-self: stretch;
         padding-top: 14px; border-top: 1px solid var(--border);
       }
+      .nav-support a { display: inline-flex; }
     }
     @media (max-width: 640px) {
       .nav-cta { padding: 8px 16px; font-size: 0.85rem; }
