@@ -127,10 +127,10 @@ const ANDROID_REVIEW_FALLBACK_URL =
 const APP_VERSION = Constants.expoConfig?.version ?? "0.1.0";
 const WEBSITE_URL = "https://sofibabytracker.com";
 
-// The website has the story page in every app language; English lives at the root.
-function supportStoryUrl(language: string): string {
-  const path = language === "en" ? "/" : `/${language.toLowerCase()}/`;
-  return `${WEBSITE_URL}${path}#story`;
+// The website has the support page in every app language; English lives at the root.
+function supportPageUrl(language: string): string {
+  const prefix = language === "en" ? "" : `/${language.toLowerCase()}`;
+  return `${WEBSITE_URL}${prefix}/support`;
 }
 
 export default function SettingsScreen() {
@@ -190,7 +190,7 @@ export default function SettingsScreen() {
 
   const handleSupportSofi = async () => {
     try {
-      await Linking.openURL(supportStoryUrl(resolvedLanguage));
+      await Linking.openURL(supportPageUrl(resolvedLanguage));
     } catch (error) {
       console.error("[SupportSofi] Website failed to open", error);
     }

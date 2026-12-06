@@ -209,7 +209,7 @@ describe("SettingsScreen Support Sofi entry", () => {
     mockResolvedLanguage = "en";
   });
 
-  it("opens the story on the website from Support Sofi", () => {
+  it("opens the support page on the website from Support Sofi", () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
 
     try {
@@ -217,18 +217,18 @@ describe("SettingsScreen Support Sofi entry", () => {
 
       fireEvent.press(screen.getByRole("button", { name: "Support Sofi" }));
 
-      expect(openURL).toHaveBeenCalledWith("https://sofibabytracker.com/#story");
+      expect(openURL).toHaveBeenCalledWith("https://sofibabytracker.com/support");
     } finally {
       openURL.mockRestore();
     }
   });
 
   it.each([
-    ["de", "https://sofibabytracker.com/de/#story"],
-    ["es-ES", "https://sofibabytracker.com/es-es/#story"],
-    ["pt-BR", "https://sofibabytracker.com/pt-br/#story"],
-    ["sr", "https://sofibabytracker.com/sr/#story"],
-  ])("opens the %s story page for parents using that language", (language, url) => {
+    ["de", "https://sofibabytracker.com/de/support"],
+    ["es-ES", "https://sofibabytracker.com/es-es/support"],
+    ["pt-BR", "https://sofibabytracker.com/pt-br/support"],
+    ["sr", "https://sofibabytracker.com/sr/support"],
+  ])("opens the %s support page for parents using that language", (language, url) => {
     mockResolvedLanguage = language;
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
 
