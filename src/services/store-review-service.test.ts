@@ -195,8 +195,12 @@ describe("store review cadence", () => {
     expect(storage.has(LEGACY_PROMPT_COUNT_KEY)).toBe(false);
   });
 
-  it("refuses review before 100 recorded activities", async () => {
-    await expect(shouldRequestReview(99)).resolves.toBe(false);
+  it("refuses review before 50 recorded activities", async () => {
+    await expect(shouldRequestReview(49)).resolves.toBe(false);
+  });
+
+  it("allows review once a week of use reaches 50 recorded activities", async () => {
+    await expect(shouldRequestReview(50)).resolves.toBe(true);
   });
 
   it("refuses review during the first seven days of use", async () => {
