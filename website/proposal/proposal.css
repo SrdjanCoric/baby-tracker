@@ -39,7 +39,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .nav-links { gap: 26px; }
 .nav-links a[aria-current="page"] { color: var(--text-primary); box-shadow: 0 2px 0 var(--gold); }
-@media (max-width: 1020px) {
+@media (max-width: 1180px) {
   .nav-links { display: none; }
   .nav-links.open {
     display: flex; flex-direction: column; align-items: flex-start;
@@ -49,6 +49,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     border-bottom: 1px solid var(--border); box-shadow: var(--shadow-md);
   }
   .nav-links.open a { display: block; padding: 10px 0; font-size: 1.05rem; }
+  .nav-links.open .nav-support { margin-top: 8px; padding-top: 8px; }
+  .nav-links.open .nav-support a { display: flex; gap: 8px; }
   .nav-mobile-toggle { display: block; }
 }
 @media (max-width: 480px) {

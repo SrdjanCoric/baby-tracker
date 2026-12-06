@@ -212,6 +212,7 @@ ${readFileSync(join(root, "src/styles.css"), "utf8")}
         <li><a href="#compare">${esc(t.nav.compare)}</a></li>
         <li><a href="#story">${esc(t.nav.story)}</a></li>
         <li><a href="#faq">${esc(t.nav.faq)}</a></li>
+        <li class="nav-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></li>
       </ul>
       <div class="nav-right">
         <details class="lang-menu">
@@ -336,6 +337,7 @@ ${readFileSync(join(root, "src/styles.css"), "utf8")}
       <div class="story-signature">
         ${esc(t.story.signatureName)}<span>${esc(t.story.signatureRole)}</span>
       </div>
+      <p class="story-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></p>
     </div>
   </section>
 
