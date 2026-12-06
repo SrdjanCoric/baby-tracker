@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "title": "Sofi Baby Tracker — Free Sleep Predictions & Huckleberry Alternative",
+    "description": "A free baby tracker with sleep predictions — a free alternative to Huckleberry. Track feeds, sleep, diapers and growth. No subscriptions, no ads. iOS and Android.",
+    "keywords": "baby tracker, free baby tracker, huckleberry alternative, free huckleberry alternative, sleep predictions, free wake window app, baby sleep tracker, newborn tracker app, free baby sleep tracker",
+    "ogTitle": "Sofi Baby Tracker — Free Sleep Predictions & Huckleberry Alternative",
+    "ogDescription": "A free baby tracker with sleep predictions — a free alternative to Huckleberry. Feeding, sleep, diapers, growth, and more. No subscriptions, no ads.",
+    "ogImageAlt": "Sofi Baby Tracker app dashboard showing feeding, sleep, diaper, and tummy time tracking",
+    "twitterTitle": "Sofi — Free Baby Tracker & Huckleberry Alternative",
+    "twitterDescription": "Free baby tracker with sleep predictions — a free alternative to Huckleberry. No subscriptions, no ads.",
+    "twitterImageAlt": "Sofi Baby Tracker app dashboard",
+    "appDescription": "Free baby tracker with smart sleep predictions, feeding logs, diaper tracking, growth charts, Apple Watch app, and real-time caregiver sync. No subscriptions.",
+    "featureList": "Smart sleep predictions, feeding logs, diaper tracking, growth charts, Apple Watch app, iOS widgets, Live Activities, real-time multi-caregiver sync, offline mode, data export"
+  },
+  "nav": {
+    "features": "Features",
+    "compare": "Compare",
+    "story": "Our Story",
+    "faq": "FAQ",
+    "cta": "Download Free",
+    "toggleMenu": "Toggle menu",
+    "language": "Language"
+  },
+  "stores": {
+    "appStoreSmall": "Download on the",
+    "appStoreName": "App Store",
+    "appStoreAria": "Download Sofi Baby Tracker on the App Store",
+    "playSmall": "Get it on",
+    "playName": "Google Play",
+    "playAria": "Get Sofi Baby Tracker on Google Play"
+  },
+  "hero": {
+    "badge": "100% Free — No Subscriptions",
+    "titleHtml": "Track your baby's sleep, feeds, and diapers — with <em>free sleep predictions</em>",
+    "subtitle": "The free alternative to Huckleberry — sleep predictions that learn your baby's patterns, plus real-time caregiver sync.",
+    "available": "Free on iOS and Android. No account needed to start.",
+    "cardNapHtml": "😴 Next nap <strong>8:20 PM</strong>",
+    "cardFeedHtml": "🍼 Last feed <strong>1h 12m ago</strong>",
+    "cardDiaperHtml": "💧 <strong>3</strong> wet diapers today",
+    "screenshotAlt": "Sofi Baby Tracker dashboard showing nap time prediction near 8:20 PM, feeding 1h 12m ago, sleep tracking, wet diapers, and tummy time"
+  },
+  "features": {
+    "label": "Everything you need",
+    "title": "Everything you need to track your baby — free",
+    "intro": "Every feature below is free — no paid tiers, no ads, no trial that expires.",
+    "items": [
+      { "icon": "🔮", "variant": "sleep", "title": "Smart Sleep Predictions", "text": "Learns your baby's patterns and predicts the next nap time automatically. No more guessing wake windows." },
+      { "icon": "🏠", "variant": "dashboard", "title": "All-in-One Dashboard", "text": "Feeding, sleep, diapers, tummy time, pumping, growth, milestones, and health tracking. One tap to log anything." },
+      { "icon": "⌚", "variant": "watch", "title": "Apple Watch App", "text": "Log feeds, sleep, and diapers from your wrist. Perfect for 3 AM when you can barely keep your eyes open." },
+      { "icon": "👫", "variant": "sync", "title": "Real-Time Caregiver Sync", "text": "Both parents see every change the moment it's logged. Invite your partner and stay perfectly in sync." },
+      { "icon": "📊", "variant": "stats", "title": "Sleep & Feeding Stats", "text": "Weekly charts, night sleep vs. naps breakdown, feeding trends, and WHO growth percentiles." },
+      { "icon": "✈️", "variant": "offline", "title": "Works Offline", "text": "No internet? No problem. Log everything offline and it syncs automatically when you reconnect." },
+      { "icon": "🌐", "variant": "lang", "title": "8 Languages", "text": "Use Sofi in English, Spanish, Portuguese, German, French, Italian, Norwegian, or Serbian — all free." }
+    ]
+  },
+  "showcase": {
+    "statsAlt": "Sofi Baby Tracker weekly sleep statistics showing night sleep vs nap breakdown with daily totals",
+    "statsTitle": "See Sleep Patterns",
+    "statsText": "Weekly charts with night sleep vs. naps breakdown",
+    "feedingAlt": "Sofi Baby Tracker feeding screen showing breastfeeding timer with left and right side selection and suggested side",
+    "feedingTitle": "Track Every Feeding",
+    "feedingText": "Remembers which side to start next, even at 3 AM"
+  },
+  "compare": {
+    "label": "Sofi vs. Huckleberry",
+    "title": "A free alternative to Huckleberry",
+    "intro": "Sofi's sleep predictions, Apple Watch app, and widgets are free. Huckleberry puts the equivalent behind a paid subscription.",
+    "colFeature": "Feature",
+    "colSofi": "Sofi Baby",
+    "colOther": "Huckleberry",
+    "free": "Free",
+    "paid": "Paid subscription",
+    "freeTierPaid": "Free tier + paid subscription",
+    "rows": {
+      "price": "Price",
+      "predictions": "Sleep predictions",
+      "tracking": "Feeding, sleep & diaper tracking",
+      "sync": "Multi-caregiver sync",
+      "growth": "WHO growth charts",
+      "watch": "Apple Watch app",
+      "widgets": "iOS widgets & Live Activities",
+      "offline": "Offline logging",
+      "export": "Data export"
+    },
+    "note": "Reflects publicly listed features as of May 2026; Huckleberry's premium features require a paid subscription. Check each app's store listing for current details."
+  },
+  "story": {
+    "label": "Our story",
+    "title": "Why Sofi is free. No catch.",
+    "paragraphs": [
+      "When I found out I was going to be a dad and that we were having a daughter, I wanted to build something for her. We decided to name her Sofija, and I started building this app as a gift — something my wife and I could use to track her feeding, sleep, and everything else in those early days.",
+      "I looked at what was out there. Most apps wanted $60–$120 a year for features like sleep predictions. That felt wrong. It's a timer with an algorithm. It shouldn't cost more than a month of diapers.",
+      "So I built Sofi with everything included from the start. Sleep predictions, Apple Watch, caregiver sync, offline mode — all free. No premium tier, no ads, no \"upgrade to unlock.\"",
+      "What started as a personal project for our family grew into something other parents found useful too. It's still built the same way — by a parent, for parents."
+    ],
+    "signatureName": "Srdjan",
+    "signatureRole": "Dad of Sofija, builder of Sofi Baby Tracker"
+  },
+  "faq": {
+    "label": "Questions",
+    "title": "Frequently asked",
+    "items": [
+      { "q": "Is Sofi Baby Tracker really free?", "a": "Yes, completely. There is no premium tier, no ads, and no subscriptions. Sleep predictions, Apple Watch app, caregiver sync, growth charts, data export — all included. There is no plan to add a paid tier." },
+      { "q": "How do the sleep predictions work?", "a": "The app learns from your baby's logged sleep patterns and predicts optimal nap times automatically. It adjusts for your baby's age and daily rhythm. Similar in concept to Huckleberry's SweetSpot feature, but free." },
+      { "q": "Can both parents use Sofi at the same time?", "a": "Yes. Create a household, invite your partner, and both caregivers see real-time updates instantly. Every feed, diaper, or nap one parent logs appears on the other's phone within seconds. Works across both iOS and Android." },
+      { "q": "Does Sofi work without internet?", "a": "Yes. Log everything offline — at the pediatrician's office, on a plane, anywhere. The app syncs automatically when you reconnect. Nothing is lost." },
+      { "q": "Is Sofi available on Android?", "a": "Yes. Sofi Baby Tracker is available on both iOS (App Store) and Android (Google Play). Caregiver sync works cross-platform — one parent on iPhone, the other on Android, no problem." },
+      { "q": "Which languages does Sofi support?", "a": "Sofi is available in English, Spanish (Latin American and European), Portuguese (Brazilian and European), German, French, Italian, Norwegian, and Serbian. The app follows your phone's language, and you can change it in Settings." },
+      { "q": "Why is Sofi free? What's the catch?", "a": "No catch. Sofi was built by a dad as a gift for his daughter Sofija. What started as a family project became an app other parents found useful. There are no investors, no ads, no data selling, and no pressure to monetize." },
+      { "q": "Do you sell my data?", "a": "No. We never sell or share your data, and there are no ads or third-party trackers. Your baby's data belongs to you — you can export it or delete your account at any time." }
+    ]
+  },
+  "cta": {
+    "title": "Start tracking in under a minute",
+    "text": "Free on iOS and Android. No account needed to start."
+  },
+  "footer": {
+    "privacy": "Privacy Policy",
+    "contact": "Contact",
+    "copyright": "© 2026 Sofi Baby. All rights reserved."
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "title": "Sofi Baby Tracker — besplatna alternativa za Huckleberry",
+    "description": "Besplatna aplikacija za bebe sa predviđanjem spavanja — besplatna alternativa za Huckleberry. Hranjenje, san, pelene i rast. Bez pretplate, bez reklama.",
+    "keywords": "aplikacija za bebe, besplatna aplikacija za bebe, aplikacija za praćenje bebe, praćenje dojenja, praćenje sna bebe, spavanje bebe, predviđanje spavanja bebe, prozori budnosti, budni periodi bebe, alternativa za Huckleberry, besplatna alternativa za Huckleberry, aplikacija za novorođenče, baby tracker",
+    "ogTitle": "Sofi Baby Tracker — besplatna predviđanja spavanja i alternativa za Huckleberry",
+    "ogDescription": "Besplatna aplikacija za praćenje bebe sa predviđanjima spavanja — besplatna alternativa za Huckleberry. Hranjenje, spavanje, pelene, rast i još mnogo toga. Bez pretplate, bez reklama.",
+    "ogImageAlt": "Kontrolna tabla aplikacije Sofi Baby Tracker sa praćenjem hranjenja, spavanja, pelena i vremena na stomaku",
+    "twitterTitle": "Sofi — besplatna aplikacija za bebe i alternativa za Huckleberry",
+    "twitterDescription": "Besplatna aplikacija za praćenje bebe sa predviđanjima spavanja — besplatna alternativa za Huckleberry. Bez pretplate, bez reklama.",
+    "twitterImageAlt": "Kontrolna tabla aplikacije Sofi Baby Tracker",
+    "appDescription": "Besplatna aplikacija za praćenje bebe sa pametnim predviđanjima spavanja, beleženjem hranjenja, praćenjem pelena, grafikonima rasta, aplikacijom za Apple Watch i sinhronizacijom između negovatelja u realnom vremenu. Bez pretplate.",
+    "featureList": "Pametna predviđanja spavanja, beleženje hranjenja, praćenje pelena, grafikoni rasta, aplikacija za Apple Watch, vidžeti za iOS, Live Activities, sinhronizacija između više negovatelja u realnom vremenu, rad van mreže, izvoz podataka"
+  },
+  "nav": {
+    "features": "Funkcije",
+    "compare": "Poređenje",
+    "story": "Naša priča",
+    "faq": "Česta pitanja",
+    "cta": "Preuzmite besplatno",
+    "toggleMenu": "Otvorite ili zatvorite meni",
+    "language": "Jezik"
+  },
+  "stores": {
+    "appStoreSmall": "Preuzmite na",
+    "appStoreName": "App Store",
+    "appStoreAria": "Preuzmite Sofi Baby Tracker iz prodavnice App Store",
+    "playSmall": "NABAVITE NA",
+    "playName": "Google Play",
+    "playAria": "Nabavite Sofi Baby Tracker u prodavnici Google Play"
+  },
+  "hero": {
+    "badge": "100% besplatno — bez pretplate",
+    "titleHtml": "Pratite san, hranjenje i pelene svoje bebe — uz <em>besplatna predviđanja spavanja</em>",
+    "subtitle": "Besplatna alternativa za Huckleberry — predviđanja spavanja koja uče navike vaše bebe, uz sinhronizaciju između negovatelja u realnom vremenu.",
+    "available": "Besplatno za iOS i Android. Za početak vam nije potreban nalog.",
+    "cardNapHtml": "😴 Sledeća dremka <strong>20:20</strong>",
+    "cardFeedHtml": "🍼 Poslednje hranjenje <strong>pre 1 h 12 min</strong>",
+    "cardDiaperHtml": "💧 <strong>3</strong> mokre pelene danas",
+    "screenshotAlt": "Kontrolna tabla aplikacije Sofi Baby Tracker sa predviđanjem dremke oko 20:20, hranjenjem pre 1 h 12 min, praćenjem spavanja, mokrim pelenama i vremenom na stomaku"
+  },
+  "features": {
+    "label": "Sve što vam treba",
+    "title": "Sve što vam treba za praćenje bebe — besplatno",
+    "intro": "Sve funkcije navedene ispod su besplatne — bez plaćenih paketa, bez reklama, bez probnog perioda koji ističe.",
+    "items": [
+      {
+        "icon": "🔮",
+        "variant": "sleep",
+        "title": "Pametna predviđanja spavanja",
+        "text": "Uči navike vaše bebe i automatski predviđa vreme sledeće dremke. Nema više nagađanja oko budnih perioda."
+      },
+      {
+        "icon": "🏠",
+        "variant": "dashboard",
+        "title": "Sve na jednoj kontrolnoj tabli",
+        "text": "Hranjenje, spavanje, pelene, vreme na stomaku, izmlazanje, rast, prekretnice i zdravlje. Sve beležite jednim dodirom."
+      },
+      {
+        "icon": "⌚",
+        "variant": "watch",
+        "title": "Aplikacija za Apple Watch",
+        "text": "Beležite hranjenje, spavanje i pelene pravo sa sata na ruci. Savršeno za 3 ujutru, kada jedva držite oči otvorene."
+      },
+      {
+        "icon": "👫",
+        "variant": "sync",
+        "title": "Sinhronizacija između negovatelja u realnom vremenu",
+        "text": "Oba roditelja vide svaku promenu čim se zabeleži. Pozovite partnera i budite potpuno usklađeni."
+      },
+      {
+        "icon": "📊",
+        "variant": "stats",
+        "title": "Statistika spavanja i hranjenja",
+        "text": "Nedeljni grafikoni, odnos noćnog spavanja i dremki, trendovi hranjenja i percentili rasta SZO."
+      },
+      {
+        "icon": "✈️",
+        "variant": "offline",
+        "title": "Radi bez interneta",
+        "text": "Nemate internet? Nema problema. Beležite sve van mreže, a podaci se automatski sinhronizuju kada se ponovo povežete."
+      },
+      {
+        "icon": "🌐",
+        "variant": "lang",
+        "title": "8 jezika",
+        "text": "Koristite Sofi na engleskom, španskom, portugalskom, nemačkom, francuskom, italijanskom, norveškom ili srpskom — sve besplatno."
+      }
+    ]
+  },
+  "showcase": {
+    "statsAlt": "Nedeljna statistika spavanja u aplikaciji Sofi Baby Tracker: odnos noćnog spavanja i dremki sa dnevnim zbirovima",
+    "statsTitle": "Uočite obrasce spavanja",
+    "statsText": "Nedeljni grafikoni sa odnosom noćnog spavanja i dremki",
+    "feedingAlt": "Ekran za hranjenje u aplikaciji Sofi Baby Tracker sa tajmerom za dojenje, izborom leve i desne strane i preporučenom stranom",
+    "feedingTitle": "Pratite svako hranjenje",
+    "feedingText": "Pamti sa koje strane počinjete sledeći put, čak i u 3 ujutru"
+  },
+  "compare": {
+    "label": "Sofi vs. Huckleberry",
+    "title": "Besplatna alternativa za Huckleberry",
+    "intro": "U aplikaciji Sofi su predviđanja spavanja, aplikacija za Apple Watch i vidžeti besplatni. Huckleberry odgovarajuće funkcije nudi samo uz plaćenu pretplatu.",
+    "colFeature": "Funkcija",
+    "colSofi": "Sofi Baby",
+    "colOther": "Huckleberry",
+    "free": "Besplatno",
+    "paid": "Plaćena pretplata",
+    "freeTierPaid": "Besplatna verzija + plaćena pretplata",
+    "rows": {
+      "price": "Cena",
+      "predictions": "Predviđanja spavanja",
+      "tracking": "Praćenje hranjenja, spavanja i pelena",
+      "sync": "Sinhronizacija između više negovatelja",
+      "growth": "Grafikoni rasta SZO",
+      "watch": "Aplikacija za Apple Watch",
+      "widgets": "Vidžeti za iOS i Live Activities",
+      "offline": "Beleženje van mreže",
+      "export": "Izvoz podataka"
+    },
+    "note": "Prikazane su javno navedene funkcije prema stanju iz maja 2026. godine; premium funkcije aplikacije Huckleberry zahtevaju plaćenu pretplatu. Aktuelne podatke proverite na stranici svake aplikacije u prodavnici."
+  },
+  "story": {
+    "label": "Naša priča",
+    "title": "Zašto je Sofi besplatna. Nema cake.",
+    "paragraphs": [
+      "Kad sam saznao da ću postati tata i da čekamo ćerku, poželeo sam da napravim nešto za nju. Odlučili smo da se zove Sofija, a ja sam počeo da pravim ovu aplikaciju kao poklon za nju — nešto u čemu bismo supruga i ja pratili njeno hranjenje, spavanje i sve ostalo u tim prvim danima.",
+      "Pogledao sam šta već postoji. Većina aplikacija tražila je od 60 do 120 američkih dolara godišnje za funkcije kao što su predviđanja spavanja. To mi nije bilo u redu. Pa to je tajmer sa algoritmom. Ne bi trebalo da košta više nego pelene za mesec dana.",
+      "Zato sam Sofi napravio tako da je sve uključeno od prvog dana. Predviđanja spavanja, Apple Watch, sinhronizacija između negovatelja, rad van mreže — sve besplatno. Bez premium paketa, bez reklama, bez „nadogradite da biste otključali”.",
+      "Ono što je počelo kao lični projekat za našu porodicu preraslo je u nešto što koristi i drugim roditeljima. I dalje nastaje na isti način — pravi je roditelj, za roditelje."
+    ],
+    "signatureName": "Srđan",
+    "signatureRole": "Sofijin tata, autor aplikacije Sofi Baby Tracker"
+  },
+  "faq": {
+    "label": "Pitanja",
+    "title": "Česta pitanja",
+    "items": [
+      {
+        "q": "Da li je Sofi Baby Tracker zaista besplatna aplikacija?",
+        "a": "Da, potpuno. Nema premium paketa, nema reklama i nema pretplate. Predviđanja spavanja, aplikacija za Apple Watch, sinhronizacija između negovatelja, grafikoni rasta, izvoz podataka — sve je uključeno. Ne planiramo da uvedemo plaćeni paket."
+      },
+      {
+        "q": "Kako funkcionišu predviđanja spavanja?",
+        "a": "Aplikacija uči iz zabeleženih obrazaca spavanja vaše bebe i automatski predviđa najbolje vreme za dremku. Prilagođava se uzrastu bebe i njenom dnevnom ritmu. Po zamisli je slično funkciji SweetSpot u aplikaciji Huckleberry, ali je besplatno."
+      },
+      {
+        "q": "Mogu li oba roditelja da koriste Sofi u isto vreme?",
+        "a": "Da. Napravite domaćinstvo, pozovite partnera i oba negovatelja vide svaku izmenu u realnom vremenu. Svako hranjenje, pelena ili dremka koju jedan roditelj zabeleži pojavljuje se na telefonu drugog za nekoliko sekundi. Radi i na iOS-u i na Androidu."
+      },
+      {
+        "q": "Da li Sofi radi bez interneta?",
+        "a": "Da. Beležite sve van mreže — kod pedijatra, u avionu, bilo gde. Aplikacija se automatski sinhronizuje kada se ponovo povežete. Ništa se ne gubi."
+      },
+      {
+        "q": "Postoji li Sofi za Android?",
+        "a": "Da. Aplikacija Sofi Baby Tracker dostupna je i za iOS (App Store) i za Android (Google Play). Sinhronizacija između negovatelja radi i između platformi — jedan roditelj na iPhone-u, drugi na Androidu, bez problema."
+      },
+      {
+        "q": "Koje jezike Sofi podržava?",
+        "a": "Sofi možete koristiti na engleskom, španskom (latinoameričkom i evropskom), portugalskom (brazilskom i evropskom), nemačkom, francuskom, italijanskom, norveškom i srpskom. Aplikacija prati jezik vašeg telefona, a možete ga promeniti u Podešavanjima."
+      },
+      {
+        "q": "Zašto je Sofi besplatna? U čemu je caka?",
+        "a": "Nema cake. Sofi je napravio jedan tata kao poklon svojoj ćerki Sofiji. Ono što je počelo kao porodični projekat postalo je aplikacija koja koristi i drugim roditeljima. Nema investitora, nema reklama, nema prodaje podataka i nema pritiska da se na njoj zarađuje."
+      },
+      {
+        "q": "Da li prodajete moje podatke?",
+        "a": "Ne. Nikada ne prodajemo niti delimo vaše podatke, a nema ni reklama ni alata trećih strana za praćenje. Podaci vaše bebe pripadaju vama — možete ih izvesti ili obrisati nalog u bilo kom trenutku."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Počnite da pratite za manje od minuta",
+    "text": "Besplatno za iOS i Android. Za početak vam nije potreban nalog."
+  },
+  "footer": {
+    "privacy": "Politika privatnosti",
+    "contact": "Kontakt",
+    "copyright": "© 2026 Sofi Baby. Sva prava zadržana."
+  }
+}

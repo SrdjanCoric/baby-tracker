@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "title": "Sofi Baby Tracker — Alternativa gratis a Huckleberry",
+    "description": "App gratis para bebés con predicciones de sueño, alternativa a Huckleberry. Tomas, sueño, pañales y crecimiento. Sin suscripciones ni anuncios. iOS y Android.",
+    "keywords": "app para bebés, app para bebés gratis, registro de bebé, registro de lactancia, sueño del bebé, ventanas de vigilia, predicción de sueño del bebé, app de sueño para bebés, app para recién nacidos, alternativa a Huckleberry, alternativa gratis a Huckleberry",
+    "ogTitle": "Sofi Baby Tracker — Predicciones de sueño gratis y alternativa a Huckleberry",
+    "ogDescription": "Una app gratis para bebés con predicciones de sueño: una alternativa gratis a Huckleberry. Alimentación, sueño, pañales, crecimiento y más. Sin suscripciones ni anuncios.",
+    "ogImageAlt": "Panel de la app Sofi Baby Tracker con registro de alimentación, sueño, pañales y tiempo boca abajo",
+    "twitterTitle": "Sofi — App gratis para bebés y alternativa a Huckleberry",
+    "twitterDescription": "App gratis para bebés con predicciones de sueño: una alternativa gratis a Huckleberry. Sin suscripciones ni anuncios.",
+    "twitterImageAlt": "Panel de la app Sofi Baby Tracker",
+    "appDescription": "App gratis para bebés con predicciones de sueño inteligentes, registro de alimentación, control de pañales, gráficos de crecimiento, app para Apple Watch y sincronización en tiempo real entre cuidadores. Sin suscripciones.",
+    "featureList": "Predicciones de sueño inteligentes, registro de alimentación, control de pañales, gráficos de crecimiento, app para Apple Watch, widgets de iOS, Actividades en vivo, sincronización en tiempo real entre varios cuidadores, modo sin conexión, exportación de datos"
+  },
+  "nav": {
+    "features": "Funciones",
+    "compare": "Comparar",
+    "story": "Nuestra historia",
+    "faq": "Preguntas frecuentes",
+    "cta": "Descarga gratis",
+    "toggleMenu": "Abrir o cerrar menú",
+    "language": "Idioma"
+  },
+  "stores": {
+    "appStoreSmall": "Consíguelo en el",
+    "appStoreName": "App Store",
+    "appStoreAria": "Descarga Sofi Baby Tracker en el App Store",
+    "playSmall": "DISPONIBLE EN",
+    "playName": "Google Play",
+    "playAria": "Obtén Sofi Baby Tracker en Google Play"
+  },
+  "hero": {
+    "badge": "100% gratis — sin suscripciones",
+    "titleHtml": "Registra el sueño, las tomas y los pañales de tu bebé — con <em>predicciones de sueño gratis</em>",
+    "subtitle": "La alternativa gratis a Huckleberry: predicciones de sueño que aprenden los patrones de tu bebé, además de sincronización en tiempo real entre cuidadores.",
+    "available": "Gratis en iOS y Android. No necesitas cuenta para empezar.",
+    "cardNapHtml": "😴 Próxima siesta <strong>8:20 p. m.</strong>",
+    "cardFeedHtml": "🍼 Última toma <strong>hace 1 h 12 min</strong>",
+    "cardDiaperHtml": "💧 <strong>3</strong> pañales mojados hoy",
+    "screenshotAlt": "Panel de Sofi Baby Tracker con la predicción de la siesta cerca de las 8:20 p. m., la última toma hace 1 h 12 min, registro de sueño, pañales mojados y tiempo boca abajo"
+  },
+  "features": {
+    "label": "Todo lo que necesitas",
+    "title": "Todo lo que necesitas para llevar el registro de tu bebé, gratis",
+    "intro": "Todas estas funciones son gratis: sin planes de pago, sin anuncios y sin periodos de prueba que se venzan.",
+    "items": [
+      { "icon": "🔮", "variant": "sleep", "title": "Predicciones de sueño inteligentes", "text": "Aprende los patrones de tu bebé y predice automáticamente la hora de la próxima siesta. Ya no tendrás que adivinar las ventanas de vigilia." },
+      { "icon": "🏠", "variant": "dashboard", "title": "Panel todo en uno", "text": "Alimentación, sueño, pañales, tiempo boca abajo, extracción, crecimiento, hitos y salud. Registra lo que sea con un solo toque." },
+      { "icon": "⌚", "variant": "watch", "title": "App para Apple Watch", "text": "Registra tomas, sueño y pañales desde tu muñeca. Ideal para las 3 a. m., cuando apenas puedes mantener los ojos abiertos." },
+      { "icon": "👫", "variant": "sync", "title": "Sincronización en tiempo real entre cuidadores", "text": "Ambos padres ven cada cambio en cuanto se registra. Invita a tu pareja y manténganse perfectamente sincronizados." },
+      { "icon": "📊", "variant": "stats", "title": "Estadísticas de sueño y alimentación", "text": "Gráficos semanales, sueño nocturno vs. siestas, tendencias de alimentación y percentiles de crecimiento de la OMS." },
+      { "icon": "✈️", "variant": "offline", "title": "Funciona sin conexión", "text": "¿Sin internet? No hay problema. Registra todo sin conexión y se sincroniza automáticamente cuando vuelvas a conectarte." },
+      { "icon": "🌐", "variant": "lang", "title": "8 idiomas", "text": "Usa Sofi en inglés, español, portugués, alemán, francés, italiano, noruego o serbio, todo gratis." }
+    ]
+  },
+  "showcase": {
+    "statsAlt": "Estadísticas semanales de sueño en Sofi Baby Tracker con sueño nocturno vs. siestas y totales diarios",
+    "statsTitle": "Descubre los patrones de sueño",
+    "statsText": "Gráficos semanales de sueño nocturno vs. siestas",
+    "feedingAlt": "Pantalla de alimentación de Sofi Baby Tracker con temporizador de lactancia, selección de lado izquierdo y derecho y lado sugerido",
+    "feedingTitle": "Registra cada toma",
+    "feedingText": "Recuerda con qué lado empezar la próxima vez, incluso a las 3 a. m."
+  },
+  "compare": {
+    "label": "Sofi vs. Huckleberry",
+    "title": "Una alternativa gratis a Huckleberry",
+    "intro": "Las predicciones de sueño, la app para Apple Watch y los widgets de Sofi son gratis. En Huckleberry, lo equivalente requiere una suscripción de pago.",
+    "colFeature": "Función",
+    "colSofi": "Sofi Baby",
+    "colOther": "Huckleberry",
+    "free": "Gratis",
+    "paid": "Suscripción de pago",
+    "freeTierPaid": "Versión gratis + suscripción de pago",
+    "rows": {
+      "price": "Precio",
+      "predictions": "Predicciones de sueño",
+      "tracking": "Registro de alimentación, sueño y pañales",
+      "sync": "Sincronización entre varios cuidadores",
+      "growth": "Gráficos de crecimiento de la OMS",
+      "watch": "App para Apple Watch",
+      "widgets": "Widgets de iOS y Actividades en vivo",
+      "offline": "Registro sin conexión",
+      "export": "Exportación de datos"
+    },
+    "note": "Refleja las funciones anunciadas públicamente a mayo de 2026; las funciones premium de Huckleberry requieren una suscripción de pago. Consulta la página de cada app en su tienda para ver los detalles actuales."
+  },
+  "story": {
+    "label": "Nuestra historia",
+    "title": "Por qué Sofi es gratis. Sin trampas.",
+    "paragraphs": [
+      "Cuando supe que iba a ser papá y que íbamos a tener una niña, quise crear algo para ella. Decidimos llamarla Sofija, y empecé a hacer esta app como un regalo: algo que mi esposa y yo pudiéramos usar para registrar sus tomas, su sueño y todo lo demás en esos primeros días.",
+      "Me puse a ver lo que había. La mayoría de las apps pedían $60–$120 USD al año por funciones como las predicciones de sueño. Eso no me pareció justo. Es un temporizador con un algoritmo. No debería costar más que un mes de pañales.",
+      "Así que hice Sofi con todo incluido desde el principio. Predicciones de sueño, Apple Watch, sincronización entre cuidadores, modo sin conexión: todo gratis. Sin versión premium, sin anuncios, sin \"mejora tu plan para desbloquear\".",
+      "Lo que empezó como un proyecto personal para nuestra familia se convirtió en algo que a otros padres también les resultó útil. Se sigue haciendo de la misma manera: por un padre, para padres."
+    ],
+    "signatureName": "Srdjan",
+    "signatureRole": "Papá de Sofija, creador de Sofi Baby Tracker"
+  },
+  "faq": {
+    "label": "Preguntas",
+    "title": "Preguntas frecuentes",
+    "items": [
+      { "q": "¿Sofi Baby Tracker es realmente gratis?", "a": "Sí, totalmente. No hay versión premium, ni anuncios, ni suscripciones. Predicciones de sueño, app para Apple Watch, sincronización entre cuidadores, gráficos de crecimiento, exportación de datos: todo incluido. No hay planes de agregar una versión de pago." },
+      { "q": "¿Cómo funcionan las predicciones de sueño?", "a": "La app aprende de los patrones de sueño que registras de tu bebé y predice automáticamente los mejores horarios para la siesta. Se ajusta a la edad de tu bebé y a su ritmo diario. La idea es parecida a la función SweetSpot de Huckleberry, pero gratis." },
+      { "q": "¿Pueden ambos padres usar Sofi al mismo tiempo?", "a": "Sí. Crea un hogar, invita a tu pareja y ambos cuidadores verán las actualizaciones al instante, en tiempo real. Cada toma, pañal o siesta que registra uno de los dos aparece en el celular del otro en segundos. Funciona tanto en iOS como en Android." },
+      { "q": "¿Sofi funciona sin internet?", "a": "Sí. Registra todo sin conexión: en el consultorio del pediatra, en un avión, donde sea. La app se sincroniza automáticamente cuando vuelves a conectarte. No se pierde nada." },
+      { "q": "¿Sofi está disponible en Android?", "a": "Sí. Sofi Baby Tracker está disponible en iOS (App Store) y en Android (Google Play). La sincronización entre cuidadores funciona entre plataformas: uno en iPhone y el otro en Android, sin problema." },
+      { "q": "¿En qué idiomas está disponible Sofi?", "a": "Sofi está disponible en inglés, español (latinoamericano y de España), portugués (de Brasil y de Portugal), alemán, francés, italiano, noruego y serbio. La app usa el idioma de tu celular, y puedes cambiarlo en Ajustes." },
+      { "q": "¿Por qué Sofi es gratis? ¿Cuál es la trampa?", "a": "No hay trampa. Sofi la creó un papá como regalo para su hija Sofija. Lo que empezó como un proyecto familiar se convirtió en una app que a otros padres les resultó útil. No hay inversionistas, ni anuncios, ni venta de datos, ni presión para generar ingresos." },
+      { "q": "¿Venden mis datos?", "a": "No. Nunca vendemos ni compartimos tus datos, y no hay anuncios ni rastreadores de terceros. Los datos de tu bebé te pertenecen: puedes exportarlos o eliminar tu cuenta en cualquier momento." }
+    ]
+  },
+  "cta": {
+    "title": "Empieza a registrar en menos de un minuto",
+    "text": "Gratis en iOS y Android. No necesitas cuenta para empezar."
+  },
+  "footer": {
+    "privacy": "Política de privacidad",
+    "contact": "Contacto",
+    "copyright": "© 2026 Sofi Baby. Todos los derechos reservados."
+  }
+}
