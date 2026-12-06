@@ -77,7 +77,7 @@ const hreflangLinks = (pathOf) => LOCALES.map((l) => `<link rel="alternate" href
 
 // home: prefix for the in-page links ("" on a homepage, the homepage path elsewhere).
 // pathOf: where the logo and the language menu point for each locale.
-function navHtml(t, locale, { home = "", pathOf = homePath } = {}) {
+function navHtml(t, locale, { home = "", pathOf = homePath, coffee = true } = {}) {
   return `  <nav class="nav" id="nav">
     <div class="nav-inner">
       <a href="${pathOf(locale)}" class="nav-logo">
@@ -89,10 +89,10 @@ function navHtml(t, locale, { home = "", pathOf = homePath } = {}) {
         <li><a href="${home}#compare">${esc(t.nav.compare)}</a></li>
         <li><a href="${home}#story">${esc(t.nav.story)}</a></li>
         <li><a href="${home}#faq">${esc(t.nav.faq)}</a></li>
-        <li class="nav-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></li>
+${coffee ? `        <li class="nav-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></li>` : ""}
       </ul>
       <div class="nav-right">
-        <a href="${KOFI}" class="nav-coffee" target="_blank" rel="noopener">${CUP}<span>${esc(t.nav.support)}</span></a>
+        ${coffee ? `<a href="${KOFI}" class="nav-coffee" target="_blank" rel="noopener">${CUP}<span>${esc(t.nav.support)}</span></a>` : ""}
         <details class="lang-menu">
           <summary aria-label="${esc(t.nav.language)}">&#x1F310; ${esc(locale.file.slice(0, 2).toUpperCase())}</summary>
           <ul>
@@ -498,7 +498,7 @@ ${readFileSync(join(root, "src/styles.css"), "utf8")}
 </head>
 <body>
 
-${navHtml(t, locale, { home, pathOf: (l) => (l === locale ? l.path : supportPath(l)) })}
+${navHtml(t, locale, { home, pathOf: (l) => (l === locale ? l.path : supportPath(l)), coffee: false })}
 
   <main>
     <section class="support-hero">
@@ -521,7 +521,6 @@ ${navHtml(t, locale, { home, pathOf: (l) => (l === locale ? l.path : supportPath
         <div class="story-signature">
           ${esc(t.story.signatureName)}<span>${esc(t.story.signatureRole)}</span>
         </div>
-        <p class="support-again">${button}</p>
       </div>
     </section>
   </main>
