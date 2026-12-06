@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "title": "Sofi Baby Tracker – gratis babyapp og Huckleberry-alternativ",
+    "description": "Gratis babyapp med søvnprognoser – gratis alternativ til Huckleberry. Logg måltider, søvn, bleier og vekst. Uten abonnement og reklame. iOS og Android.",
+    "keywords": "babyapp, gratis babyapp, baby tracker, huckleberry alternativ, gratis huckleberry alternativ, søvnprognoser baby, babysøvn, våkevindu app, våkenvindu, amming app, app for nyfødt, søvnapp baby",
+    "ogTitle": "Sofi Baby Tracker – gratis søvnprognoser og Huckleberry-alternativ",
+    "ogDescription": "Gratis babyapp med søvnprognoser – et gratis alternativ til Huckleberry. Måltider, søvn, bleier, vekst og mer. Ingen abonnement, ingen reklame.",
+    "ogImageAlt": "Startsiden i Sofi Baby Tracker med logging av måltider, søvn, bleier og mageleie",
+    "twitterTitle": "Sofi – gratis babyapp og Huckleberry-alternativ",
+    "twitterDescription": "Gratis babyapp med søvnprognoser – et gratis alternativ til Huckleberry. Ingen abonnement, ingen reklame.",
+    "twitterImageAlt": "Startsiden i Sofi Baby Tracker",
+    "appDescription": "Gratis babyapp med smarte søvnprognoser, måltidslogg, bleielogg, vekstkurver, Apple Watch-app og synkronisering i sanntid mellom omsorgspersoner. Ingen abonnement.",
+    "featureList": "Smarte søvnprognoser, måltidslogg, bleielogg, vekstkurver, Apple Watch-app, iOS-widgeter, Direkteaktiviteter, synkronisering i sanntid mellom flere omsorgspersoner, frakoblet modus, dataeksport"
+  },
+  "nav": {
+    "features": "Funksjoner",
+    "compare": "Sammenlign",
+    "story": "Vår historie",
+    "faq": "Vanlige spørsmål",
+    "cta": "Last ned gratis",
+    "toggleMenu": "Åpne eller lukk menyen",
+    "language": "Språk"
+  },
+  "stores": {
+    "appStoreSmall": "Last ned fra",
+    "appStoreName": "App Store",
+    "appStoreAria": "Last ned Sofi Baby Tracker fra App Store",
+    "playSmall": "Tilgjengelig på",
+    "playName": "Google Play",
+    "playAria": "Last ned Sofi Baby Tracker fra Google Play"
+  },
+  "hero": {
+    "badge": "100 % gratis – ingen abonnement",
+    "titleHtml": "Hold oversikt over babyens søvn, måltider og bleier – med <em>gratis søvnprognoser</em>",
+    "subtitle": "Det gratis alternativet til Huckleberry – søvnprognoser som lærer seg babyens mønstre, pluss synkronisering i sanntid mellom omsorgspersoner.",
+    "available": "Gratis på iOS og Android. Du trenger ingen konto for å komme i gang.",
+    "cardNapHtml": "😴 Neste lur <strong>20:20</strong>",
+    "cardFeedHtml": "🍼 Siste måltid <strong>for 1 t 12 min siden</strong>",
+    "cardDiaperHtml": "💧 <strong>3</strong> våte bleier i dag",
+    "screenshotAlt": "Startsiden i Sofi Baby Tracker med prognose for neste lur rundt 20:20, siste måltid for 1 t 12 min siden, søvnlogging, våte bleier og mageleie"
+  },
+  "features": {
+    "label": "Alt du trenger",
+    "title": "Alt du trenger for å holde oversikt over babyen – gratis",
+    "intro": "Alle funksjonene nedenfor er gratis – ingen betalte nivåer, ingen reklame, ingen prøveperiode som går ut.",
+    "items": [
+      { "icon": "🔮", "variant": "sleep", "title": "Smarte søvnprognoser", "text": "Lærer seg babyens mønstre og forutsier neste lur automatisk. Slutt på å gjette våkevinduer." },
+      { "icon": "🏠", "variant": "dashboard", "title": "Alt samlet på én startside", "text": "Følg med på måltider, søvn, bleier, mageleie, pumping, vekst, milepæler og helse. Logg hva som helst med ett trykk." },
+      { "icon": "⌚", "variant": "watch", "title": "Apple Watch-app", "text": "Logg måltider, søvn og bleier fra håndleddet. Perfekt klokka tre om natten, når du så vidt klarer å holde øynene åpne." },
+      { "icon": "👫", "variant": "sync", "title": "Synkronisering i sanntid mellom omsorgspersoner", "text": "Begge foreldrene ser hver endring i det øyeblikket den logges. Inviter partneren din, så er dere alltid helt i takt." },
+      { "icon": "📊", "variant": "stats", "title": "Statistikk for søvn og måltider", "text": "Ukentlige diagrammer, fordeling mellom nattesøvn og lurer, måltidstrender og WHOs vekstpersentiler." },
+      { "icon": "✈️", "variant": "offline", "title": "Fungerer uten nett", "text": "Ikke internett? Ikke noe problem. Logg alt uten nett, så synkroniseres det automatisk når du er på nett igjen." },
+      { "icon": "🌐", "variant": "lang", "title": "8 språk", "text": "Bruk Sofi på engelsk, spansk, portugisisk, tysk, fransk, italiensk, norsk eller serbisk – helt gratis." }
+    ]
+  },
+  "showcase": {
+    "statsAlt": "Ukentlig søvnstatistikk i Sofi Baby Tracker med fordeling mellom nattesøvn og lurer og totaler per dag",
+    "statsTitle": "Se søvnmønstrene",
+    "statsText": "Ukentlige diagrammer med fordeling mellom nattesøvn og lurer",
+    "feedingAlt": "Måltidsskjermen i Sofi Baby Tracker med tidtaker for amming, valg av venstre eller høyre side og foreslått side",
+    "feedingTitle": "Logg hvert måltid",
+    "feedingText": "Husker hvilken side du skal starte med neste gang, selv klokka tre om natten"
+  },
+  "compare": {
+    "label": "Sofi vs. Huckleberry",
+    "title": "Et gratis alternativ til Huckleberry",
+    "intro": "Søvnprognosene, Apple Watch-appen og widgetene i Sofi er gratis. Hos Huckleberry krever tilsvarende funksjoner et betalt abonnement.",
+    "colFeature": "Funksjon",
+    "colSofi": "Sofi Baby",
+    "colOther": "Huckleberry",
+    "free": "Gratis",
+    "paid": "Betalt abonnement",
+    "freeTierPaid": "Gratisversjon + betalt abonnement",
+    "rows": {
+      "price": "Pris",
+      "predictions": "Søvnprognoser",
+      "tracking": "Logging av måltider, søvn og bleier",
+      "sync": "Synkronisering mellom flere omsorgspersoner",
+      "growth": "WHOs vekstkurver",
+      "watch": "Apple Watch-app",
+      "widgets": "iOS-widgeter og Direkteaktiviteter",
+      "offline": "Logging uten nett",
+      "export": "Dataeksport"
+    },
+    "note": "Basert på offentlig oppgitte funksjoner per mai 2026. Huckleberrys premiumfunksjoner krever et betalt abonnement. Se appenes sider i App Store og Google Play for oppdatert informasjon."
+  },
+  "story": {
+    "label": "Vår historie",
+    "title": "Hvorfor Sofi er gratis. Ingen hake.",
+    "paragraphs": [
+      "Da jeg fikk vite at jeg skulle bli pappa, og at vi skulle få en datter, ville jeg lage noe til henne. Vi bestemte oss for å kalle henne Sofija, og jeg begynte å lage denne appen som en gave – noe kona mi og jeg kunne bruke til å holde styr på måltidene, søvnen og alt det andre i den første tiden.",
+      "Jeg så på hva som fantes. De fleste appene ville ha 60–120 amerikanske dollar i året for funksjoner som søvnprognoser. Det føltes feil. Det er en tidtaker med en algoritme. Det burde ikke koste mer enn en måned med bleier.",
+      "Så jeg laget Sofi med alt inkludert fra starten. Søvnprognoser, Apple Watch, synkronisering mellom omsorgspersoner, frakoblet modus – alt gratis. Ikke noe premiumnivå, ingen reklame, ingen «oppgrader for å låse opp».",
+      "Det som startet som et personlig prosjekt for familien vår, vokste til noe andre foreldre også syntes var nyttig. Appen lages fortsatt på samme måte – av en forelder, for foreldre."
+    ],
+    "signatureName": "Srdjan",
+    "signatureRole": "Pappa til Sofija og mannen bak Sofi Baby Tracker"
+  },
+  "faq": {
+    "label": "Spørsmål",
+    "title": "Vanlige spørsmål",
+    "items": [
+      { "q": "Er Sofi Baby Tracker virkelig gratis?", "a": "Ja, helt gratis. Det finnes ikke noe premiumnivå, ingen reklame og ingen abonnementer. Søvnprognoser, Apple Watch-app, synkronisering mellom omsorgspersoner, vekstkurver, dataeksport – alt er inkludert. Det er ingen planer om å innføre en betalt versjon." },
+      { "q": "Hvordan fungerer søvnprognosene?", "a": "Appen lærer av søvnmønstrene du logger for babyen, og forutsier de beste tidspunktene for lur automatisk. Den tar hensyn til babyens alder og døgnrytme. Prinsippet ligner på SweetSpot-funksjonen i Huckleberry, men er gratis." },
+      { "q": "Kan begge foreldrene bruke Sofi samtidig?", "a": "Ja. Opprett en familie, inviter partneren din, så ser begge omsorgspersonene oppdateringene i sanntid. Hvert måltid, bleieskift eller lur den ene forelderen logger, dukker opp på den andres telefon i løpet av få sekunder. Fungerer på både iOS og Android." },
+      { "q": "Fungerer Sofi uten internett?", "a": "Ja. Logg alt uten nett – på helsestasjonen, på flyet, hvor som helst. Appen synkroniserer automatisk når du er på nett igjen. Ingenting går tapt." },
+      { "q": "Finnes Sofi for Android?", "a": "Ja. Sofi Baby Tracker finnes både for iOS (App Store) og Android (Google Play). Synkroniseringen mellom omsorgspersoner fungerer på tvers av plattformer – én forelder med iPhone og den andre med Android er ikke noe problem." },
+      { "q": "Hvilke språk finnes Sofi på?", "a": "Sofi finnes på engelsk, spansk (latinamerikansk og europeisk), portugisisk (brasiliansk og europeisk), tysk, fransk, italiensk, norsk og serbisk. Appen følger språket på telefonen, og du kan endre det i Innstillinger." },
+      { "q": "Hvorfor er Sofi gratis? Hva er haken?", "a": "Det er ingen hake. Sofi ble laget av en pappa som en gave til datteren Sofija. Det som startet som et familieprosjekt, ble en app andre foreldre også syntes var nyttig. Det finnes ingen investorer, ingen reklame, ikke noe salg av data og ikke noe press om å tjene penger." },
+      { "q": "Selger dere dataene mine?", "a": "Nei. Vi selger eller deler aldri dataene dine, og det finnes ingen reklame eller sporingsverktøy fra tredjeparter. Babyens data tilhører deg – du kan eksportere dem eller slette kontoen din når som helst." }
+    ]
+  },
+  "cta": {
+    "title": "Kom i gang med loggingen på under ett minutt",
+    "text": "Gratis på iOS og Android. Du trenger ingen konto for å komme i gang."
+  },
+  "footer": {
+    "privacy": "Personvernerklæring",
+    "contact": "Kontakt",
+    "copyright": "© 2026 Sofi Baby. Alle rettigheter forbeholdt."
+  }
+}

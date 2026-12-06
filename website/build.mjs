@@ -1,0 +1,565 @@
+// Builds the static marketing site into ./dist: one page per language,
+// with hreflang alternates, per-language structured data and a sitemap.
+// Run: node website/build.mjs   (deploy the website/dist folder)
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = dirname(fileURLToPath(import.meta.url));
+const dist = join(root, "dist");
+const SITE = "https://sofibabytracker.com";
+const APP_STORE = "https://apps.apple.com/app/sofi-baby-tracker/id6758142736";
+const PLAY_STORE = "https://play.google.com/store/apps/details?id=com.sofibaby.app";
+const PRIVACY = "https://gist.github.com/SrdjanCoric/06b57c6484ca17a8bd98173f52f45033";
+const CONTACT = "mailto:srdjan.coric1984@gmail.com";
+
+// file: locale file name; path: URL path; hreflang: alternate code; og: Open Graph locale.
+export const LOCALES = [
+  { file: "en", path: "/", hreflang: "en", htmlLang: "en", og: "en_US", name: "English" },
+  { file: "de", path: "/de/", hreflang: "de", htmlLang: "de", og: "de_DE", name: "Deutsch" },
+  { file: "es", path: "/es/", hreflang: "es", htmlLang: "es", og: "es_LA", name: "Español (Latinoamérica)" },
+  { file: "es-ES", path: "/es-es/", hreflang: "es-ES", htmlLang: "es-ES", og: "es_ES", name: "Español (España)" },
+  { file: "fr", path: "/fr/", hreflang: "fr", htmlLang: "fr", og: "fr_FR", name: "Français" },
+  { file: "it", path: "/it/", hreflang: "it", htmlLang: "it", og: "it_IT", name: "Italiano" },
+  { file: "nb", path: "/nb/", hreflang: "nb", htmlLang: "nb", og: "nb_NO", name: "Norsk" },
+  { file: "pt-BR", path: "/pt-br/", hreflang: "pt-BR", htmlLang: "pt-BR", og: "pt_BR", name: "Português (Brasil)" },
+  { file: "pt-PT", path: "/pt-pt/", hreflang: "pt-PT", htmlLang: "pt-PT", og: "pt_PT", name: "Português (Portugal)" },
+  { file: "sr", path: "/sr/", hreflang: "sr", htmlLang: "sr-Latn", og: "sr_RS", name: "Srpski" },
+];
+
+const STATIC_FILES = [
+  "_headers", "_redirects", "robots.txt", "og-image.jpg",
+  "favicon.ico", "icon-48.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
+  "screenshot-dashboard.jpg", "screenshot-feeding.jpg", "screenshot-feeding.webp",
+  "screenshot-sleep.jpg", "screenshot-sleep.webp", "screenshot-stats.jpg", "screenshot-stats.webp",
+];
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const plain = (html) => String(html).replace(/<[^>]+>/g, "");
+const json = (value) => JSON.stringify(value, null, 2).replace(/</g, "\\u003c");
+const url = (path) => `${SITE}${path}`;
+
+function storeBadges(t, onDark) {
+  const cls = onDark ? "store-badge store-badge--ondark" : "store-badge";
+  return `<a href="${APP_STORE}" class="${cls}" aria-label="${esc(t.stores.appStoreAria)}">
+            <svg class="store-badge-logo" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zM262.1 104.5c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+            <span class="store-badge-text">
+              <small>${esc(t.stores.appStoreSmall)}</small>
+              <b>${esc(t.stores.appStoreName)}</b>
+            </span>
+          </a>
+          <a href="${PLAY_STORE}" class="${cls}" aria-label="${esc(t.stores.playAria)}">
+            <svg class="store-badge-logo" viewBox="0 0 512 512" aria-hidden="true">
+              <path fill="#00C3FF" d="M61 30 290 256 61 482Z"/>
+              <path fill="#00D060" d="M61 30 380 199 290 256Z"/>
+              <path fill="#FF3D44" d="M61 482 380 313 290 256Z"/>
+              <path fill="#FFC400" d="M290 256 380 199 470 256 380 313Z"/>
+            </svg>
+            <span class="store-badge-text">
+              <small>${esc(t.stores.playSmall)}</small>
+              <b>${esc(t.stores.playName)}</b>
+            </span>
+          </a>`;
+}
+
+function compareRow(label, sofi, other) {
+  const cell = (v) =>
+    v === "check" ? `<span class="check">&#x2713;</span>` :
+    v.check ? `<span class="check">&#x2713; ${esc(v.check)}</span>` :
+    v.free ? `<span class="price-free">${esc(v.free)}</span>` :
+    `<span class="price-paid">${v.paid === "—" ? "&mdash;" : esc(v.paid)}</span>`;
+  return `<tr>
+            <td>${esc(label)}</td>
+            <td class="highlight">${cell(sofi)}</td>
+            <td>${cell(other)}</td>
+          </tr>`;
+}
+
+function render(t, locale) {
+  const c = t.compare;
+  const r = c.rows;
+  const delays = [1, 2, 3, 4, 5, 5, 5];
+  const alternates = LOCALES.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${url(l.path)}">`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${url("/")}">`).join("\n  ");
+  const langLinks = (cls) => LOCALES.map((l) =>
+    `<li><a href="${l.path}" hreflang="${l.hreflang}" lang="${l.htmlLang}"${l === locale ? ' aria-current="page"' : ""}>${esc(l.name)}</a></li>`
+  ).join("\n          ");
+
+  const appLd = {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "@id": `${url("/")}#app`,
+    name: "Sofi Baby Tracker",
+    operatingSystem: "iOS 16+, watchOS, Android",
+    isAccessibleForFree: true,
+    inLanguage: locale.htmlLang,
+    applicationCategory: "HealthApplication",
+    url: url(locale.path),
+    image: url("/og-image.jpg"),
+    screenshot: ["dashboard", "sleep", "stats", "feeding"].map((s) => url(`/screenshot-${s}.jpg`)),
+    featureList: t.meta.featureList,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    author: { "@type": "Organization", name: "Sofi Baby Tracker", url: url("/"), logo: url("/icon-512.png") },
+    installUrl: [APP_STORE, PLAY_STORE],
+    description: t.meta.appDescription,
+  };
+  // Tells Google, Bing and ChatGPT search the site's name, so results show
+  // "Sofi Baby Tracker" with its logo instead of the bare domain.
+  const siteLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Sofi Baby Tracker",
+      alternateName: ["Sofi Baby", "Sofi"],
+      url: url("/"),
+      inLanguage: LOCALES.map((l) => l.htmlLang),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "Sofi Baby Tracker",
+      url: url("/"),
+      logo: url("/icon-512.png"),
+      sameAs: [APP_STORE, PLAY_STORE],
+    },
+  ];
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: locale.htmlLang,
+    mainEntity: t.faq.items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+
+  return `<!DOCTYPE html>
+<html lang="${locale.htmlLang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(t.meta.title)}</title>
+  <meta name="description" content="${esc(t.meta.description)}">
+  <meta name="keywords" content="${esc(t.meta.keywords)}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Sofi Baby Tracker">
+  <meta name="theme-color" content="#FFF8F0">
+  <meta name="apple-mobile-web-app-title" content="Sofi Baby">
+  <meta name="application-name" content="Sofi Baby Tracker">
+
+  <!-- iOS Safari Smart App Banner (drives App Store installs) -->
+  <meta name="apple-itunes-app" content="app-id=6758142736">
+
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="Sofi Baby Tracker">
+  <meta property="og:title" content="${esc(t.meta.ogTitle)}">
+  <meta property="og:description" content="${esc(t.meta.ogDescription)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${url(locale.path)}">
+  <meta property="og:image" content="${url("/og-image.jpg")}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(t.meta.ogImageAlt)}">
+  <meta property="og:locale" content="${locale.og}">
+  ${LOCALES.filter((l) => l !== locale).map((l) => `<meta property="og:locale:alternate" content="${l.og}">`).join("\n  ")}
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(t.meta.twitterTitle)}">
+  <meta name="twitter:description" content="${esc(t.meta.twitterDescription)}">
+  <meta name="twitter:image" content="${url("/og-image.jpg")}">
+  <meta name="twitter:image:alt" content="${esc(t.meta.twitterImageAlt)}">
+
+  <!-- Canonical and language alternates -->
+  <link rel="canonical" href="${url(locale.path)}">
+  ${alternates}
+
+  <link rel="preload" as="image" href="/screenshot-sleep.webp" type="image/webp" fetchpriority="high">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+${json(siteLd)}
+  </script>
+  <script type="application/ld+json">
+${json(appLd)}
+  </script>
+  <script type="application/ld+json">
+${json(faqLd)}
+  </script>
+
+  <style>
+${readFileSync(join(root, "src/styles.css"), "utf8")}
+  </style>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="${locale.path}" class="nav-logo">
+        <span class="nav-logo-icon">&#x1F476;</span>
+        Sofi Baby
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">${esc(t.nav.features)}</a></li>
+        <li><a href="#compare">${esc(t.nav.compare)}</a></li>
+        <li><a href="#story">${esc(t.nav.story)}</a></li>
+        <li><a href="#faq">${esc(t.nav.faq)}</a></li>
+      </ul>
+      <div class="nav-right">
+        <details class="lang-menu">
+          <summary aria-label="${esc(t.nav.language)}">&#x1F310; ${esc(locale.file.slice(0, 2).toUpperCase())}</summary>
+          <ul>
+          ${langLinks()}
+          </ul>
+        </details>
+        <a href="#download" class="nav-cta">${esc(t.nav.cta)}</a>
+        <button class="nav-mobile-toggle" id="navToggle" aria-label="${esc(t.nav.toggleMenu)}">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          ${esc(t.hero.badge)}
+        </div>
+        <h1>${t.hero.titleHtml}</h1>
+        <p class="hero-subtitle">${esc(t.hero.subtitle)}</p>
+        <div class="hero-stores">
+          ${storeBadges(t, false)}
+        </div>
+        <p class="hero-available">${esc(t.hero.available)}</p>
+      </div>
+
+      <div class="hero-phone">
+        <div class="float-card float-card-1">${t.hero.cardNapHtml}</div>
+        <div class="float-card float-card-2">${t.hero.cardFeedHtml}</div>
+        <div class="float-card float-card-3">${t.hero.cardDiaperHtml}</div>
+        <div class="phone-frame">
+          <picture>
+            <source srcset="/screenshot-sleep.webp" type="image/webp">
+            <img src="/screenshot-sleep.jpg" width="1290" height="2796" fetchpriority="high" alt="${esc(t.hero.screenshotAlt)}">
+          </picture>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-header fade-in">
+      <p class="section-label">${esc(t.features.label)}</p>
+      <h2>${esc(t.features.title)}</h2>
+      <p>${esc(t.features.intro)}</p>
+    </div>
+
+    <div class="features-grid">
+      ${t.features.items.map((f, i) => `<div class="feature-card feature-card--${f.variant} fade-in fade-in-delay-${delays[i] ?? 5}">
+        <span class="feature-icon">${f.icon}</span>
+        <h3>${esc(f.title)}</h3>
+        <p>${esc(f.text)}</p>
+      </div>`).join("\n\n      ")}
+    </div>
+  </section>
+
+  <section class="showcase fade-in">
+    <div class="showcase-inner">
+      <div class="showcase-item">
+        <picture>
+          <source srcset="/screenshot-stats.webp" type="image/webp">
+          <img src="/screenshot-stats.jpg" width="1290" height="2796" loading="lazy" decoding="async" alt="${esc(t.showcase.statsAlt)}">
+        </picture>
+        <p class="showcase-caption">${esc(t.showcase.statsTitle)}<span>${esc(t.showcase.statsText)}</span></p>
+      </div>
+      <div class="showcase-item">
+        <picture>
+          <source srcset="/screenshot-feeding.webp" type="image/webp">
+          <img src="/screenshot-feeding.jpg" width="1290" height="2796" loading="lazy" decoding="async" alt="${esc(t.showcase.feedingAlt)}">
+        </picture>
+        <p class="showcase-caption">${esc(t.showcase.feedingTitle)}<span>${esc(t.showcase.feedingText)}</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="comparison" id="compare">
+    <div class="section-header fade-in">
+      <p class="section-label">${esc(c.label)}</p>
+      <h2>${esc(c.title)}</h2>
+      <p>${esc(c.intro)}</p>
+    </div>
+
+    <div class="comparison-table-wrap fade-in">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>${esc(c.colFeature)}</th>
+            <th class="highlight">${esc(c.colSofi)}</th>
+            <th>${esc(c.colOther)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${[
+            compareRow(r.price, { free: c.free }, { paid: c.freeTierPaid }),
+            compareRow(r.predictions, { check: c.free }, { paid: c.paid }),
+            compareRow(r.tracking, "check", "check"),
+            compareRow(r.sync, "check", "check"),
+            compareRow(r.growth, { check: c.free }, { paid: c.paid }),
+            compareRow(r.watch, { check: c.free }, { paid: c.paid }),
+            compareRow(r.widgets, { check: c.free }, { paid: c.paid }),
+            compareRow(r.offline, "check", { paid: "—" }),
+            compareRow(r.export, { check: c.free }, { paid: c.paid }),
+          ].join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p class="comparison-note fade-in">${esc(c.note)}</p>
+  </section>
+
+  <section class="story" id="story">
+    <div class="story-inner fade-in">
+      <p class="section-label">${esc(t.story.label)}</p>
+      <h2>${esc(t.story.title)}</h2>
+      <div class="story-text">
+        ${t.story.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("\n        ")}
+      </div>
+      <div class="story-signature">
+        ${esc(t.story.signatureName)}<span>${esc(t.story.signatureRole)}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="section-header fade-in">
+      <p class="section-label">${esc(t.faq.label)}</p>
+      <h2>${esc(t.faq.title)}</h2>
+    </div>
+
+    <div class="faq-list">
+      ${t.faq.items.map((item, i) => `<div class="faq-item${i === 0 ? " open" : ""}">
+        <button class="faq-question" aria-expanded="${i === 0}">
+          ${esc(item.q)}
+          <span class="faq-toggle">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>${esc(item.a)}</p>
+        </div>
+      </div>`).join("\n\n      ")}
+    </div>
+  </section>
+
+  <section class="cta-section" id="download">
+    <h2>${esc(t.cta.title)}</h2>
+    <p>${esc(t.cta.text)}</p>
+    <div class="cta-stores">
+      ${storeBadges(t, true)}
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span>&#x1F476;</span> Sofi Baby
+      </div>
+      <ul class="footer-links">
+        <li><a href="${APP_STORE}">App Store</a></li>
+        <li><a href="${PLAY_STORE}">Google Play</a></li>
+        <li><a href="${PRIVACY}" target="_blank" rel="noopener">${esc(t.footer.privacy)}</a></li>
+        <li><a href="${CONTACT}">${esc(t.footer.contact)}</a></li>
+      </ul>
+      <ul class="footer-langs" aria-label="${esc(t.nav.language)}">
+          ${langLinks()}
+      </ul>
+      <p class="footer-copy">${esc(t.footer.copyright)}</p>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    const toggle = document.getElementById('navToggle');
+    const links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('active');
+      links.classList.toggle('open');
+    });
+    links.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        toggle.classList.remove('active');
+        links.classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        document.querySelectorAll('.faq-question').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        if (!wasOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
+`;
+}
+
+// Every locale must have exactly the English keys and list lengths.
+function shape(value, prefix = "") {
+  if (Array.isArray(value)) return [`${prefix}[${value.length}]`, ...value.flatMap((v, i) => shape(v, `${prefix}[${i}]`))];
+  if (value && typeof value === "object") return Object.keys(value).sort().flatMap((k) => shape(value[k], prefix ? `${prefix}.${k}` : k));
+  return [prefix];
+}
+
+function sitemap(lastmod) {
+  const alternates = LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${url(l.path)}"/>`)
+    .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${url("/")}"/>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${LOCALES.map((l) => `  <url>
+    <loc>${url(l.path)}</loc>
+    <lastmod>${lastmod}</lastmod>
+${alternates}
+  </url>`).join("\n")}
+${ENGLISH_PAGES.filter((p) => p.path !== "/").map((p) => `  <url>
+    <loc>${url(p.path)}</loc>
+    <lastmod>${lastmod}</lastmod>
+  </url>`).join("\n")}
+</urlset>
+`;
+}
+
+// English pages are hand-designed HTML in ./proposal. The build gives them clean
+// URLs (Cloudflare Pages serves pricing.html at /pricing), rewrites links and
+// asset paths, makes them indexable and strips the draft-only markers.
+const ENGLISH_PAGES = [
+  { src: "index.html", out: "index.html", path: "/" },
+  { src: "pricing.html", out: "pricing.html", path: "/pricing" },
+  { src: "huckleberry-alternative.html", out: "compare/huckleberry-alternative.html", path: "/compare/huckleberry-alternative" },
+  { src: "best-free-baby-tracker-apps.html", out: "compare/best-free-baby-tracker-apps.html", path: "/compare/best-free-baby-tracker-apps" },
+  { src: "two-parents.html", out: "baby-tracker-for-two-parents.html", path: "/baby-tracker-for-two-parents" },
+  { src: "sleep-predictions.html", out: "baby-sleep-predictions.html", path: "/baby-sleep-predictions" },
+  { src: "reviews.html", out: "reviews.html", path: "/reviews" },
+  { src: "privacy.html", out: "privacy.html", path: "/privacy" },
+];
+
+function publishEnglishPage(html, page) {
+  let out = html;
+  for (const p of ENGLISH_PAGES) {
+    out = out.split(`href="${p.src}`).join(`href="${p.path}`);
+  }
+  out = out
+    .replace(/(["\s,])\.\.\/src\/styles\.css/g, "$1/styles.css")
+    .replace(/href="proposal\.css"/g, 'href="/proposal.css"')
+    .replace(/(["\s,])\.\.\//g, "$1/")
+    .replace(/<meta name="robots" content="noindex">/g, '<meta name="robots" content="index, follow, max-image-preview:large">')
+    .replace(/\s*<p class="proposal-flag">[\s\S]*?<\/p>/g, "")
+    .replace(/\s*<div class="callout callout--draft"[\s\S]*?<\/div>/g, "");
+  if (page.path === "/") {
+    // The translated homepages list "/" as their English version; Google
+    // ignores hreflang unless the English page links back to all of them.
+    const alternates = LOCALES.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${url(l.path)}">`)
+      .concat(`<link rel="alternate" hreflang="x-default" href="${url("/")}">`).join("\n  ");
+    out = out.replace(`<link rel="canonical" href="${url("/")}">`, `<link rel="canonical" href="${url("/")}">\n  ${alternates}`);
+  }
+  const leftovers = out.match(/TO VERIFY|TO CONFIRM|class="todo"|noindex|\.\.\/|proposal-flag/g);
+  if (leftovers) throw new Error(`${page.src} still contains draft markers: ${[...new Set(leftovers)].join(", ")}`);
+  if (!out.includes(`rel="canonical" href="${url(page.path)}"`)) throw new Error(`${page.src} canonical does not match ${page.path}`);
+  return out;
+}
+
+function buildEnglishPages() {
+  for (const page of ENGLISH_PAGES) {
+    const html = readFileSync(join(root, "proposal", page.src), "utf8");
+    const out = join(dist, page.out);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, publishEnglishPage(html, page));
+  }
+  copyFileSync(join(root, "src/styles.css"), join(dist, "styles.css"));
+  copyFileSync(join(root, "proposal/proposal.css"), join(dist, "proposal.css"));
+}
+
+function notFoundPage() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Page not found — Sofi Baby Tracker</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <style>
+    body { font-family: system-ui, sans-serif; background: #FFF8F0; color: #2D2A26;
+      display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; padding: 24px; }
+    a { color: #5A7A4E; font-weight: 700; }
+    ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p><a href="/">Go to Sofi Baby Tracker</a></p>
+    <ul>
+      ${LOCALES.map((l) => `<li><a href="${l.path}" hreflang="${l.hreflang}" lang="${l.htmlLang}">${esc(l.name)}</a></li>`).join("\n      ")}
+    </ul>
+  </main>
+</body>
+</html>
+`;
+}
+
+function build() {
+  const available = new Set(readdirSync(join(root, "src/locales")).map((f) => f.replace(/\.json$/, "")));
+  const missing = LOCALES.filter((l) => !available.has(l.file)).map((l) => l.file);
+  if (missing.length) throw new Error(`Missing locale files: ${missing.join(", ")}`);
+
+  const load = (file) => JSON.parse(readFileSync(join(root, "src/locales", `${file}.json`), "utf8"));
+  const english = shape(load("en")).join("\n");
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(dist, { recursive: true });
+
+  for (const locale of LOCALES) {
+    const t = load(locale.file);
+    if (shape(t).join("\n") !== english) throw new Error(`${locale.file}.json does not match the keys of en.json`);
+    const out = join(dist, locale.path, "index.html");
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, render(t, locale));
+  }
+  // The redesigned English pages replace the generated English homepage.
+  buildEnglishPages();
+  for (const file of STATIC_FILES) copyFileSync(join(root, file), join(dist, file));
+  writeFileSync(join(dist, "sitemap.xml"), sitemap(new Date().toISOString().slice(0, 10)));
+  // Cloudflare Pages serves 404.html with a real 404 status. Without it, unknown
+  // URLs return the homepage with 200, which search engines treat as soft 404s.
+  writeFileSync(join(dist, "404.html"), notFoundPage());
+  console.log(`Built ${LOCALES.length} pages into ${dist}`);
+}
+
+build();
