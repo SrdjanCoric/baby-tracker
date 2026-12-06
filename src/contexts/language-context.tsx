@@ -3,6 +3,7 @@ import { getDeviceLanguage } from "@/i18n/device-language";
 import i18n from "@/i18n";
 import { LanguageStorageService, type LanguageCode } from "@/services/language-storage";
 import { publishNativeLanguage } from "@/services/native-language-service";
+import { readWhenStorageReadable } from "@/utils/storage-readable";
 
 export type { LanguageCode };
 
@@ -40,7 +41,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const requestId = ++latestRequest.current;
     const loadPreference = async () => {
-      const storedLanguage = await LanguageStorageService.getLanguagePreference();
+      let storedLanguage: LanguageCode;
+      try {
+        storedLanguage = await readWhenStorageReadable(() =>
+          LanguageStorageService.getLanguagePreference()
+        );
+      } catch {
+        // Storage could not be read: keep the device language set at startup.
+        setIsLoading(false);
+        return;
+      }
 
       // A choice made while this read was in flight wins over the stored value.
       if (requestId !== latestRequest.current) {
