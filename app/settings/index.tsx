@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import Constants from "expo-constants";
 import { useTheme, useUnits, useTimeFormat, useAuth, useLanguage } from "@/contexts";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
+import { Ionicons } from "@expo/vector-icons";
 let DevelopmentOnboardingTools: ComponentType | null = null;
 if (__DEV__) {
   DevelopmentOnboardingTools = require(
@@ -63,6 +64,24 @@ function SettingsRow({
   );
 }
 
+function SupportSofiCard({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      className="flex-row items-center py-4 px-4 mb-6 rounded-card border bg-[#FFF6EF] border-[#F6D5BF] dark:bg-[#332A24] dark:border-[#5C4233] active:opacity-80"
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID="support-sofi-setting"
+    >
+      <Text className="text-xl mr-3">🧡</Text>
+      <Text className="flex-1 text-base font-semibold text-content-primary dark:text-content-dark-primary">
+        {label}
+      </Text>
+      <Ionicons name="open-outline" size={18} color="#C2632A" />
+    </Pressable>
+  );
+}
+
 function SettingsDivider() {
   return <View className="h-px bg-gray-200 dark:bg-gray-700 ml-14" />;
 }
@@ -106,13 +125,20 @@ const ANDROID_REVIEW_URL = "market://details?id=com.sofibaby.app";
 const ANDROID_REVIEW_FALLBACK_URL =
   "https://play.google.com/store/apps/details?id=com.sofibaby.app";
 const APP_VERSION = Constants.expoConfig?.version ?? "0.1.0";
+const WEBSITE_URL = "https://sofibabytracker.com";
+
+// The website has the story page in every app language; English lives at the root.
+function supportStoryUrl(language: string): string {
+  const path = language === "en" ? "/" : `/${language.toLowerCase()}/`;
+  return `${WEBSITE_URL}${path}#story`;
+}
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { preference } = useTheme();
   const { unitSystem } = useUnits();
   const { timeFormat } = useTimeFormat();
-  const { language } = useLanguage();
+  const { language, resolvedLanguage } = useLanguage();
   const { isAuthenticated, user, signOut } = useAuth();
   const handleSignOut = async () => {
     Alert.alert(
@@ -162,6 +188,14 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleSupportSofi = async () => {
+    try {
+      await Linking.openURL(supportStoryUrl(resolvedLanguage));
+    } catch (error) {
+      console.error("[SupportSofi] Website failed to open", error);
+    }
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark">
       <View className="items-center pt-2 pb-3 border-b border-border-subtle dark:border-border-dark-subtle">
@@ -176,6 +210,8 @@ export default function SettingsScreen() {
       </View>
 
       <ScrollView className="flex-1 px-4 pt-4">
+        <SupportSofiCard label={t("settings.supportSofi")} onPress={handleSupportSofi} />
+
         {/* Preferences */}
         <SettingsSection title={t("settings.preferences")}>
           <SettingsRow

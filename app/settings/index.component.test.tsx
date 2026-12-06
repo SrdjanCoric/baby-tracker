@@ -12,6 +12,7 @@ const mockReplace = jest.fn();
 const mockPush = jest.fn();
 const mockDismissAll = jest.fn();
 let mockCanGoBack = false;
+let mockResolvedLanguage = "en";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({
@@ -37,6 +38,7 @@ jest.mock("react-i18next", () => ({
         "navigation.settings": "Settings",
         "settings.preferences": "Preferences",
         "settings.rateApp": "Rate App",
+        "settings.supportSofi": "Support Sofi",
       }[key] ?? key),
   }),
 }));
@@ -51,7 +53,7 @@ jest.mock("@/contexts", () => ({
   useUnits: () => ({ unitSystem: "metric", weightUnit: "kg", heightUnit: "cm", volumeUnit: "ml" }),
   useTimeFormat: () => ({ timeFormat: "12h" }),
   useAuth: () => ({ isAuthenticated: false, user: null, signOut: jest.fn() }),
-  useLanguage: () => ({ language: "en", resolvedLanguage: "en", setLanguage: jest.fn() }),
+  useLanguage: () => ({ language: "en", resolvedLanguage: mockResolvedLanguage, setLanguage: jest.fn() }),
 }));
 
 jest.mock("@/components/settings/DevelopmentOnboardingTools", () => ({
@@ -64,6 +66,7 @@ describe("SettingsScreen close control", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockCanGoBack = false;
+    mockResolvedLanguage = "en";
   });
 
   it("returns a cold-opened settings screen to the tabs through the close control", () => {
@@ -195,6 +198,66 @@ describe("SettingsScreen close control", () => {
       });
     } finally {
       selectPlatform.mockRestore();
+      openURL.mockRestore();
+    }
+  });
+});
+
+describe("SettingsScreen Support Sofi entry", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockResolvedLanguage = "en";
+  });
+
+  it("opens the story on the website from Support Sofi", () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+
+    try {
+      render(<SettingsScreen />);
+
+      fireEvent.press(screen.getByRole("button", { name: "Support Sofi" }));
+
+      expect(openURL).toHaveBeenCalledWith("https://sofibabytracker.com/#story");
+    } finally {
+      openURL.mockRestore();
+    }
+  });
+
+  it.each([
+    ["de", "https://sofibabytracker.com/de/#story"],
+    ["es-ES", "https://sofibabytracker.com/es-es/#story"],
+    ["pt-BR", "https://sofibabytracker.com/pt-br/#story"],
+    ["sr", "https://sofibabytracker.com/sr/#story"],
+  ])("opens the %s story page for parents using that language", (language, url) => {
+    mockResolvedLanguage = language;
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+
+    try {
+      render(<SettingsScreen />);
+
+      fireEvent.press(screen.getByRole("button", { name: "Support Sofi" }));
+
+      expect(openURL).toHaveBeenCalledWith(url);
+    } finally {
+      openURL.mockRestore();
+    }
+  });
+
+  it("contains a browser failure without surfacing a rejection", async () => {
+    const failure = new Error("No browser");
+    const openURL = jest.spyOn(Linking, "openURL").mockRejectedValue(failure);
+    const logError = jest.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      render(<SettingsScreen />);
+
+      fireEvent.press(screen.getByRole("button", { name: "Support Sofi" }));
+
+      await waitFor(() => {
+        expect(logError).toHaveBeenCalledWith("[SupportSofi] Website failed to open", failure);
+      });
+    } finally {
+      logError.mockRestore();
       openURL.mockRestore();
     }
   });
