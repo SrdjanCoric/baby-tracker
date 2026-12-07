@@ -62,7 +62,8 @@ function storeBadges(t, onDark) {
           </a>`;
 }
 
-const KOFI = "https://ko-fi.com/sofibaby";
+// Ko-fi links go through a Cloudflare redirect on our own domain, so clicks show up in the zone analytics.
+const KOFI = "https://sofibabytracker.com/kofi";
 const CUP = `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>`;
 // The support page lives next to each homepage: /support, /de/support, ...
 const supportPath = (l) => `${l.path}support`;
@@ -89,7 +90,7 @@ function navHtml(t, locale, { home = "", pathOf = homePath, coffee = true } = {}
         <li><a href="${home}#compare">${esc(t.nav.compare)}</a></li>
         <li><a href="${home}#story">${esc(t.nav.story)}</a></li>
         <li><a href="${home}#faq">${esc(t.nav.faq)}</a></li>
-${coffee ? `        <li class="nav-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></li>` : ""}
+${coffee ? `        <li class="nav-support"><a href="${KOFI}" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></li>` : ""}
       </ul>
       <div class="nav-right">
         ${coffee ? `<a href="${KOFI}" class="nav-coffee" target="_blank" rel="noopener">${CUP}<span>${esc(t.nav.support)}</span></a>` : ""}
@@ -374,7 +375,7 @@ ${navHtml(t, locale)}
       <div class="story-signature">
         ${esc(t.story.signatureName)}<span>${esc(t.story.signatureRole)}</span>
       </div>
-      <p class="story-support"><a href="https://ko-fi.com/sofibaby" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></p>
+      <p class="story-support"><a href="${KOFI}" target="_blank" rel="noopener"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8.5 3v3M12.5 3v3"/></svg>${esc(t.nav.support)}</a></p>
     </div>
   </section>
 
