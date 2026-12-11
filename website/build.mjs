@@ -32,6 +32,8 @@ const STATIC_FILES = [
   "favicon.ico", "icon-48.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "screenshot-dashboard.jpg", "screenshot-feeding.jpg", "screenshot-feeding.webp",
   "screenshot-sleep.jpg", "screenshot-sleep.webp", "screenshot-stats.jpg", "screenshot-stats.webp",
+  // IndexNow key: Bing and other IndexNow engines fetch it to confirm a URL submission is ours.
+  "70a6796b1fcb7d2033448d0fccb10c1d.txt",
 ];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -179,7 +181,9 @@ function mdInline(text) {
     .replace(/(^|[^*\w])\*([^*]+)\*(?![*\w])/g, "$1<em>$2</em>");
 }
 
-function mdBlocks(markdown) {
+// idFor: the anchor id of each heading. Translations reuse the English ids so
+// in-page links (#how-sofis-free-sleep-predictions-work) work in every language.
+function mdBlocks(markdown, idFor = headingId) {
   const lines = markdown.split("\n");
   const html = [];
   let i = 0;
@@ -189,7 +193,7 @@ function mdBlocks(markdown) {
     let m;
     if ((m = line.match(/^(#{2,3}) (.+)$/))) {
       const tag = m[1].length === 2 ? "h2" : "h3";
-      html.push(`<${tag} id="${headingId(m[2])}">${mdInline(m[2])}</${tag}>`);
+      html.push(`<${tag} id="${idFor(m[2])}">${mdInline(m[2])}</${tag}>`);
       i++;
     } else if (line.startsWith("|")) {
       const rows = [];
@@ -258,7 +262,7 @@ const breadcrumbLd = (items) => ({
   itemListElement: items.map(([name, path], n) => ({ "@type": "ListItem", position: n + 1, name, item: url(path) })),
 });
 
-function blogPostPage(post, layout, s, locale) {
+function blogPostPage(post, layout, s, locale, englishPost) {
   const path = post.slug;
   const where = `${locale.file}${path}`;
   const [, h1, rest] = post.body.match(/^\s*# (.+)\n([\s\S]*)$/) || [];
@@ -272,6 +276,11 @@ function blogPostPage(post, layout, s, locale) {
   const firstSection = body.search(/^## /m);
   const intro = firstSection < 0 ? body : body.slice(0, firstSection);
   const sections = firstSection < 0 ? "" : body.slice(firstSection);
+  const headings = (md) => [...md.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
+  const englishIds = headings(englishPost.body).map(headingId);
+  if (englishIds.length !== headings(post.body).length) throw new Error(`${where} has a different number of headings than the English post`);
+  let heading = 0;
+  const idFor = () => englishIds[heading++];
 
   const faq = [];
   const quick = sections.match(new RegExp(`^## ${reEscape(s.quickAnswers)}\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, "m"));
@@ -309,13 +318,13 @@ function blogPostPage(post, layout, s, locale) {
       <div class="container">
         <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">${esc(s.home)}</a></li><li><a href="/blog/">${esc(s.guides)}</a></li><li aria-current="page">${mdInline(h1)}</li></ol></nav>
         <h1>${mdInline(h1)}</h1>
-        <div class="answer">${mdBlocks(intro)}</div>
+        <div class="answer">${mdBlocks(intro, idFor)}</div>
       </div>
     </header>
 
     <section class="section">
       <div class="container--narrow prose post-body">
-${mdBlocks(sections)}
+${mdBlocks(sections, idFor)}
       </div>
     </section>
 
@@ -375,9 +384,9 @@ function buildBlog(outDir, locales, englishPosts, sitePaths) {
     const layout = blogLayout(locale);
     const s = blogStrings(locale);
     const posts = locale === ENGLISH ? englishPosts : BLOG_ORDER.map((f, n) => parsePost(locale, f, englishPosts[n].slug));
-    posts.forEach((post) => {
+    posts.forEach((post, n) => {
       const page = { src: `blog${post.slug}.md`, path: post.slug };
-      writeOut(outDir, locale, `${post.slug.replace(/^\//, "")}.html`, publishPage(blogPostPage(post, layout, s, locale), page, locale, sitePaths));
+      writeOut(outDir, locale, `${post.slug.replace(/^\//, "")}.html`, publishPage(blogPostPage(post, layout, s, locale, englishPosts[n]), page, locale, sitePaths));
     });
     writeOut(outDir, locale, "blog/index.html", publishPage(blogIndexPage(posts, layout, s), { src: "blog/index", path: "/blog/" }, locale, sitePaths));
   }
