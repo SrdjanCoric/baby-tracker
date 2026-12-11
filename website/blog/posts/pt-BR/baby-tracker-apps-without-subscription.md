@@ -41,20 +41,20 @@ O Nara Baby tem um teste grátis de 7 dias e depois custa $9.99 por mês ou $99.
 
 ## Robin Baby
 
-O plano pago do Robin custa $9.99 por mês ou $59.99 por ano na [App Store](https://apps.apple.com/app/id6762530883). Ele inclui o app para Apple Watch, o resumo para o médico e espaço para mais de três cuidadores. Para contas criadas depois de 20 de agosto de 2026, previsões de sono, widgets e uma Live Activity da última mamada também fazem parte do plano ([Robin](https://www.robinbaby.com)).
+O plano pago do Robin custa $9.99 por mês ou $59.99 por ano na [App Store](https://apps.apple.com/app/id6762530883). Ele inclui o app para Apple Watch, o resumo para o médico e espaço para mais de três cuidadores. Para contas criadas depois de 20 de agosto de 2026, previsões de sono, widgets e uma Atividade ao Vivo da última mamada também fazem parte do plano ([Robin](https://www.robinbaby.com)).
 
 O Sofi tem a sua própria versão grátis de cada um. Há uma lista recurso por recurso em [Recursos do Robin Baby Pro que você tem grátis no Sofi](/blog/robin-baby-pro-free-alternative).
 
 ## Napper
 
-O Napper é um app de sono. A versão grátis registra o sono e dá uma rotina com base na idade do bebê. Análise de sono personalizada, tendências, sons para dormir e cursos fazem parte do Napper Unlimited, que o site do Napper lista por $69.99 por ano ([preços do Napper](https://napper.app/en/pricing/)).
+O Napper é um app de sono. A versão grátis registra o sono e dá uma rotina com base na idade do bebê. Análise de sono personalizada, tendências, sons para dormir e cursos fazem parte do Napper Unlimited, que o site do Napper anuncia por $69.99 por ano ([preços do Napper](https://napper.app/en/pricing/)).
 
 ## O que é grátis no Sofi
 
 - Previsões de soneca e da hora de dormir com base no sono recente do seu próprio bebê
 - Lembretes de soneca
 - Widgets na tela de início e na tela de bloqueio do iPhone
-- Uma Live Activity na tela de bloqueio e na Dynamic Island enquanto um cronômetro está rodando
+- Uma Atividade ao Vivo na tela de bloqueio e na Dynamic Island enquanto um cronômetro está rodando
 - Um app para Apple Watch para cronômetros e registro de fraldas
 - Um relatório em PDF para o pediatra, com gráficos de crescimento da OMS
 - Exportação dos seus dados em CSV

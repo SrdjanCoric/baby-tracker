@@ -1,5 +1,5 @@
 ---
-title: "Beste gratis søvnapp for baby i 2027: søvnprognoser sammenlignet"
+title: "De beste gratis søvnappene for baby i 2027"
 slug: /blog/best-free-baby-sleep-tracker-apps
 description: "Hvilke søvnapper for baby gir deg søvnprognoser gratis i 2027, og hvilke tar betalt for dem? Sofi, Huckleberry, Baby Tracker, Robin, Babylog og Napper sammenlignet."
 ---
@@ -40,11 +40,11 @@ Napper er bygget rundt søvn. Gratisversjonen logger søvn og gir deg en søvnpl
 
 | App | Gratis søvnlogging | Gratis søvnprognoser | Betalt abonnement |
 | --- | --- | --- | --- |
-| Sofi Baby Tracker | Ja | Ja, tilpasset babyen | Ingen |
-| Huckleberry | Ja | Nei | Plus, $11.99/mnd. eller $68.99/år |
-| Baby Tracker (Nighp) | Ja, med reklame | Nei | Plus, $5.99/mnd. eller $49.99/år |
-| Robin Baby | Ja | Nei, ikke for nye kontoer | $9.99/mnd. eller $59.99/år |
-| Babylog | Ja | Nei | Plus, $6.99/mnd. eller $47.99/år |
+| Sofi Baby Tracker | Ja | Ja, personlige | Ingen |
+| Huckleberry | Ja | Nei | Plus, $11.99/md. eller $68.99/år |
+| Baby Tracker (Nighp) | Ja, med reklame | Nei | Plus, $5.99/md. eller $49.99/år |
+| Robin Baby | Ja | Nei, ikke for nye kontoer | $9.99/md. eller $59.99/år |
+| Babylog | Ja | Nei | Plus, $6.99/md. eller $47.99/år |
 | Napper | Ja | Bare plan ut fra alder | Unlimited, $69.99/år |
 
 ## Slik fungerer de gratis søvnprognosene i Sofi

@@ -38,7 +38,7 @@ Sofi trae tus tomas de pecho, biberones, tomas mixtas, sueño, pañales, medidas
 
 En Sofi todo es gratis, incluidos la predicción de siestas, los widgets para iPhone y la app para Apple Watch. La sincronización y la importación necesitan una cuenta gratuita. Los widgets y la app para Watch son solo para iPhone, así que en Android tienes la app sin ellos.
 
-Si antes quieres comparar más opciones, he analizado cinco en [Las mejores alternativas gratis a Nara Baby en 2027](/blog/best-free-nara-baby-alternatives).
+Si antes quieres comparar más opciones, he analizado cuatro en [Las mejores alternativas gratis a Nara Baby en 2027](/blog/best-free-nara-baby-alternatives).
 
 ## Respuestas rápidas
 

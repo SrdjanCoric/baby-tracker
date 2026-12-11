@@ -8,7 +8,7 @@ description: "Nara Baby n'est plus gratuit : après 7 jours d'essai, il coûte 
 
 Non. D'après [la FAQ de Nara](https://nara.com/pages/nara-baby-app-faqs), Nara Baby propose un essai gratuit de 7 jours, qui démarre quand vous notez votre première entrée. Ensuite, il coûte $9.99 par mois ou $99.99 en une fois pour un accès à vie. Sans formule payante, vous pouvez toujours consulter et exporter ce que vous avez noté, mais vous ne pouvez plus rien ajouter.
 
-Si vous préférez ne pas payer, vous pouvez transférer votre historique vers Sofi Baby Tracker, une appli de suivi bébé gratuite pour iPhone, Android et Apple Watch. Elle n'a ni pub ni abonnement. Le transfert prend quelques minutes, et vos anciens repas, siestes et couches apparaissent dans Sofi comme si vous les y aviez notés.
+Si vous préférez ne pas payer, vous pouvez transférer votre historique vers Sofi Baby Tracker, une application de suivi bébé gratuite pour iPhone, Android et Apple Watch. Elle n'a ni pub ni abonnement. Le transfert prend quelques minutes, et vos anciens repas, siestes et couches apparaissent dans Sofi comme si vous les y aviez notés.
 
 *Vérifié sur la FAQ de Nara et sur l'App Store américain en décembre 2026. Nara fait parfois des promotions, c'est pourquoi l'App Store affiche aussi des prix plus bas.*
 
@@ -34,17 +34,17 @@ Nara vous donne un fichier CSV par enfant. Enregistrez-le à un endroit que vous
 
 Sofi récupère vos tétées, vos biberons, l'allaitement mixte, le sommeil, les couches, les mesures de croissance et les séances de tire-lait. Les aliments solides et les médicaments notés dans Nara ne sont pas encore importés.
 
-## À savoir avant de changer d'appli
+## À savoir avant de changer d'application
 
-Tout est gratuit dans Sofi, y compris les prédictions de sieste, les widgets iPhone et l'appli Apple Watch. La synchronisation et l'import demandent un compte gratuit. Les widgets et l'appli Watch sont réservés à l'iPhone : sur Android, vous avez l'appli elle-même, sans eux.
+Tout est gratuit dans Sofi, y compris les prédictions de sieste, les widgets iPhone et l'application Apple Watch. La synchronisation et l'import demandent un compte gratuit. Les widgets et l'application Watch sont réservés à l'iPhone : sur Android, vous avez l'application elle-même, sans eux.
 
-Si vous voulez d'abord comparer d'autres options, j'en ai examiné cinq dans [Les meilleures alternatives gratuites à Nara Baby en 2027](/blog/best-free-nara-baby-alternatives).
+Si vous voulez d'abord comparer d'autres options, j'en ai examiné quatre dans [Les meilleures alternatives gratuites à Nara Baby en 2027](/blog/best-free-nara-baby-alternatives).
 
 ## Réponses rapides
 
 **Nara Baby est-il payant maintenant ?** Oui. Après un essai gratuit de 7 jours, Nara coûte $9.99 par mois ou $99.99 à vie. Sans payer, vous pouvez consulter et exporter vos données, mais pas ajouter de nouvelles entrées.
 
-**Puis-je transférer mes données Nara vers une autre appli ?** Oui. Nara exporte un fichier CSV par enfant, et Sofi Baby Tracker peut l'importer gratuitement.
+**Puis-je transférer mes données Nara vers une autre application ?** Oui. Nara exporte un fichier CSV par enfant, et Sofi Baby Tracker peut l'importer gratuitement.
 
 *Sofi n'est pas affiliée à Nara Baby.*
 

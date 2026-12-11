@@ -12,13 +12,13 @@ Depois de um período experimental grátis de 7 dias, o Nara Baby custa $9.99 po
 
 ## 1. Sofi Baby Tracker
 
-O Sofi Baby Tracker é totalmente grátis: não tem anúncios, nem subscrição, nem funções pagas. Isso inclui as previsões da sesta e da hora de dormir com base no sono do seu bebé, pelas quais as outras apps desta lista cobram. Funciona no iPhone, no Android e no Apple Watch, e o seu parceiro ou parceira também pode registar com uma conta grátis.
+O Sofi Baby Tracker é totalmente grátis: não tem anúncios, nem subscrição, nem funcionalidades pagas. Isso inclui as previsões de sestas e da hora de dormir com base no sono do seu bebé, pelas quais as outras apps desta lista cobram. Funciona no iPhone, no Android e no Apple Watch, e o seu parceiro ou parceira também pode registar com uma conta grátis.
 
 O Sofi importa o ficheiro CSV que o Nara exporta, incluindo amamentação, biberões, alimentação mista, sono, fraldas, crescimento e extração de leite, para não ter de começar do zero. Os passos estão em [O Nara Baby ainda é grátis?](/blog/is-nara-baby-still-free)
 
 ## 2. Huckleberry (plano grátis)
 
-O plano grátis do Huckleberry regista o sono, a alimentação e mais, com relatórios, e os cuidadores partilham os dados ao iniciar sessão na mesma conta. As previsões de sesta (o Huckleberry chama-lhes SweetSpot), os widgets e a app para Apple Watch exigem o Plus, que custa $11.99 por mês ou $68.99 por ano na [App Store](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078). O Huckleberry também pode [importar dados do Nara](https://huckleberrycare.com/import/nara).
+O plano grátis do Huckleberry regista o sono, a alimentação e mais, com relatórios, e os cuidadores partilham os dados ao iniciar sessão na mesma conta. As previsões de sestas (o Huckleberry chama-lhes SweetSpot), os widgets e a app para Apple Watch exigem o Plus, que custa $11.99 por mês ou $68.99 por ano na [App Store](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078). O Huckleberry também pode [importar dados do Nara](https://huckleberrycare.com/import/nara).
 
 Esta opção faz sentido se acha que mais tarde vai querer o acompanhamento de sono pago do Huckleberry.
 
@@ -36,7 +36,7 @@ Se só precisa de registar e são três pessoas ou menos, o plano grátis chega.
 
 ## Comparação rápida
 
-| App | Tudo grátis, sem anúncios | Previsões de sesta grátis | Partilha grátis | Importa o histórico do Nara |
+| App | Tudo grátis, sem anúncios | Previsões de sestas grátis | Partilha grátis | Importa o histórico do Nara |
 | --- | --- | --- | --- | --- |
 | Sofi Baby Tracker | Sim | Sim | Sim, sem limite | Sim |
 | Huckleberry (plano grátis) | Não, o Plus e o Premium são pagos | Não, só no Plus | Conta partilhada | Sim |
@@ -45,7 +45,7 @@ Se só precisa de registar e são três pessoas ou menos, o plano grátis chega.
 
 ## Respostas rápidas
 
-**Qual é a melhor alternativa grátis ao Nara Baby?** O Sofi Baby Tracker é grátis, sem anúncios nem funções pagas, tem previsões de sesta grátis e mantém o seu histórico ao importar o ficheiro CSV que o Nara exporta.
+**Qual é a melhor alternativa grátis ao Nara Baby?** O Sofi Baby Tracker é grátis, sem anúncios nem funcionalidades pagas, tem previsões de sestas grátis e mantém o seu histórico ao importar o ficheiro CSV que o Nara exporta.
 
 **Que apps conseguem importar os dados do Nara?** O Sofi Baby Tracker, o Huckleberry e o Robin Baby aceitam o ficheiro CSV que o Nara exporta.
 

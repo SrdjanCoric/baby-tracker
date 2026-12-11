@@ -22,7 +22,7 @@ En el iPhone, Sofi tiene widgets para la pantalla de inicio y la pantalla de blo
 
 ## La última toma en la pantalla de bloqueo
 
-El plan de pago de Robin incluye una Live Activity que muestra la última toma. En Sofi, el widget de la pantalla de bloqueo muestra cuándo comió tu bebé por última vez, gratis, para que puedas mirarlo a las 3 de la madrugada sin desbloquear el móvil.
+El plan de pago de Robin incluye una Actividad en Directo que muestra la última toma. En Sofi, el widget de la pantalla de bloqueo muestra cuándo comió tu bebé por última vez, gratis, para que puedas mirarlo a las 3 de la madrugada sin desbloquear el móvil.
 
 ## Apple Watch
 
@@ -34,7 +34,7 @@ Sofi genera un informe en PDF con alimentación, sueño, pañales, extracción, 
 
 ## Más de tres cuidadores
 
-El plan gratuito de Robin permite que tres personas compartan un bebé, tú incluido. Sofi no tiene límite, así que tu pareja, los abuelos y la canguro pueden registrar con cuentas gratuitas.
+El plan gratuito de Robin permite que tres personas compartan un bebé, tú incluido. Sofi no tiene límite, así que tu pareja, los abuelos y la niñera pueden registrar con cuentas gratuitas.
 
 Sofi no tiene plan de pago, así que no hay nada a lo que pasarte. Puedes ver cómo se compara con Huckleberry, Nara y Napper en [Apps para bebés sin suscripción](/blog/baby-tracker-apps-without-subscription).
 

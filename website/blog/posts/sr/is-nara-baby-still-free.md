@@ -1,7 +1,7 @@
 ---
 title: "Da li je Nara Baby i dalje besplatna u 2027. godini? Cene i prelazak"
 slug: /blog/is-nara-baby-still-free
-description: "Nara Baby više nije besplatna: posle probnog perioda od 7 dana košta $9.99 mesečno ili $99.99 za doživotni pristup. Šta ako ne platite, kako da izvezete podatke iz aplikacije Nara i uvezete ih u Sofi Baby Tracker, koja je besplatna i bez reklama."
+description: "Nara Baby više nije besplatna: posle probnog perioda od 7 dana košta $9.99 mesečno ili $99.99 doživotno. Šta ako ne platite, kako da izvezete podatke iz aplikacije Nara i uvezete ih u Sofi Baby Tracker, besplatnu i bez reklama."
 ---
 
 # Da li je Nara Baby i dalje besplatna u 2027. godini?
@@ -16,7 +16,7 @@ Ako ne želite da plaćate, istoriju možete da prenesete u Sofi Baby Tracker, b
 
 Ovo su koraci prema stanju iz decembra 2026. godine:
 
-1. Otvorite Naru na glavnom ekranu Activity.
+1. Otvorite aplikaciju Nara na glavnom ekranu Activity.
 2. Dodirnite sličicu profila pored imena bebe.
 3. Dodirnite **Export Data** i sačuvajte datoteku.
 
@@ -38,7 +38,7 @@ Sofi prenosi dojenja, hranjenja flašicom, kombinovana hranjenja, spavanje, pele
 
 Sve u aplikaciji Sofi je besplatno, uključujući predviđanja dremki, vidžete za iPhone i aplikaciju za Apple Watch. Za sinhronizaciju i uvoz potreban je besplatan nalog. Vidžeti i aplikacija za sat postoje samo na iPhone-u, pa na Androidu dobijate samu aplikaciju, bez njih.
 
-Ako prvo želite da uporedite još opcija, pet sam ih pogledao u tekstu [Najbolje besplatne alternative za Nara Baby u 2027. godini](/blog/best-free-nara-baby-alternatives).
+Ako prvo želite da uporedite još opcija, četiri sam ih pogledao u tekstu [Najbolje besplatne alternative za Nara Baby u 2027. godini](/blog/best-free-nara-baby-alternatives).
 
 ## Brzi odgovori
 

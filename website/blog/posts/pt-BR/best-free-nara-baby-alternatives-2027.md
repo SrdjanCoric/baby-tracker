@@ -12,7 +12,7 @@ Depois de um teste grátis de 7 dias, o Nara Baby custa $9.99 por mês ou $99.99
 
 ## 1. Sofi Baby Tracker
 
-O Sofi Baby Tracker é grátis por completo: não tem anúncios, nem assinatura, nem recursos pagos. Isso inclui as previsões de soneca e da hora de dormir com base no sono do seu próprio bebê, que os outros apps desta lista cobram. Ele funciona no iPhone, no Android e no Apple Watch, e seu parceiro ou parceira também pode registrar com uma conta grátis.
+O Sofi Baby Tracker é grátis por completo: não tem anúncios, nem assinatura, nem recursos pagos. Isso inclui as previsões de soneca e da hora de dormir com base no sono do seu próprio bebê, pelas quais os outros apps desta lista cobram. Ele funciona no iPhone, no Android e no Apple Watch, e seu parceiro ou parceira também pode registrar com uma conta grátis.
 
 O Sofi importa o arquivo CSV que o Nara exporta, incluindo amamentações, mamadeiras, mamadas mistas, sono, fraldas, crescimento e ordenha, então você não começa do zero. O passo a passo está em [O Nara Baby ainda é grátis?](/blog/is-nara-baby-still-free)
 
@@ -20,7 +20,7 @@ O Sofi importa o arquivo CSV que o Nara exporta, incluindo amamentações, mamad
 
 O plano grátis do Huckleberry registra sono, alimentação e mais, com relatórios, e os cuidadores compartilham entrando na mesma conta. As previsões de soneca (o Huckleberry chama de SweetSpot), os widgets e o app para Apple Watch exigem o Plus, que custa $11.99 por mês ou $68.99 por ano na [App Store](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078). O Huckleberry também consegue [importar dados do Nara](https://huckleberrycare.com/import/nara).
 
-Essa opção faz sentido se você acha que vai querer a orientação de sono paga do Huckleberry mais para a frente.
+Essa opção faz sentido se você acha que vai querer a consultoria de sono paga do Huckleberry mais para a frente.
 
 ## 3. Baby Tracker by Nighp
 

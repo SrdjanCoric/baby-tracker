@@ -16,7 +16,7 @@ Se preferisci non pagare, puoi spostare la tua cronologia in Sofi Baby Tracker, 
 
 Questi sono i passaggi aggiornati a dicembre 2026:
 
-1. Apri Nara sulla schermata principale, Activity.
+1. Apri Nara e vai alla schermata principale, Activity.
 2. Tocca l'avatar accanto al nome del tuo bambino.
 3. Tocca **Export Data** e salva il file.
 
@@ -32,13 +32,13 @@ Nara ti dà un file CSV per ogni bambino. Salvalo in un posto che puoi aprire da
 
 ## Cosa viene importato
 
-Sofi importa allattamenti al seno, biberon, poppate miste, sonno, pannolini, misure di crescita e sessioni di tiralatte. Le voci di solidi e farmaci di Nara per ora non vengono importate.
+Sofi importa allattamenti al seno, biberon, poppate miste, sonno, pannolini, misure di crescita e sessioni di tiralatte. Le voci di Nara su cibi solidi e farmaci per ora non vengono importate.
 
 ## Cosa sapere prima di cambiare
 
-In Sofi tutto è gratis, comprese le previsioni dei pisolini, i widget per iPhone e l'app per Apple Watch. Per sincronizzazione e importazione serve un account gratuito. I widget e l'app per Watch sono solo per iPhone, quindi su Android hai l'app senza queste due funzioni.
+In Sofi tutto è gratis, comprese le previsioni dei pisolini, i widget per iPhone e l'app per Apple Watch. Per sincronizzazione e importazione serve un account gratuito. I widget e l'app per Apple Watch sono solo per iPhone, quindi su Android hai l'app senza queste due funzioni.
 
-Se prima vuoi confrontare altre opzioni, ne ho esaminate cinque in [Le migliori alternative gratis a Nara Baby nel 2027](/blog/best-free-nara-baby-alternatives).
+Se prima vuoi confrontare altre opzioni, ne ho esaminate quattro in [Le migliori alternative gratis a Nara Baby nel 2027](/blog/best-free-nara-baby-alternatives).
 
 ## Risposte rapide
 

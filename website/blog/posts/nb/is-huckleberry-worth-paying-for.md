@@ -12,7 +12,7 @@ Huckleberry Premium ($14.99 i måneden) kan være verdt pengene hvis du vil ha e
 
 ## Dette får du i hvert Huckleberry-abonnement
 
-**Gratis.** Logging av søvn, mating og mer, rapporter som hjelper deg å se når mønstrene endrer seg, og synkronisering mellom enheter når omsorgspersonene logger inn på samme konto.
+**Gratis.** Logging av søvn, måltider og mer, rapporter som hjelper deg å se når mønstrene endrer seg, og synkronisering mellom enheter når omsorgspersonene logger inn på samme konto.
 
 **Plus, $11.99 i måneden eller $68.99 i året.** SweetSpot-søvnprognoser fra 2 måneder, widgeter, direkteoppdateringer på låst skjerm, Apple Watch-appen, logging med KI, et verktøy for å lage dagsplan, og det Huckleberry kaller Insights og Enhanced Reports.
 
@@ -26,13 +26,13 @@ Hvis babyen sover dårlig og du vil ha en trinnvis plan laget for akkurat ditt b
 
 ## Hvilke Huckleberry Plus-funksjoner kan du få gratis?
 
-De fleste. Sofi Baby Tracker har prognoser for lur og leggetid, widgeter for iPhone, en Live Activity på låst skjerm, en Apple Watch-app og en rapport til helsestasjonen, alt gratis og uten reklame. Appen har ikke logging med KI eller verktøy for å lage dagsplan.
+De fleste. Sofi Baby Tracker har prognoser for lur og leggetid, widgeter for iPhone, en direkteaktivitet på låst skjerm, en Apple Watch-app og en rapport til helsestasjonen, alt gratis og uten reklame. Appen har ikke logging med KI eller verktøy for å lage dagsplan.
 
 | Huckleberry Plus | Sofi Baby Tracker (gratis) |
 | --- | --- |
 | SweetSpot-søvnprognoser | Prognoser for lur og leggetid basert på babyens egen søvn den siste tiden, med lurpåminnelser |
 | Widgeter | Widgeter for Hjem-skjermen og låst skjerm på iPhone |
-| Direkteoppdateringer på låst skjerm | En Live Activity på låst skjerm og i Dynamic Island mens en tidtaker går |
+| Direkteoppdateringer på låst skjerm | En direkteaktivitet på låst skjerm og i Dynamic Island mens en tidtaker går |
 | Apple Watch-app | Apple Watch-app for tidtakere og bleielogging |
 | Rapporter | PDF-rapport til helsestasjonen med WHOs vekstkurver, og CSV-eksport |
 

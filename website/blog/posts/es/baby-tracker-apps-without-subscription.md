@@ -16,7 +16,7 @@ La mayoría de las apps para bebés se descargan gratis, pero las funciones que 
 
 - **Totalmente gratis.** Incluye todas las funciones y no tiene anuncios. Así funciona Sofi Baby Tracker.
 - **Gratis con anuncios.** No pagas, pero ves anuncios mientras registras. Así funciona Baby Tracker de Nighp, que tiene un plan de pago para quitarlos.
-- **Gratis con funciones de pago.** El registro básico es gratis, y funciones como las predicciones de siesta requieren un plan de pago. Así funcionan Huckleberry, Robin Baby y Napper.
+- **Freemium.** El registro básico es gratis, y funciones como las predicciones de siesta requieren un plan de pago. Así funcionan Huckleberry, Robin Baby y Napper.
 - **Prueba gratis y luego de pago.** Todo funciona durante unos días y después tienes que pagar para seguir registrando. Así funciona Nara Baby: pasados 7 días puedes ver y exportar tus datos, pero no agregar registros nuevos.
 - **Pago único.** Pagas una vez y la app es tuya. Nara vende acceso de por vida por $99.99, y Baby Tracker vende un pago único que quita los anuncios.
 
@@ -24,9 +24,9 @@ La mayoría de las apps para bebés se descargan gratis, pero las funciones que 
 | --- | --- | --- |
 | Sofi Baby Tracker | Totalmente gratis | Ninguno, no hay nada que pagar |
 | Baby Tracker (Nighp) | Gratis con anuncios | Quitar anuncios, $4.99 una sola vez; Plus, $49.99/año |
-| Huckleberry | Gratis con funciones de pago | Plus, $68.99/año |
-| Robin Baby | Gratis con funciones de pago | $59.99/año |
-| Napper | Gratis con funciones de pago | Unlimited, $69.99/año |
+| Huckleberry | Freemium | Plus, $68.99/año |
+| Robin Baby | Freemium | $59.99/año |
+| Napper | Freemium | Unlimited, $69.99/año |
 | Nara Baby | Prueba gratis y luego de pago | $9.99/mes o $99.99 de por vida |
 
 ## Huckleberry
@@ -41,7 +41,7 @@ Nara Baby tiene una prueba gratis de 7 días y después cuesta $9.99 al mes o $9
 
 ## Robin Baby
 
-El plan de pago de Robin cuesta $9.99 al mes o $59.99 al año en el [App Store](https://apps.apple.com/app/id6762530883). Incluye la app para Apple Watch, el resumen para el médico y lugar para más de tres cuidadores. En las cuentas creadas después del 20 de agosto de 2026, también incluye las predicciones de sueño, los widgets y una Live Activity con la última toma ([Robin](https://www.robinbaby.com)).
+El plan de pago de Robin cuesta $9.99 al mes o $59.99 al año en el [App Store](https://apps.apple.com/app/id6762530883). Incluye la app para Apple Watch, el resumen para el médico y lugar para más de tres cuidadores. En las cuentas creadas después del 20 de agosto de 2026, también incluye las predicciones de sueño, los widgets y una Actividad en vivo con la última toma ([Robin](https://www.robinbaby.com)).
 
 Sofi tiene su propia versión gratis de cada una. Hay una lista función por función en [Funciones de Robin Baby Pro que tienes gratis en Sofi](/blog/robin-baby-pro-free-alternative).
 
@@ -51,10 +51,10 @@ Napper es una app de sueño. Su versión gratis registra el sueño y te da un ho
 
 ## Qué es gratis en Sofi
 
-- Predicciones de siestas y de la hora de dormir basadas en el sueño reciente de tu propio bebé
+- Predicciones de siesta y de la hora de dormir basadas en el sueño reciente de tu propio bebé
 - Recordatorios de siesta
 - Widgets de pantalla de inicio y de pantalla de bloqueo en iPhone
-- Una Live Activity en la pantalla de bloqueo y en la Dynamic Island mientras corre un temporizador
+- Una Actividad en vivo en la pantalla de bloqueo y en la Dynamic Island mientras corre un temporizador
 - Una app para Apple Watch para temporizadores y pañales
 - Un informe en PDF para el pediatra, con gráficos de crecimiento de la OMS
 - Exportación de tus datos en CSV

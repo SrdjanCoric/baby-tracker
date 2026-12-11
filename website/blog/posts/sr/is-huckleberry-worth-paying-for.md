@@ -1,7 +1,7 @@
 ---
 title: "Da li se Huckleberry isplati? Besplatni paket, Plus i Premium (2027)"
 slug: /blog/is-huckleberry-worth-paying-for
-description: "Šta uključuju besplatni paket, Plus i Premium u aplikaciji Huckleberry, koliko koštaju i kako da predviđanja dremki, vidžete i aplikaciju za Apple Watch dobijete besplatno u aplikaciji Sofi Baby Tracker."
+description: "Šta uključuju besplatni paket, Plus i Premium u aplikaciji Huckleberry, koliko koštaju i kako da predviđanja dremki, vidžete i aplikaciju za Apple Watch dobijete besplatno uz Sofi Baby Tracker."
 ---
 
 # Da li se Huckleberry isplati? Besplatni paket, Plus i Premium (2027)
@@ -14,7 +14,7 @@ Huckleberry Premium ($14.99 mesečno) može da se isplati ako želite lični pla
 
 **Besplatni paket.** Praćenje spavanja, hranjenja i još mnogo toga, izveštaji koji pomažu da uočite promene u obrascima i sinhronizacija između uređaja kada se negovatelji prijave na isti nalog.
 
-**Plus, $11.99 mesečno ili $68.99 godišnje.** SweetSpot predviđanja dremki od 2. meseca, vidžeti, ažuriranja uživo na zaključanom ekranu, aplikacija za Apple Watch, beleženje uz pomoć AI-ja, alat za pravljenje rasporeda i ono što Huckleberry zove Insights i Enhanced Reports.
+**Plus, $11.99 mesečno ili $68.99 godišnje.** SweetSpot predviđanja dremki od 2 meseca, vidžeti, ažuriranja uživo na zaključanom ekranu, aplikacija za Apple Watch, beleženje uz pomoć AI-ja, alat za pravljenje rasporeda i ono što Huckleberry zove Insights i Enhanced Reports.
 
 **Premium, $14.99 mesečno ili $119.99 godišnje.** Sve iz paketa Plus, uz to i personalizovani plan spavanja i odgovori 24/7 od AI asistenta aplikacije Huckleberry, koji se zove Berry.
 

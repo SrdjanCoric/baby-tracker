@@ -26,13 +26,13 @@ Se o seu bebê está dormindo mal e você quer um plano passo a passo feito sob 
 
 ## Quais recursos do Huckleberry Plus você pode ter de graça?
 
-A maioria. O Sofi Baby Tracker tem previsões de soneca e da hora de dormir, widgets para iPhone, uma Live Activity na tela de bloqueio, app para Apple Watch e relatório para o pediatra, tudo grátis e sem anúncios. Ele não tem registro com IA nem criador de rotinas.
+A maioria. O Sofi Baby Tracker tem previsões de soneca e da hora de dormir, widgets para iPhone, uma Atividade ao Vivo na tela de bloqueio, app para Apple Watch e relatório para o pediatra, tudo grátis e sem anúncios. Ele não tem registro com IA nem criador de rotinas.
 
 | Huckleberry Plus | Sofi Baby Tracker (grátis) |
 | --- | --- |
 | Previsões de soneca SweetSpot | Previsões de soneca e da hora de dormir com base no sono recente do seu bebê, com lembretes de soneca |
 | Widgets | Widgets na tela de início e na tela de bloqueio do iPhone |
-| Atualizações ao vivo na tela de bloqueio | Uma Live Activity na tela de bloqueio e na Dynamic Island enquanto um cronômetro está rodando |
+| Atualizações ao vivo na tela de bloqueio | Uma Atividade ao Vivo na tela de bloqueio e na Dynamic Island enquanto um cronômetro está rodando |
 | App para Apple Watch | App para Apple Watch para cronômetros e registro de fraldas |
 | Relatórios | Relatório em PDF para o pediatra com gráficos de crescimento da OMS, e exportação em CSV |
 

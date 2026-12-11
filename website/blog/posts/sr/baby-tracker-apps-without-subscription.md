@@ -1,7 +1,7 @@
 ---
 title: "Aplikacije za bebe bez pretplate: poređenje besplatnih funkcija"
 slug: /blog/baby-tracker-apps-without-subscription
-description: "Koje aplikacije za praćenje bebe su potpuno besplatne i bez reklama, koje prikazuju reklame, koje naplaćuju dodatke, a koje vas zaključaju posle probnog perioda. Poređenje: Sofi, Huckleberry, Nara, Robin, Napper i Baby Tracker."
+description: "Koje aplikacije za praćenje bebe su potpuno besplatne i bez reklama, koje prikazuju reklame, koje su delimično besplatne, a koje vas zaključaju posle probnog perioda. Poređenje: Sofi, Huckleberry, Nara, Robin, Napper i Baby Tracker."
 ---
 
 # Aplikacije za bebe bez pretplate: poređenje besplatnih funkcija
@@ -16,7 +16,7 @@ Većina aplikacija za praćenje bebe besplatno se preuzima, ali su funkcije koje
 
 - **Potpuno besplatno.** Sve funkcije su uključene, bez reklama. Tako radi Sofi Baby Tracker.
 - **Besplatno uz reklame.** Ne plaćate, ali gledate reklame dok beležite. Tako radi Baby Tracker by Nighp, a plaćeni paket uklanja reklame.
-- **Osnovna verzija besplatna.** Osnovno praćenje je besplatno, a za funkcije kao što su predviđanja dremki treba plaćeni paket. Tako rade Huckleberry, Robin Baby i Napper.
+- **Delimično besplatno.** Osnovno praćenje je besplatno, a za funkcije kao što su predviđanja dremki treba plaćeni paket. Tako rade Huckleberry, Robin Baby i Napper.
 - **Probni period, pa plaćanje.** Sve radi nekoliko dana, a onda morate da platite da biste nastavili da beležite. Tako radi Nara Baby: posle 7 dana možete da pregledate i izvezete podatke, ali ne i da dodajete nove unose.
 - **Jednokratna kupovina.** Platite jednom i aplikacija ostaje vaša. Nara prodaje doživotni pristup za $99.99, a Baby Tracker nudi jednokratnu kupovinu kojom se uklanjaju reklame.
 
@@ -24,9 +24,9 @@ Većina aplikacija za praćenje bebe besplatno se preuzima, ali su funkcije koje
 | --- | --- | --- |
 | Sofi Baby Tracker | Potpuno besplatno | Nema, ništa se ne plaća |
 | Baby Tracker (Nighp) | Besplatno uz reklame | Uklanjanje reklama, $4.99 jednom; Plus, $49.99 godišnje |
-| Huckleberry | Osnovna verzija besplatna | Plus, $68.99 godišnje |
-| Robin Baby | Osnovna verzija besplatna | $59.99 godišnje |
-| Napper | Osnovna verzija besplatna | Unlimited, $69.99 godišnje |
+| Huckleberry | Delimično besplatno | Plus, $68.99 godišnje |
+| Robin Baby | Delimično besplatno | $59.99 godišnje |
+| Napper | Delimično besplatno | Unlimited, $69.99 godišnje |
 | Nara Baby | Probni period, pa plaćanje | $9.99 mesečno ili $99.99 doživotno |
 
 ## Huckleberry
@@ -37,7 +37,7 @@ Sofi ima predviđanja dremki, vidžete, aplikaciju za Apple Watch i izveštaj za
 
 ## Nara Baby
 
-Nara Baby ima besplatan probni period od 7 dana, a posle toga košta $9.99 mesečno ili $99.99 za doživotni pristup ([česta pitanja aplikacije Nara](https://nara.com/pages/nara-baby-app-faqs)). Bez plaćanja možete da pregledate i izvezete podatke, ali ne možete da dodajete nove unose. Ako napuštate Naru, Sofi može da uveze vašu istoriju, a koraci su opisani u tekstu [Da li je Nara Baby i dalje besplatna?](/blog/is-nara-baby-still-free)
+Nara Baby ima besplatan probni period od 7 dana, a posle toga košta $9.99 mesečno ili $99.99 za doživotni pristup ([česta pitanja aplikacije Nara](https://nara.com/pages/nara-baby-app-faqs)). Bez plaćanja možete da pregledate i izvezete podatke, ali ne možete da dodajete nove unose. Ako napuštate aplikaciju Nara, Sofi može da uveze vašu istoriju, a koraci su opisani u tekstu [Da li je Nara Baby i dalje besplatna?](/blog/is-nara-baby-still-free)
 
 ## Robin Baby
 
@@ -47,7 +47,7 @@ Sofi ima sopstvenu besplatnu verziju svake od ovih funkcija. Poređenje, funkcij
 
 ## Napper
 
-Napper je aplikacija za spavanje. Besplatna verzija prati spavanje i daje raspored prema uzrastu bebe. Personalizovana analiza spavanja, trendovi, zvuci za spavanje i kursevi deo su paketa Napper Unlimited, koji je na sajtu Nappera naveden po ceni od $69.99 godišnje ([cene aplikacije Napper](https://napper.app/en/pricing/)).
+Napper je aplikacija za spavanje. Besplatna verzija prati spavanje i daje raspored prema uzrastu bebe. Personalizovana analiza spavanja, trendovi, zvuci za spavanje i kursevi deo su paketa Napper Unlimited, koji je na sajtu aplikacije Napper naveden po ceni od $69.99 godišnje ([cene aplikacije Napper](https://napper.app/en/pricing/)).
 
 ## Šta je besplatno u aplikaciji Sofi
 
@@ -69,7 +69,7 @@ Za sinhronizaciju, podsetnike i uvoz potreban je besplatan nalog. Ne postoji pla
 
 - [Najbolje besplatne aplikacije za praćenje sna bebe u 2027. godini](/blog/best-free-baby-sleep-tracker-apps)
 - [Najbolje besplatne alternative za Nara Baby u 2027. godini](/blog/best-free-nara-baby-alternatives)
-- [Najbolje aplikacije za praćenje bebe u 2027. godini: poređenje besplatnih i plaćenih](/compare/best-free-baby-tracker-apps)
+- [Najbolje besplatne aplikacije za bebe: cene i funkcije](/compare/best-free-baby-tracker-apps)
 
 *Sofi nije povezana sa aplikacijama Huckleberry, Nara Baby, Robin Baby i Napper.*
 

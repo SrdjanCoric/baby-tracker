@@ -22,7 +22,7 @@ No iPhone, o Sofi tem widgets na tela de início e na tela de bloqueio. À noite
 
 ## Última mamada na tela de bloqueio
 
-O plano pago do Robin inclui uma Live Activity que mostra a última mamada. No Sofi, o widget da tela de bloqueio mostra quando o bebê mamou pela última vez, de graça, para você conferir às 3 da manhã sem desbloquear o celular.
+O plano pago do Robin inclui uma Atividade ao Vivo que mostra a última mamada. No Sofi, o widget da tela de bloqueio mostra quando o bebê mamou pela última vez, de graça, para você conferir às 3 da manhã sem desbloquear o celular.
 
 ## Apple Watch
 

@@ -1,12 +1,12 @@
 ---
 title: "O Huckleberry vale a pena em 2027? Grátis, Plus ou Premium"
 slug: /blog/is-huckleberry-worth-paying-for
-description: "O que incluem os planos Grátis, Plus e Premium do Huckleberry, quanto custam e como ter previsões de sesta, widgets e app para Apple Watch grátis no Sofi Baby Tracker."
+description: "O que incluem os planos Grátis, Plus e Premium do Huckleberry, quanto custam e como ter previsões de sestas, widgets e app para Apple Watch grátis no Sofi Baby Tracker."
 ---
 
 # O Huckleberry vale a pena em 2027? Grátis, Plus ou Premium
 
-O Huckleberry Premium ($14.99 por mês) pode valer a pena se quer um plano de sono personalizado e um assistente de IA que responda às suas perguntas às 2 da manhã. O Huckleberry Plus ($11.99 por mês) é mais difícil de justificar, porque as suas principais funções são as previsões de sesta, os widgets e a app para Apple Watch, e o Sofi Baby Tracker tem as três de graça. Os widgets e a app para o Watch são para iPhone.
+O Huckleberry Premium ($14.99 por mês) pode valer a pena se quer um plano de sono personalizado e um assistente de IA que responda às suas perguntas às 2 da manhã. O Huckleberry Plus ($11.99 por mês) é mais difícil de justificar, porque as suas principais funcionalidades são as previsões de sestas, os widgets e a app para Apple Watch, e o Sofi Baby Tracker tem as três de graça. Os widgets e a app para o Watch são para iPhone.
 
 *Preços verificados na App Store dos EUA e em huckleberrycare.com em dezembro de 2026.*
 
@@ -14,25 +14,25 @@ O Huckleberry Premium ($14.99 por mês) pode valer a pena se quer um plano de so
 
 **Grátis.** Registo do sono, da alimentação e mais, relatórios que ajudam a perceber quando os padrões mudam e sincronização entre dispositivos quando os cuidadores iniciam sessão na mesma conta.
 
-**Plus, $11.99 por mês ou $68.99 por ano.** Previsões de sesta SweetSpot a partir dos 2 meses, widgets, atualizações em direto no ecrã de bloqueio, a app para Apple Watch, registo com IA, um criador de horários e aquilo a que o Huckleberry chama Insights e Enhanced Reports.
+**Plus, $11.99 por mês ou $68.99 por ano.** Previsões de sestas SweetSpot a partir dos 2 meses, widgets, atualizações em direto no ecrã de bloqueio, a app para Apple Watch, registo com IA, um criador de horários e aquilo a que o Huckleberry chama Insights e Enhanced Reports.
 
 **Premium, $14.99 por mês ou $119.99 por ano.** Tudo o que o Plus inclui, mais um plano de sono personalizado e respostas 24/7 do assistente de IA do Huckleberry, o Berry.
 
-O Huckleberry oferece duas semanas de acesso grátis às funções pagas. Fontes: [página na App Store](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078) e [preços do Huckleberry](https://huckleberrycare.com/pricing).
+O Huckleberry oferece duas semanas de acesso grátis às funcionalidades pagas. Fontes: [página na App Store](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078) e [preços do Huckleberry](https://huckleberrycare.com/pricing).
 
 ## Quando compensa o Premium
 
 Se o seu bebé está a dormir mal e quer um plano passo a passo feito para o seu filho, o Premium dá-lhe isso. O Sofi não faz planos de sono.
 
-## Que funções do Huckleberry Plus pode ter de graça?
+## Que funcionalidades do Huckleberry Plus pode ter de graça?
 
-A maioria. O Sofi Baby Tracker tem previsões da sesta e da hora de dormir, widgets para iPhone, uma Live Activity no ecrã de bloqueio, uma app para Apple Watch e um relatório para o pediatra, tudo grátis e sem anúncios. Não tem registo com IA nem criador de horários.
+A maioria. O Sofi Baby Tracker tem previsões de sestas e da hora de dormir, widgets para iPhone, uma Atividade em direto no ecrã de bloqueio, uma app para Apple Watch e um relatório para o pediatra, tudo grátis e sem anúncios. Não tem registo com IA nem criador de horários.
 
 | Huckleberry Plus | Sofi Baby Tracker (grátis) |
 | --- | --- |
-| Previsões de sesta SweetSpot | Previsões da sesta e da hora de dormir com base no sono recente do seu bebé, com lembretes de sesta |
+| Previsões de sestas SweetSpot | Previsões de sestas e da hora de dormir com base no sono recente do seu bebé, com lembretes de sesta |
 | Widgets | Widgets no ecrã principal e no ecrã de bloqueio do iPhone |
-| Atualizações em direto no ecrã de bloqueio | Uma Live Activity no ecrã de bloqueio e na Dynamic Island enquanto um temporizador está a contar |
+| Atualizações em direto no ecrã de bloqueio | Uma Atividade em direto no ecrã de bloqueio e na Dynamic Island enquanto um temporizador está a contar |
 | App para Apple Watch | App para Apple Watch para temporizadores e registo de fraldas |
 | Relatórios | Relatório em PDF para o pediatra com gráficos de crescimento da OMS, e exportação em CSV |
 
@@ -73,9 +73,9 @@ Para saber o que cobram o Nara, o Robin e o Napper, veja [Apps para bebé sem su
 
 ## Respostas rápidas
 
-**Qual é a diferença entre o Huckleberry Plus e o Premium?** O Plus acrescenta as previsões de sesta SweetSpot, os widgets e a app para Apple Watch. O Premium acrescenta um plano de sono personalizado e respostas 24/7 do assistente de IA do Huckleberry.
+**Qual é a diferença entre o Huckleberry Plus e o Premium?** O Plus acrescenta as previsões de sestas SweetSpot, os widgets e a app para Apple Watch. O Premium acrescenta um plano de sono personalizado e respostas 24/7 do assistente de IA do Huckleberry.
 
-**Há alguma app grátis com previsões de sesta como o SweetSpot?** Sim. O Sofi Baby Tracker prevê as sestas e a hora de dormir com base no sono do seu bebé, de graça e sem anúncios.
+**Há alguma app grátis com previsões de sestas como o SweetSpot?** Sim. O Sofi Baby Tracker prevê as sestas e a hora de dormir com base no sono do seu bebé, de graça e sem anúncios.
 
 *O Sofi não tem qualquer ligação ao Huckleberry.*
 

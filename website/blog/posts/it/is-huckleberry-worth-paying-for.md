@@ -6,7 +6,7 @@ description: "Cosa includono i piani Gratis, Plus e Premium di Huckleberry, quan
 
 # Huckleberry conviene nel 2027? Gratis, Plus o Premium
 
-Huckleberry Premium ($14.99 al mese) può valere la spesa se vuoi un piano del sonno personalizzato e un assistente con IA che risponda alle tue domande alle 2 di notte. Huckleberry Plus ($11.99 al mese) è più difficile da giustificare, perché le sue funzioni principali sono le previsioni dei pisolini, i widget e l'app per Apple Watch, e Sofi Baby Tracker le ha tutte e tre gratis. I widget e l'app per Watch sono per iPhone.
+Huckleberry Premium ($14.99 al mese) può valere la spesa se vuoi un piano del sonno personalizzato e un assistente con IA che risponda alle tue domande alle 2 di notte. Huckleberry Plus ($11.99 al mese) è più difficile da giustificare, perché le sue funzioni principali sono le previsioni dei pisolini, i widget e l'app per Apple Watch, e Sofi Baby Tracker le ha tutte e tre gratis. I widget e l'app per Apple Watch sono per iPhone.
 
 *Prezzi verificati sull'App Store statunitense e su huckleberrycare.com a dicembre 2026.*
 
@@ -26,13 +26,13 @@ Se il tuo bambino dorme male e vuoi un piano passo per passo pensato apposta per
 
 ## Quali funzioni di Huckleberry Plus puoi avere gratis?
 
-Quasi tutte. Sofi Baby Tracker ha previsioni del pisolino e dell'ora della nanna, widget per iPhone, una Live Activity nella schermata di blocco, un'app per Apple Watch e un rapporto per il pediatra, tutto gratis e senza pubblicità. Non ha la registrazione con IA né uno strumento per creare la routine.
+Quasi tutte. Sofi Baby Tracker ha previsioni dei pisolini e dell'ora della nanna, widget per iPhone, un'Attività in tempo reale nella schermata di blocco, un'app per Apple Watch e un rapporto per il pediatra, tutto gratis e senza pubblicità. Non ha la registrazione con IA né uno strumento per creare la routine.
 
 | Huckleberry Plus | Sofi Baby Tracker (gratis) |
 | --- | --- |
-| Previsioni dei pisolini SweetSpot | Previsioni del pisolino e dell'ora della nanna basate sul sonno recente del tuo bambino, con promemoria pisolino |
+| Previsioni dei pisolini SweetSpot | Previsioni dei pisolini e dell'ora della nanna basate sul sonno recente del tuo bambino, con promemoria pisolino |
 | Widget | Widget per la schermata Home e la schermata di blocco su iPhone |
-| Aggiornamenti in tempo reale sulla schermata di blocco | Una Live Activity nella schermata di blocco e nella Dynamic Island mentre un timer è in corso |
+| Aggiornamenti in tempo reale sulla schermata di blocco | Un'Attività in tempo reale nella schermata di blocco e nella Dynamic Island mentre un timer è in corso |
 | App per Apple Watch | App per Apple Watch per i timer e i pannolini |
 | Rapporti | Rapporto PDF per il pediatra con i grafici di crescita OMS, ed esportazione in CSV |
 
@@ -54,8 +54,8 @@ Non devi ricominciare da capo. Huckleberry ti permette di esportare la cronologi
 
 1. In Huckleberry, tocca l'icona del profilo del bambino nella barra dei menu.
 2. Scorri verso il basso e tocca **Export tracking data as CSV**.
-3. Tocca **Got it! Email it**. Huckleberry invia un link per il download all'indirizzo email del tuo account.
-4. Apri l'email sul telefono e salva il file. Il link vale 24 ore, e dopo puoi chiederne uno nuovo.
+3. Tocca **Got it! Email it**. Huckleberry invia un link per il download all'indirizzo e-mail del tuo account.
+4. Apri l'e-mail sul telefono e salva il file. Il link vale 24 ore, e dopo puoi chiederne uno nuovo.
 
 Ricevi un file per ogni bambino.
 
@@ -67,7 +67,7 @@ Ricevi un file per ogni bambino.
 4. Scegli **Huckleberry**, tocca **Scegli file CSV** e seleziona il file.
 5. Controlla l'anteprima e conferma.
 
-Da Huckleberry, Sofi importa sonno, poppate, solidi, pannolini, crescita, tiralatte, farmaci e tummy time.
+Da Huckleberry, Sofi importa sonno, poppate, cibi solidi, pannolini, crescita, tiralatte, farmaci e tummy time.
 
 Per sapere cosa fanno pagare Nara, Robin e Napper, leggi [App per neonati senza abbonamento](/blog/baby-tracker-apps-without-subscription)
 

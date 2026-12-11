@@ -1,7 +1,7 @@
 ---
 title: "Ist Nara Baby 2027 noch kostenlos? Preise und App-Wechsel"
 slug: /blog/is-nara-baby-still-free
-description: "Nara Baby ist nicht mehr kostenlos: Nach 7 Tagen Testphase kostet die App $9.99 im Monat oder $99.99 lebenslang. Was ohne Bezahlen passiert, wie du deine Nara-Daten exportierst und in Sofi Baby Tracker importierst, kostenlos und ohne Werbung."
+description: "Nara Baby ist nicht mehr kostenlos: Nach 7 Tagen Testphase kostet die App $9.99 im Monat oder einmalig $99.99. Was ohne Bezahlen passiert, wie du deine Nara-Daten exportierst und in Sofi Baby Tracker importierst, kostenlos und ohne Werbung."
 ---
 
 # Ist Nara Baby 2027 noch kostenlos?
@@ -25,7 +25,7 @@ Nara erstellt pro Kind eine CSV-Datei. Speichere sie dort, wo du sie auf dem Han
 ## Schritt 2: In Sofi importieren
 
 1. Installiere Sofi aus dem App Store oder von Google Play und lege dein Baby an.
-2. Erstelle in Sofi ein kostenloses Konto. Der importierte Verlauf wird in deinem Konto gespeichert und so mit deinem Partner oder deiner Partnerin synchronisiert.
+2. Erstelle in Sofi ein kostenloses Konto. Der importierte Verlauf wird in deinem Konto gespeichert und so mit deiner Partnerin oder deinem Partner synchronisiert.
 3. Öffne **Einstellungen** und dann **Aus anderer App importieren**.
 4. Wähle **Nara Baby**, tippe auf **CSV-Datei auswählen** und wähle die exportierte Datei aus.
 5. Prüfe die Vorschau, die zeigt, wie viele Einträge hinzukommen, und bestätige.
@@ -36,9 +36,9 @@ Sofi übernimmt Stillmahlzeiten, Flaschen, kombinierte Mahlzeiten aus Stillen un
 
 ## Was du vor dem Wechsel wissen solltest
 
-In Sofi ist alles kostenlos, auch die Schlafvorhersagen, die iPhone-Widgets und die Apple Watch App. Für Sync und Import brauchst du ein kostenloses Konto. Die Widgets und die Watch-App gibt es nur fürs iPhone. Auf Android bekommst du also die App selbst, aber ohne diese beiden Extras.
+In Sofi ist alles kostenlos, auch die Nickerchen-Vorhersagen, die iPhone-Widgets und die Apple Watch App. Für Sync und Import brauchst du ein kostenloses Konto. Die Widgets und die Watch-App gibt es nur fürs iPhone. Auf Android bekommst du also die App selbst, aber ohne diese beiden Extras.
 
-Wenn du vorher noch mehr Apps vergleichen möchtest: In [Nara Baby Alternative: die besten kostenlosen Apps 2027](/blog/best-free-nara-baby-alternatives) habe ich mir fünf angesehen.
+Wenn du vorher noch mehr Apps vergleichen möchtest: In [Alternative zu Nara Baby: die besten kostenlosen Apps 2027](/blog/best-free-nara-baby-alternatives) habe ich mir vier angesehen.
 
 ## Kurz beantwortet
 
