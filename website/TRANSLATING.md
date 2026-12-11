@@ -26,10 +26,14 @@ Locales and their folder names: `de`, `es` (Latin American Spanish), `es-ES` (Sp
 - `<html lang="en">`, the canonical link, `og:url` and the language menus (`<a href="#" hreflang="…">` with the language names). The build sets all of them for each language.
 - Link targets, in HTML and in Markdown (`[label](/blog/…)`). Translate only the label. The build sends internal links to the same language.
 - Blog front matter `slug`. It stays the English slug.
-- Brand and product names: Sofi Baby Tracker, Sofi, App Store, Google Play, Apple Watch, iPhone, Android, Live Activities, Huckleberry, SweetSpot, Nara Baby, Robin, Napper, Baby Tracker by Amila, Ko-fi.
+- Brand and product names: Sofi Baby Tracker, Sofi, App Store, Google Play, Apple Watch, iPhone, Android, Huckleberry, SweetSpot, Nara Baby, Robin, Napper, Baby Tracker by Amila, Ko-fi.
+- Apple features that iOS shows translated (Live Activities, widgets, Dynamic Island) use the name iOS and the app use in that language, for example "Actividades en Directo" in Spain.
+- Labels inside other apps (Huckleberry, Nara) stay in English in bold, because those apps show them in English.
 - Facts: prices stay as in English (US dollars), dates stay the same, "checked in December 2026" stays. Do not add or drop claims, features, numbers or caveats.
 
 ## Blog specifics
+
+- Headings keep the English anchor ids automatically, so in-page links such as `[below](#how-sofis-free-sleep-predictions-work)` stay as they are.
 
 - The FAQ section heading must be exactly the `quickAnswers` value from `blog/i18n/<locale>.json`, as `## <value>`. Each FAQ entry stays on one line: `**Question?** Answer`. The build turns these into FAQ structured data.
 - The store line (`**Get Sofi Baby Tracker free:** [App Store](…) · [Google Play](…)`) is removed by the build. Translate its label anyway and keep both links.
