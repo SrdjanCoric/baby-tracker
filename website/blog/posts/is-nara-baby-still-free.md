@@ -38,7 +38,7 @@ Sofi brings over your breastfeeds, bottle feeds, combo feeds, sleep, diapers, gr
 
 Everything in Sofi is free, including nap predictions, the iPhone widgets and the Apple Watch app. Sync and import need a free account. The widgets and the Watch app are iPhone only, so on Android you get the app itself without them.
 
-If you want to compare more options first, I looked at five in [Best free Nara Baby alternatives in 2027](/blog/best-free-nara-baby-alternatives).
+If you want to compare more options first, I looked at four in [Best free Nara Baby alternatives in 2027](/blog/best-free-nara-baby-alternatives).
 
 ## Quick answers
 
