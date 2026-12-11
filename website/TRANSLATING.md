@@ -16,7 +16,8 @@ Locales and their folder names: `de`, `es` (Latin American Spanish), `es-ES` (Sp
 
 - All visible text, including navigation, buttons, footer, the "Buy me a coffee" labels and table contents.
 - `<title>`, `meta name="description"`, `og:title`, `og:description`, `twitter:*` text.
-- The text attributes `alt`, `aria-label`, `title` and `placeholder`.
+- The text attributes `alt`, `aria-label`, `title`, `placeholder`, `data-label` (table column names that phones show) and `data-less` (the "Show less" label on the reviews page).
+- The subject and body of `mailto:` links (URL-encoded, after the `?`). Keep the email address.
 - Human-readable strings inside the JSON-LD blocks (`name`, `text`, `headline`, `description` and similar). Keep the JSON valid and its keys, URLs, numbers and `@type` values unchanged.
 - In blog posts: front matter `title` and `description`, headings, paragraphs, list items, table cells, link labels.
 

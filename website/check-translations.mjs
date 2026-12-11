@@ -8,13 +8,13 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const LOCALES = ["de", "es", "es-ES", "fr", "it", "nb", "pt-BR", "pt-PT", "sr"];
-const TEXT_ATTRIBUTES = new Set(["alt", "aria-label", "title", "content", "placeholder"]);
+const TEXT_ATTRIBUTES = new Set(["alt", "aria-label", "title", "content", "placeholder", "data-label", "data-less"]);
 
 // Tags with their attributes; text attributes keep only their name.
 function tags(html) {
   const body = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "<script ld>");
   return [...body.matchAll(/<[^!>][^>]*>/g)].map(([tag]) =>
-    tag.replace(/\s([a-zA-Z-:]+)="([^"]*)"/g, (_, name, value) => (TEXT_ATTRIBUTES.has(name) ? ` ${name}` : ` ${name}="${value}"`)).replace(/\s+/g, " "));
+    tag.replace(/\s([a-zA-Z-:]+)="([^"]*)"/g, (_, name, value) => (TEXT_ATTRIBUTES.has(name) ? ` ${name}` : name === "href" && value.startsWith("mailto:") ? ` href="${value.split("?")[0]}"` : ` ${name}="${value}"`)).replace(/\s+/g, " "));
 }
 
 // The structured data must stay valid JSON with the same shape.
