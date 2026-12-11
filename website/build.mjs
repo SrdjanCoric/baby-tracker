@@ -31,7 +31,7 @@ const STATIC_FILES = [
   "_headers", "_redirects", "robots.txt", "llms.txt", "og-image.jpg",
   "favicon.ico", "icon-48.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "screenshot-dashboard.jpg", "screenshot-feeding.jpg", "screenshot-feeding.webp",
-  "screenshot-sleep.jpg", "screenshot-sleep.webp", "screenshot-stats.jpg", "screenshot-stats.webp",
+  "screenshot-sleep.jpg", "screenshot-sleep.webp", "screenshot-stats.jpg", "screenshot-stats.webp", "srdjan-and-sofija.jpg",
   // IndexNow key: Bing and other IndexNow engines fetch it to confirm a URL submission is ours.
   "70a6796b1fcb7d2033448d0fccb10c1d.txt",
 ];
