@@ -38,7 +38,7 @@ O Sofi traz suas amamentações, mamadeiras, mamadas mistas, sono, fraldas, medi
 
 Tudo no Sofi é grátis, incluindo as previsões de soneca, os widgets do iPhone e o app para Apple Watch. Sincronização e importação precisam de uma conta grátis. Os widgets e o app do Watch são só para iPhone, então no Android você tem o app em si, sem eles.
 
-Se quiser comparar mais opções antes, analisei cinco em [Melhores alternativas grátis ao Nara Baby em 2027](/blog/best-free-nara-baby-alternatives).
+Se quiser comparar mais opções antes, analisei quatro em [Melhores alternativas grátis ao Nara Baby em 2027](/blog/best-free-nara-baby-alternatives).
 
 ## Respostas rápidas
 

@@ -16,18 +16,18 @@ De fleste babyapper er gratis å laste ned, men funksjonene de fleste foreldre e
 
 - **Helt gratis.** Alle funksjonene er med, uten reklame. Slik fungerer Sofi Baby Tracker.
 - **Gratis med reklame.** Du betaler ikke, men du ser reklame mens du logger. Slik fungerer Baby Tracker by Nighp, med et betalt abonnement som fjerner reklamen.
-- **Gratis grunnversjon.** Grunnleggende logging er gratis, mens funksjoner som søvnprognoser krever et betalt abonnement. Slik fungerer Huckleberry, Robin Baby og Napper.
+- **Freemium.** Grunnleggende logging er gratis, mens funksjoner som søvnprognoser krever et betalt abonnement. Slik fungerer Huckleberry, Robin Baby og Napper.
 - **Gratis prøveperiode, deretter betalt.** Alt fungerer i noen dager, så må du betale for å fortsette å logge. Slik fungerer Nara Baby: etter 7 dager kan du se og eksportere dataene dine, men ikke legge til nye registreringer.
-- **Engangskjøp.** Du betaler én gang og beholder appen. Nara selger tilgang for livstid for $99.99, og Baby Tracker selger et engangskjøp som fjerner reklamen.
+- **Engangskjøp.** Du betaler én gang og beholder appen. Nara selger livstidstilgang for $99.99, og Baby Tracker selger et engangskjøp som fjerner reklamen.
 
 | App | Slik tar den betalt | Billigste betalte alternativ |
 | --- | --- | --- |
 | Sofi Baby Tracker | Helt gratis | Ingen, ingenting å betale for |
 | Baby Tracker (Nighp) | Gratis med reklame | Fjern reklame, $4.99 én gang; Plus, $49.99/år |
-| Huckleberry | Gratis grunnversjon | Plus, $68.99/år |
-| Robin Baby | Gratis grunnversjon | $59.99/år |
-| Napper | Gratis grunnversjon | Unlimited, $69.99/år |
-| Nara Baby | Gratis prøveperiode, deretter betalt | $9.99/mnd. eller $99.99 for livstid |
+| Huckleberry | Freemium | Plus, $68.99/år |
+| Robin Baby | Freemium | $59.99/år |
+| Napper | Freemium | Unlimited, $69.99/år |
+| Nara Baby | Gratis prøveperiode, deretter betalt | $9.99/md. eller $99.99 for livstidstilgang |
 
 ## Huckleberry
 
@@ -37,11 +37,11 @@ Sofi har søvnprognoser, widgeter, en Apple Watch-app og en rapport til helsesta
 
 ## Nara Baby
 
-Nara Baby har en gratis prøveperiode på 7 dager og koster deretter $9.99 i måneden eller $99.99 for livstid ([Naras vanlige spørsmål](https://nara.com/pages/nara-baby-app-faqs)). Uten å betale kan du se og eksportere dataene dine, men du kan ikke legge til nye registreringer. Hvis du forlater Nara, kan Sofi importere historikken din, og fremgangsmåten står i [Er Nara Baby fortsatt gratis?](/blog/is-nara-baby-still-free)
+Nara Baby har en gratis prøveperiode på 7 dager og koster deretter $9.99 i måneden eller $99.99 for livstidstilgang ([Naras vanlige spørsmål](https://nara.com/pages/nara-baby-app-faqs)). Uten å betale kan du se og eksportere dataene dine, men du kan ikke legge til nye registreringer. Hvis du forlater Nara, kan Sofi importere historikken din, og fremgangsmåten står i [Er Nara Baby fortsatt gratis?](/blog/is-nara-baby-still-free)
 
 ## Robin Baby
 
-Det betalte abonnementet i Robin koster $9.99 i måneden eller $59.99 i året i [App Store](https://apps.apple.com/app/id6762530883). Det gir deg Apple Watch-appen, legesammendraget og plass til flere enn tre omsorgspersoner. For kontoer opprettet etter 20. august 2026 er også søvnprognoser, widgeter og en Live Activity som viser siste måltid, en del av abonnementet ([Robin](https://www.robinbaby.com)).
+Det betalte abonnementet i Robin koster $9.99 i måneden eller $59.99 i året i [App Store](https://apps.apple.com/app/id6762530883). Det gir deg Apple Watch-appen, legesammendraget og plass til flere enn tre omsorgspersoner. For kontoer opprettet etter 20. august 2026 er også søvnprognoser, widgeter og en direkteaktivitet som viser siste måltid, en del av abonnementet ([Robin](https://www.robinbaby.com)).
 
 Sofi har sin egen gratisversjon av alt dette. Du finner en liste funksjon for funksjon i [Robin Baby Pro-funksjonene du får gratis i Sofi](/blog/robin-baby-pro-free-alternative).
 
@@ -54,7 +54,7 @@ Napper er en søvnapp. Gratisversjonen logger søvn og gir deg en dagsplan for s
 - Prognoser for lur og leggetid basert på babyens egen søvn den siste tiden
 - Lurpåminnelser
 - Widgeter for Hjem-skjermen og låst skjerm på iPhone
-- En Live Activity på låst skjerm og i Dynamic Island mens en tidtaker går
+- En direkteaktivitet på låst skjerm og i Dynamic Island mens en tidtaker går
 - En Apple Watch-app for tidtakere og bleielogging
 - En PDF-rapport til helsestasjonen, med WHOs vekstkurver
 - CSV-eksport av dataene dine

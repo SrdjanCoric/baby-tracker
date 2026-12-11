@@ -22,7 +22,7 @@ Su iPhone, Sofi ha widget per la schermata Home e la schermata di blocco. Di not
 
 ## Ultima poppata sulla schermata di blocco
 
-Il piano a pagamento di Robin include una Live Activity che mostra l'ultima poppata. In Sofi, il widget della schermata di blocco mostra gratis quando il bambino ha mangiato l'ultima volta, così puoi controllarlo alle 3 di notte senza sbloccare il telefono.
+Il piano a pagamento di Robin include un'Attività in tempo reale che mostra l'ultima poppata. In Sofi, il widget della schermata di blocco mostra gratis quando il bambino ha mangiato l'ultima volta, così puoi controllarlo alle 3 di notte senza sbloccare il telefono.
 
 ## Apple Watch
 

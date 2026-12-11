@@ -22,7 +22,7 @@ På iPhone har Sofi widgeter for Hjem-skjermen og låst skjerm. Om natten kan du
 
 ## Siste måltid på låst skjerm
 
-Robins betalte abonnement har en Live Activity som viser siste måltid. I Sofi viser widgeten på låst skjerm når babyen sist spiste, helt gratis, så du kan sjekke det klokka tre om natten uten å låse opp telefonen.
+Robins betalte abonnement har en direkteaktivitet som viser siste måltid. I Sofi viser widgeten på låst skjerm når babyen sist spiste, helt gratis, så du kan sjekke det klokka tre om natten uten å låse opp telefonen.
 
 ## Apple Watch
 
@@ -30,7 +30,7 @@ Med Apple Watch-appen kan du starte og stoppe tidtakere og logge bleieskift, og 
 
 ## Rapport til legen
 
-Sofi lager en PDF-rapport med mating, søvn, bleier, pumping, vekst og mageleie for de datoene du velger, og du kan ta med WHOs vekstkurver hvis du vil. Den er grei å ha når helsesykepleieren eller legen spør hvor mange våte bleier babyen har om dagen, eller hvordan måltidene har endret seg siden forrige kontroll.
+Sofi lager en PDF-rapport med måltider, søvn, bleier, pumping, vekst og mageleie for de datoene du velger, og du kan ta med WHOs vekstkurver hvis du vil. Den er grei å ha når helsesykepleieren eller legen spør hvor mange våte bleier babyen har om dagen, eller hvordan måltidene har endret seg siden forrige kontroll.
 
 ## Flere enn tre omsorgspersoner
 

@@ -22,7 +22,7 @@ Auf dem iPhone hat Sofi Widgets für den Home-Bildschirm und den Sperrbildschirm
 
 ## Letzte Fütterung auf dem Sperrbildschirm
 
-Robins Bezahl-Abo enthält eine Live Activity, die die letzte Fütterung anzeigt. In Sofi zeigt das Sperrbildschirm-Widget kostenlos an, wann dein Baby zuletzt getrunken hat. So kannst du um 3 Uhr nachts nachsehen, ohne dein Handy zu entsperren.
+Robins Bezahl-Abo enthält eine Live-Aktivität, die die letzte Fütterung anzeigt. In Sofi zeigt das Sperrbildschirm-Widget kostenlos an, wann dein Baby zuletzt getrunken hat. So kannst du um 3 Uhr nachts nachsehen, ohne dein Handy zu entsperren.
 
 ## Apple Watch
 
@@ -30,11 +30,11 @@ Mit der Apple Watch App kannst du Timer starten und stoppen und Windeln erfassen
 
 ## Bericht für den Kinderarzt
 
-Sofi erstellt einen PDF-Bericht zu Füttern, Schlaf, Windeln, Abpumpen, Wachstum und Bauchlage, für jeden Zeitraum, den du auswählst, auf Wunsch mit WHO-Wachstumskurven. Das hilft, wenn die Kinderärztin fragt, wie viele nasse Windeln dein Baby am Tag hat oder wie sich die Mahlzeiten seit der letzten Untersuchung verändert haben.
+Sofi erstellt einen PDF-Bericht zu Füttern, Schlaf, Windeln, Abpumpen, Wachstum und Bauchlage, für jeden Zeitraum, den du auswählst, auf Wunsch mit WHO-Wachstumskurven. Das hilft, wenn der Kinderarzt oder die Kinderärztin fragt, wie viele nasse Windeln dein Baby am Tag hat oder wie sich die Mahlzeiten seit der letzten Untersuchung verändert haben.
 
 ## Mehr als drei Betreuungspersonen
 
-Im kostenlosen Tarif von Robin können drei Personen ein Baby gemeinsam verwalten, dich eingeschlossen. Bei Sofi gibt es keine Grenze: Dein Partner oder deine Partnerin, die Großeltern und die Nanny können alle mit kostenlosen Konten Einträge machen.
+Im kostenlosen Tarif von Robin können drei Personen ein Baby gemeinsam verwalten, dich eingeschlossen. Bei Sofi gibt es kein Limit: Deine Partnerin oder dein Partner, die Großeltern und die Nanny können alle mit kostenlosen Konten Einträge machen.
 
 Sofi hat keinen Bezahltarif, es gibt also nichts, worauf du upgraden müsstest. Wie Sofi im Vergleich zu Huckleberry, Nara und Napper abschneidet, liest du in [Baby-Tracker-Apps ohne Abo](/blog/baby-tracker-apps-without-subscription).
 

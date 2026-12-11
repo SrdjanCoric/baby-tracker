@@ -1,12 +1,12 @@
 ---
 title: "Melhores apps grátis para o sono do bebé em 2027"
 slug: /blog/best-free-baby-sleep-tracker-apps
-description: "Que apps de sono para bebé dão previsões de sesta grátis em 2027 e quais cobram por elas. Sofi, Huckleberry, Baby Tracker, Robin, Babylog e Napper comparados."
+description: "Que apps de sono para bebé dão previsões de sestas grátis em 2027 e quais cobram por elas. Sofi, Huckleberry, Baby Tracker, Robin, Babylog e Napper comparados."
 ---
 
 # Melhores apps grátis para o sono do bebé em 2027
 
-A melhor app grátis para o sono do bebé resume-se a uma pergunta: as previsões de sesta são grátis? No Sofi Baby Tracker são. No Huckleberry, no Baby Tracker, no Robin e no Babylog fazem parte de um plano pago, e a versão grátis do Napper só lhe dá um horário baseado na idade. Registar o sono em si é grátis nas seis.
+A melhor app grátis para o sono do bebé resume-se a uma pergunta: as previsões de sestas são grátis? No Sofi Baby Tracker são. No Huckleberry, no Baby Tracker, no Robin e no Babylog fazem parte de um plano pago, e a versão grátis do Napper só lhe dá um horário baseado na idade. Registar o sono em si é grátis nas seis.
 
 *Preços verificados na App Store dos EUA e no site de cada app em dezembro de 2026.*
 
@@ -26,7 +26,7 @@ O Baby Tracker regista o sono de graça e mostra anúncios. As sugestões «What
 
 ## 4. Robin Baby
 
-O Robin regista o sono de graça e sem anúncios. Nas contas criadas depois de 20 de agosto de 2026, as previsões de sesta, um horário para o dia inteiro e as sugestões de hora de dormir fazem parte do plano pago do Robin, a $9.99 por mês ou $59.99 por ano. ([App Store](https://apps.apple.com/app/id6762530883), [Robin](https://www.robinbaby.com))
+O Robin regista o sono de graça e sem anúncios. Nas contas criadas depois de 20 de agosto de 2026, as previsões de sestas, um horário para o dia inteiro e as sugestões de hora de dormir fazem parte do plano pago do Robin, a $9.99 por mês ou $59.99 por ano. ([App Store](https://apps.apple.com/app/id6762530883), [Robin](https://www.robinbaby.com))
 
 ## 5. Babylog
 
@@ -38,7 +38,7 @@ O Napper foi feito a pensar no sono. A versão grátis regista o sono e dá-lhe 
 
 ## Que apps preveem as sestas de graça?
 
-| App | Registo de sono grátis | Previsões de sesta grátis | Plano pago |
+| App | Registo de sono grátis | Previsões de sestas grátis | Plano pago |
 | --- | --- | --- | --- |
 | Sofi Baby Tracker | Sim | Sim, personalizadas | Nenhum |
 | Huckleberry | Sim | Não | Plus, $11.99/mês ou $68.99/ano |
@@ -55,7 +55,7 @@ Se importar o seu histórico do Huckleberry ou do Nara, ele conta desde o primei
 
 ## Respostas rápidas
 
-**Que app de sono para bebé tem previsões de sesta grátis?** O Sofi Baby Tracker prevê as sestas e a hora de dormir de graça, com base no sono do seu bebé. O Huckleberry, o Baby Tracker, o Robin e o Babylog cobram pelas previsões de sesta.
+**Que app de sono para bebé tem previsões de sestas grátis?** O Sofi Baby Tracker prevê as sestas e a hora de dormir de graça, com base no sono do seu bebé. O Huckleberry, o Baby Tracker, o Robin e o Babylog cobram pelas previsões de sestas.
 
 **O SweetSpot do Huckleberry é grátis?** Não. O SweetSpot faz parte do Huckleberry Plus, a $11.99 por mês ou $68.99 por ano.
 

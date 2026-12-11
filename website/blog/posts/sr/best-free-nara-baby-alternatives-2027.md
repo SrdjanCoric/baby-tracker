@@ -12,7 +12,7 @@ Posle besplatnog probnog perioda od 7 dana, Nara Baby košta $9.99 mesečno ili 
 
 ## 1. Sofi Baby Tracker
 
-Sofi Baby Tracker je potpuno besplatna: nema reklama, nema pretplate i nema plaćenih funkcija. To uključuje i predviđanja dremki i vremena za spavanje na osnovu spavanja vaše bebe, koja ostale aplikacije sa ovog spiska naplaćuju. Radi na iPhone-u, Androidu i satu Apple Watch, a uz besplatan nalog i vaš partner može da beleži.
+Sofi Baby Tracker je potpuno besplatna: nema reklama, nema pretplate i nema plaćenih funkcija. To uključuje i predviđanja dremki i vremena za spavanje na osnovu spavanja vaše bebe, koja ostale aplikacije sa ovog spiska naplaćuju. Radi na iPhone-u, Androidu i Apple Watch-u, a uz besplatan nalog i vaš partner može da beleži.
 
 Sofi uvozi CSV datoteku koju Nara izvozi, uključujući dojenja, flašice, kombinovana hranjenja, spavanje, pelene, rast i izmlazanje, pa ne počinjete od nule. Koraci su u tekstu [Da li je Nara Baby i dalje besplatna?](/blog/is-nara-baby-still-free)
 
@@ -20,13 +20,13 @@ Sofi uvozi CSV datoteku koju Nara izvozi, uključujući dojenja, flašice, kombi
 
 Besplatni paket aplikacije Huckleberry beleži spavanje, hranjenje i još mnogo toga, uz izveštaje, a negovatelji dele podatke tako što se prijave na isti nalog. Za predviđanja dremki (Huckleberry ih zove SweetSpot), vidžete i aplikaciju za Apple Watch potreban je Plus, koji u [App Store-u](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078) košta $11.99 mesečno ili $68.99 godišnje. Huckleberry takođe može da [uveze podatke iz aplikacije Nara](https://huckleberrycare.com/import/nara).
 
-Ova opcija ima smisla ako mislite da će vam kasnije trebati plaćeni saveti za spavanje iz aplikacije Huckleberry.
+Ova opcija ima smisla ako mislite da će vam kasnije trebati plaćeno savetovanje o spavanju u aplikaciji Huckleberry.
 
 ## 3. Baby Tracker by Nighp
 
 Beleženje hranjenja, spavanja i pelena u aplikaciji Baby Tracker je besplatno i sinhronizuje se na uređajima cele porodice, ali besplatna verzija prikazuje reklame. Plus, za $5.99 mesečno ili $49.99 godišnje u [App Store-u](https://apps.apple.com/us/app/id779656557), uklanja reklame i dodaje funkciju „What's Next” (šta sledi) za spavanje, hranjenje i pelene. Ako vam smetaju samo reklame, možete jednom da platite $4.99 da biste ih uklonili.
 
-Na tržištu je godinama i u App Store-u ima ocenu 4,8 od preko 230.000 ocena.
+Na tržištu je godinama i u App Store-u ima ocenu 4,8 na osnovu više od 230.000 ocena.
 
 ## 4. Robin Baby (besplatni paket)
 

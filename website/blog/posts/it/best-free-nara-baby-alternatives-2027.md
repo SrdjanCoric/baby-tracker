@@ -12,7 +12,7 @@ Dopo una prova gratuita di 7 giorni, Nara Baby costa $9.99 al mese o $99.99 a vi
 
 ## 1. Sofi Baby Tracker
 
-Sofi Baby Tracker è gratis in tutto: niente pubblicità, niente abbonamento e nessuna funzione a pagamento. Sono incluse anche le previsioni del pisolino e dell'ora della nanna basate sul sonno del tuo bambino, che le altre app di questo elenco fanno pagare. Funziona su iPhone, Android e Apple Watch, e anche il tuo partner può registrare con un account gratuito.
+Sofi Baby Tracker è gratis in tutto: niente pubblicità, niente abbonamento e nessuna funzione a pagamento. Sono incluse anche le previsioni dei pisolini e dell'ora della nanna basate sul sonno del tuo bambino, che le altre app di questo elenco fanno pagare. Funziona su iPhone, Android e Apple Watch, e anche il tuo partner può registrare con un account gratuito.
 
 Sofi importa il file CSV esportato da Nara, con allattamenti al seno, biberon, poppate miste, sonno, pannolini, crescita e tiralatte, così non riparti da zero. Trovi i passaggi in [Nara Baby è ancora gratis?](/blog/is-nara-baby-still-free)
 
@@ -24,7 +24,7 @@ Il piano gratuito di Huckleberry registra sonno, poppate e altro, con i rapporti
 
 ## 3. Baby Tracker di Nighp
 
-In Baby Tracker registrare poppate, sonno e pannolini è gratis, e i dati si sincronizzano tra i dispositivi della famiglia, ma la versione gratuita mostra pubblicità. Plus, a $5.99 al mese o $49.99 all'anno sull'[App Store](https://apps.apple.com/us/app/id779656557), toglie le pubblicità e aggiunge i suggerimenti «What's Next» per sonno, poppate e pannolini. Se ti danno fastidio solo le pubblicità, puoi pagare $4.99 una volta sola per toglierle.
+In Baby Tracker registrare poppate, sonno e pannolini è gratis, e i dati si sincronizzano tra i dispositivi della famiglia, ma la versione gratuita mostra pubblicità. Plus, a $5.99 al mese o $49.99 all'anno sull'[App Store](https://apps.apple.com/us/app/id779656557), toglie la pubblicità e aggiunge i suggerimenti «What's Next» per sonno, poppate e pannolini. Se ti dà fastidio solo la pubblicità, puoi pagare $4.99 una volta sola per toglierla.
 
 Esiste da anni e ha un punteggio di 4,8 su oltre 230.000 valutazioni nell'App Store.
 

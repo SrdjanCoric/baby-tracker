@@ -1,7 +1,7 @@
 ---
 title: "O Nara Baby ainda é grátis em 2027? Preços e como mudar"
 slug: /blog/is-nara-baby-still-free
-description: "O Nara Baby já não é grátis: após 7 dias grátis custa $9.99 por mês ou $99.99 vitalício. O que acontece se não pagar, como exportar os dados do Nara e como importá-los para o Sofi Baby Tracker, grátis e sem anúncios."
+description: "O Nara Baby já não é grátis: depois de 7 dias de experiência grátis, custa $9.99 por mês ou $99.99 pelo acesso vitalício. O que acontece se não pagar, como exportar os dados do Nara e como importá-los para o Sofi Baby Tracker, que é grátis e sem anúncios."
 ---
 
 # O Nara Baby ainda é grátis em 2027?
@@ -36,9 +36,9 @@ O Sofi traz a amamentação, os biberões, a alimentação mista, o sono, as fra
 
 ## O que deve saber antes de mudar
 
-Tudo no Sofi é grátis, incluindo as previsões de sesta, os widgets do iPhone e a app para Apple Watch. A sincronização e a importação precisam de uma conta grátis. Os widgets e a app para o Watch são só para iPhone, por isso no Android tem a app em si, sem eles.
+Tudo no Sofi é grátis, incluindo as previsões de sestas, os widgets do iPhone e a app para Apple Watch. A sincronização e a importação precisam de uma conta grátis. Os widgets e a app para o Watch são só para iPhone, por isso no Android tem a app em si, sem eles.
 
-Se quiser comparar mais opções primeiro, analisei cinco em [Melhores alternativas grátis ao Nara Baby em 2027](/blog/best-free-nara-baby-alternatives).
+Se quiser comparar mais opções primeiro, analisei quatro em [Melhores alternativas grátis ao Nara Baby em 2027](/blog/best-free-nara-baby-alternatives).
 
 ## Respostas rápidas
 

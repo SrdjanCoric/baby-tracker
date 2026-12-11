@@ -22,7 +22,7 @@ Huckleberry ha un punteggio di 4,9 su circa 80.000 valutazioni nell'App Store. I
 
 ## 3. Baby Tracker di Nighp
 
-Baby Tracker registra il sonno gratis e mostra pubblicità. I suoi suggerimenti «What's Next» per sonno, poppate e pannolini fanno parte di Plus, a $5.99 al mese o $49.99 all'anno, che toglie anche le pubblicità. ([App Store](https://apps.apple.com/us/app/id779656557))
+Baby Tracker registra il sonno gratis e mostra pubblicità. I suoi suggerimenti «What's Next» per sonno, poppate e pannolini fanno parte di Plus, a $5.99 al mese o $49.99 all'anno, che toglie anche la pubblicità. ([App Store](https://apps.apple.com/us/app/id779656557))
 
 ## 4. Robin Baby
 

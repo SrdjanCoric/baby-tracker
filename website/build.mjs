@@ -239,6 +239,7 @@ function blogLayout(locale) {
     nav: take("</head>", '  <main id="main">').replace(' aria-current="page"', ""),
     stores: take('<div class="hero-stores">', '<p class="hero-available">'),
     footer: take("  </main>"),
+    breadcrumbLabel: html.match(/<nav class="breadcrumbs" aria-label="([^"]*)"/)?.[1] ?? "Breadcrumb",
   };
 }
 
@@ -316,7 +317,7 @@ function blogPostPage(post, layout, s, locale, englishPost) {
   const html = `${blogHead(layout, { title: post.title, description: post.description, path, type: "article", jsonLd })}${layout.nav}  <main id="main">
     <header class="page-hero">
       <div class="container">
-        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">${esc(s.home)}</a></li><li><a href="/blog/">${esc(s.guides)}</a></li><li aria-current="page">${mdInline(h1)}</li></ol></nav>
+        <nav class="breadcrumbs" aria-label="${esc(layout.breadcrumbLabel)}"><ol><li><a href="index.html">${esc(s.home)}</a></li><li><a href="/blog/">${esc(s.guides)}</a></li><li aria-current="page">${mdInline(h1)}</li></ol></nav>
         <h1>${mdInline(h1)}</h1>
         <div class="answer">${mdBlocks(intro, idFor)}</div>
       </div>
@@ -356,7 +357,7 @@ function blogIndexPage(posts, layout, s) {
   return `${blogHead(layout, { title: s.indexTitle, description: s.indexDescription, path, type: "website", jsonLd })}${layout.nav}  <main id="main">
     <header class="page-hero">
       <div class="container">
-        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">${esc(s.home)}</a></li><li aria-current="page">${esc(s.guides)}</li></ol></nav>
+        <nav class="breadcrumbs" aria-label="${esc(layout.breadcrumbLabel)}"><ol><li><a href="index.html">${esc(s.home)}</a></li><li aria-current="page">${esc(s.guides)}</li></ol></nav>
         <h1>${esc(s.indexH1)}</h1>
         <p class="answer">${esc(s.indexAnswer)}</p>
       </div>

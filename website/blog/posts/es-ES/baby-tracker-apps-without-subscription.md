@@ -41,7 +41,7 @@ Nara Baby tiene una prueba gratis de 7 días y después cuesta $9.99 al mes o $9
 
 ## Robin Baby
 
-El plan de pago de Robin cuesta $9.99 al mes o $59.99 al año en el [App Store](https://apps.apple.com/app/id6762530883). Incluye la app para Apple Watch, el resumen para el médico y sitio para más de tres cuidadores. En las cuentas creadas después del 20 de agosto de 2026, el plan también incluye la predicción de sueño, los widgets y una Live Activity con la última toma ([Robin](https://www.robinbaby.com)).
+El plan de pago de Robin cuesta $9.99 al mes o $59.99 al año en el [App Store](https://apps.apple.com/app/id6762530883). Incluye la app para Apple Watch, el resumen para el médico y sitio para más de tres cuidadores. En las cuentas creadas después del 20 de agosto de 2026, el plan también incluye la predicción de sueño, los widgets y una Actividad en Directo con la última toma ([Robin](https://www.robinbaby.com)).
 
 Sofi tiene su propia versión gratis de todo ello. Tienes la lista función por función en [Funciones de Robin Baby Pro que tienes gratis en Sofi](/blog/robin-baby-pro-free-alternative).
 
@@ -54,7 +54,7 @@ Napper es una app de sueño. Su versión gratis registra el sueño y te da un ho
 - Predicción de siestas y de hora de dormir según el sueño reciente de tu propio bebé
 - Recordatorios de siesta
 - Widgets en la pantalla de inicio y en la pantalla de bloqueo del iPhone
-- Una Live Activity en la pantalla de bloqueo y en la Dynamic Island mientras hay un temporizador en marcha
+- Una Actividad en Directo en la pantalla de bloqueo y en la Dynamic Island mientras hay un temporizador en marcha
 - Una app para Apple Watch con temporizadores y registro de pañales
 - Un informe en PDF para el pediatra, con gráficos de crecimiento de la OMS
 - Exportación de tus datos en CSV

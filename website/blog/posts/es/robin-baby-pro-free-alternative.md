@@ -22,7 +22,7 @@ En iPhone, Sofi tiene widgets de pantalla de inicio y de pantalla de bloqueo. En
 
 ## Última toma en la pantalla de bloqueo
 
-El plan de pago de Robin incluye una Live Activity que muestra la última toma. En Sofi, el widget de pantalla de bloqueo muestra cuándo comió tu bebé por última vez, gratis, así que puedes revisarlo a las 3 a. m. sin desbloquear tu celular.
+El plan de pago de Robin incluye una Actividad en vivo que muestra la última toma. En Sofi, el widget de pantalla de bloqueo muestra cuándo comió tu bebé por última vez, gratis, así que puedes revisarlo a las 3 a. m. sin desbloquear tu celular.
 
 ## Apple Watch
 

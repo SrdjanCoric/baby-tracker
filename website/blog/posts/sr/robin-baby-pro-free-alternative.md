@@ -1,7 +1,7 @@
 ---
 title: "Funkcije paketa Robin Baby Pro koje su besplatne u aplikaciji Sofi"
 slug: /blog/robin-baby-pro-free-alternative
-description: "Plaćeni paket aplikacije Robin Baby košta $9.99 mesečno ili $59.99 godišnje. Predviđanja spavanja, vidžeti, Apple Watch, izveštaj za lekara i neograničen broj negovatelja besplatni su u aplikaciji Sofi Baby Tracker."
+description: "Plaćeni paket aplikacije Robin Baby košta $9.99 mesečno ili $59.99 godišnje. Predviđanja spavanja, vidžeti, Apple Watch, izveštaj za lekara i neograničen broj negovatelja besplatni su uz Sofi Baby Tracker."
 ---
 
 # Funkcije paketa Robin Baby Pro koje su besplatne u aplikaciji Sofi

@@ -18,15 +18,15 @@ Sofi prédit la prochaine sieste et l'heure du coucher de votre bébé à partir
 
 ## Widgets
 
-Sur iPhone, Sofi propose des widgets pour l'écran d'accueil et l'écran de verrouillage. La nuit, vous voyez quand votre bébé a mangé ou dormi pour la dernière fois sans ouvrir l'appli, et un appui vous amène directement à l'enregistrement d'un repas, d'une couche ou d'un sommeil.
+Sur iPhone, Sofi propose des widgets pour l'écran d'accueil et l'écran de verrouillage. La nuit, vous voyez quand votre bébé a mangé ou dormi pour la dernière fois sans ouvrir l'application, et un appui vous amène directement à l'enregistrement d'un repas, d'une couche ou d'un sommeil.
 
 ## Le dernier repas sur l'écran de verrouillage
 
-La formule payante de Robin comprend une Live Activity qui affiche le dernier repas. Dans Sofi, le widget de l'écran de verrouillage montre quand votre bébé a mangé pour la dernière fois, gratuitement : vous pouvez vérifier à 3 h du matin sans déverrouiller votre téléphone.
+La formule payante de Robin comprend une Activité en direct qui affiche le dernier repas. Dans Sofi, le widget de l'écran de verrouillage montre quand votre bébé a mangé pour la dernière fois, gratuitement : vous pouvez vérifier à 3 h du matin sans déverrouiller votre téléphone.
 
 ## Apple Watch
 
-L'appli Apple Watch vous permet de lancer et d'arrêter les minuteurs et de noter les couches, qui apparaissent ensuite sur votre téléphone. Pratique quand vous avez le bébé dans les bras et que votre téléphone est à l'autre bout de la pièce.
+L'application Apple Watch vous permet de lancer et d'arrêter les chronomètres et de noter les couches, qui apparaissent ensuite sur votre téléphone. Pratique quand vous avez le bébé dans les bras et que votre téléphone est à l'autre bout de la pièce.
 
 ## Rapport pour le médecin
 
@@ -36,13 +36,13 @@ Sofi crée un rapport PDF sur les repas, le sommeil, les couches, le tire-lait, 
 
 La formule gratuite de Robin permet à trois personnes de partager un bébé, vous compris. Sofi n'a pas de limite : votre partenaire, les grands-parents et la nounou peuvent tous noter avec des comptes gratuits.
 
-Sofi n'a pas de formule payante, il n'y a donc rien à débloquer. Vous pouvez voir comment elle se compare à Huckleberry, Nara et Napper dans [Applis de suivi bébé sans abonnement](/blog/baby-tracker-apps-without-subscription).
+Sofi n'a pas de formule payante, il n'y a donc rien à débloquer. Vous pouvez voir comment elle se compare à Huckleberry, Nara et Napper dans [Applications de suivi bébé sans abonnement](/blog/baby-tracker-apps-without-subscription).
 
 ## Réponses rapides
 
 **Combien coûte Robin Baby Pro ?** $9.99 par mois ou $59.99 par an sur l'App Store américain, avec un essai gratuit de 7 jours.
 
-**Existe-t-il une alternative gratuite à Robin Baby Pro ?** Sofi Baby Tracker propose gratuitement des prédictions de sommeil, des widgets iPhone, une appli Apple Watch, un rapport PDF pour le médecin et des aidants illimités, sans pub.
+**Existe-t-il une alternative gratuite à Robin Baby Pro ?** Sofi Baby Tracker propose gratuitement des prédictions de sommeil, des widgets iPhone, une application Apple Watch, un rapport PDF pour le médecin et des aidants illimités, sans pub.
 
 *Sofi n'est pas affiliée à Robin Baby.*
 

@@ -1,12 +1,12 @@
 ---
-title: "Robin Baby Pro: as funções pagas que tem grátis no Sofi"
+title: "Robin Baby Pro: as funcionalidades pagas que tem grátis no Sofi"
 slug: /blog/robin-baby-pro-free-alternative
 description: "O plano pago do Robin Baby custa $9.99 por mês ou $59.99 por ano. Previsões de sono, widgets, Apple Watch, relatório para o médico e cuidadores sem limite são grátis no Sofi Baby Tracker."
 ---
 
-# Robin Baby Pro: as funções pagas que tem grátis no Sofi
+# Robin Baby Pro: as funcionalidades pagas que tem grátis no Sofi
 
-O plano pago do Robin Baby, que se chama Premium no site e Robin Baby Pro na App Store, custa $9.99 por mês ou $59.99 por ano ([App Store](https://apps.apple.com/app/id6762530883)). O Sofi Baby Tracker tem a sua própria versão de cada uma das funções abaixo, de graça e sem anúncios.
+O plano pago do Robin Baby, que se chama Premium no site e Robin Baby Pro na App Store, custa $9.99 por mês ou $59.99 por ano ([App Store](https://apps.apple.com/app/id6762530883)). O Sofi Baby Tracker tem a sua própria versão de cada uma das funcionalidades abaixo, de graça e sem anúncios.
 
 Nas contas do Robin criadas depois de 20 de agosto de 2026, as previsões de sono e os widgets fazem parte do plano pago ([Robin](https://www.robinbaby.com)).
 
@@ -22,7 +22,7 @@ No iPhone, o Sofi tem widgets para o ecrã principal e para o ecrã de bloqueio.
 
 ## Última mamada no ecrã de bloqueio
 
-O plano pago do Robin inclui uma Live Activity que mostra a última mamada. No Sofi, o widget do ecrã de bloqueio mostra quando o bebé comeu pela última vez, de graça, para que possa ver isso às 3 da manhã sem desbloquear o telemóvel.
+O plano pago do Robin inclui uma Atividade em direto que mostra a última mamada. No Sofi, o widget do ecrã de bloqueio mostra quando o bebé comeu pela última vez, de graça, para que possa ver isso às 3 da manhã sem desbloquear o telemóvel.
 
 ## Apple Watch
 

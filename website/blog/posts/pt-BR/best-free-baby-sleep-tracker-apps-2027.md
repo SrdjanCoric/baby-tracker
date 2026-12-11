@@ -34,7 +34,7 @@ O Babylog é um app mais novo para iPhone que aprende o ritmo do seu bebê e mos
 
 ## 6. Napper
 
-O Napper gira em torno do sono. A versão grátis registra o sono e dá uma rotina de sono com base na idade do seu bebê. Análise de sono personalizada, tendências, sons para dormir e cursos fazem parte do Napper Unlimited, que o site do Napper lista por $69.99 por ano. ([preços do Napper](https://napper.app/en/pricing/))
+O Napper gira em torno do sono. A versão grátis registra o sono e dá uma rotina de sono com base na idade do seu bebê. Análise de sono personalizada, tendências, sons para dormir e cursos fazem parte do Napper Unlimited, que o site do Napper anuncia por $69.99 por ano. ([preços do Napper](https://napper.app/en/pricing/))
 
 ## Quais apps preveem sonecas de graça?
 

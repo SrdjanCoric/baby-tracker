@@ -6,7 +6,7 @@ description: "Nara Baby tar nå betalt med abonnement. Fire gratis alternativer 
 
 # De beste gratis alternativene til Nara Baby i 2027
 
-Etter en gratis prøveperiode på 7 dager koster Nara Baby $9.99 i måneden eller $99.99 for livstid, og uten å betale kan du bare se og eksportere dataene dine, ikke legge til nye registreringer ([Naras vanlige spørsmål](https://nara.com/pages/nara-baby-app-faqs)). Vil du fortsette å logge uten å betale, er dette de fire beste gratisalternativene.
+Etter en gratis prøveperiode på 7 dager koster Nara Baby $9.99 i måneden eller $99.99 for livstidstilgang, og uten å betale kan du bare se og eksportere dataene dine, ikke legge til nye registreringer ([Naras vanlige spørsmål](https://nara.com/pages/nara-baby-app-faqs)). Vil du fortsette å logge uten å betale, er dette de fire beste gratisalternativene.
 
 *Priser sjekket i den amerikanske App Store og på nettsidene til hver app i desember 2026.*
 
@@ -18,7 +18,7 @@ Sofi importerer CSV-filen fra Nara, med amming, flaskemåltider, kombinerte mål
 
 ## 2. Huckleberry (gratisversjonen)
 
-Gratisversjonen av Huckleberry logger søvn, mating og mer, med rapporter, og omsorgspersonene deler ved å logge inn på samme konto. Søvnprognoser (Huckleberry kaller dem SweetSpot), widgeter og Apple Watch-appen krever Plus, som koster $11.99 i måneden eller $68.99 i året i [App Store](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078). Huckleberry kan også [importere Nara-data](https://huckleberrycare.com/import/nara).
+Gratisversjonen av Huckleberry logger søvn, måltider og mer, med rapporter, og omsorgspersonene deler ved å logge inn på samme konto. Søvnprognoser (Huckleberry kaller dem SweetSpot), widgeter og Apple Watch-appen krever Plus, som koster $11.99 i måneden eller $68.99 i året i [App Store](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078). Huckleberry kan også [importere Nara-data](https://huckleberrycare.com/import/nara).
 
 Dette er et godt valg hvis du tror du vil ha den betalte søvnveiledningen fra Huckleberry senere.
 
