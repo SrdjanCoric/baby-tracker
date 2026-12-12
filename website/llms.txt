@@ -34,6 +34,7 @@ Sofi was built by Srdjan, a dad, for his daughter Sofija. He pays the running co
 - [Baby sleep predictions](https://sofibabytracker.com/baby-sleep-predictions): how Sofi's free nap and bedtime predictions work
 - [Baby tracker for two parents](https://sofibabytracker.com/baby-tracker-for-two-parents): sharing and real-time sync
 - [Reviews](https://sofibabytracker.com/reviews): reviews from parents on the App Store and Google Play
+- [Our story](https://sofibabytracker.com/support): why Srdjan built Sofi for his daughter Sofija, why it is free, and how parents can support it with an optional one-time tip
 - [Privacy](https://sofibabytracker.com/privacy): what data Sofi keeps and why
 
 ## Guides
