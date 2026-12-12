@@ -569,7 +569,7 @@
       .float-card { display: none; }
     }
     /* Nav collapses to the menu button before the link row can wrap */
-    @media (max-width: 1180px) {
+    @media (max-width: 1279px) {
       .nav-links { display: none; }
       .nav-links.open {
         display: flex; flex-direction: column;
