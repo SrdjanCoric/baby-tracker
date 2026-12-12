@@ -37,24 +37,66 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   border-bottom: 1px solid var(--border);
   padding: 12px 24px;
 }
-.nav-links { gap: 26px; }
+.nav-links { gap: 20px; }
 .nav-links a[aria-current="page"] { color: var(--text-primary); box-shadow: 0 2px 0 var(--gold); }
-@media (max-width: 1180px) {
+
+/* ---- Top bar layout: one set of rules for every language ----
+   Widest menu is German: 1394px at full size, 1255px in the compact step.
+   <= 1279px  menu button
+   1280-1439  link row, compact (14px text, tighter gaps)
+   >= 1440    link row, full size */
+.nav-inner { max-width: 1360px; gap: 24px; }
+.nav-logo, .nav-right { flex: none; }
+.nav-links a, .lang-menu summary { white-space: nowrap; }
+/* Safety net: if a label ever gets too long for the row, the last item drops
+   out of sight instead of overlapping the buttons or wrapping. */
+.nav-links { min-width: 0; flex-wrap: wrap; max-height: 40px; overflow: hidden; }
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .nav-logo { font-size: 1.35rem; }
+  .nav-links { gap: 14px; }
+  .nav-links a { font-size: 0.875rem; }
+  .nav-support a { padding: 6px 12px; }
+  .nav-right { gap: 8px; }
+  .nav-cta { padding: 9px 16px; font-size: 0.875rem; }
+}
+@media (max-width: 1279px) {
   .nav-links { display: none; }
   .nav-links.open {
-    display: flex; flex-direction: column; align-items: flex-start;
+    display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start;
+    max-height: none; overflow: visible;
     position: absolute; top: 100%; left: 0; right: 0;
     background: rgba(255,252,248,0.98);
     padding: 20px 24px; gap: 4px;
     border-bottom: 1px solid var(--border); box-shadow: var(--shadow-md);
   }
   .nav-links.open a { display: block; padding: 10px 0; font-size: 1.05rem; }
-  .nav-mobile-toggle { display: block; }
+  .nav-links.open .nav-support { margin-top: 8px; }
+  .nav-links.open .nav-support a { display: inline-flex; padding: 8px 16px; }
+  .nav-mobile-toggle { display: block; flex: none; }
+  .nav-coffee { display: inline-flex; flex: none; }
+}
+/* Phones: the bar may never be wider than the screen. The download button
+   is the only part allowed to give way (it shortens with "..."). */
+@media (max-width: 600px) {
+  .nav-inner { gap: 12px; }
+  .nav-right { flex: 0 1 auto; min-width: 0; }
+  .nav-cta { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 480px) {
   .nav, .nav.scrolled, .nav--solid { padding-left: 16px; padding-right: 16px; }
   .nav .lang-menu { display: none; }   /* languages stay in the footer on small phones */
   .nav-logo { font-size: 1.25rem; }
+}
+@media (max-width: 460px) {
+  /* Icon-only logo: the name is plain text inside the link, so it is hidden
+     by size. The link keeps its aria-label for screen readers. */
+  .nav-logo { font-size: 0; gap: 0; }
+}
+@media (max-width: 360px) {
+  .nav-inner { gap: 8px; }
+  .nav-right { gap: 6px; }
+  .nav-cta { padding: 8px 10px; font-size: 0.75rem; }
 }
 
 /* ---- Layout helpers ---- */
