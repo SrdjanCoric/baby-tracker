@@ -94,9 +94,8 @@
       transition: background 0.2s, border-color 0.2s;
     }
     .nav-support a:hover { background: #FFE4D2; border-color: #F0B892; color: #8A3A12; }
-    .nav-support svg { width: 17px; height: 17px; flex: none; color: #B4501C; }
     .nav-logo { white-space: nowrap; }
-    /* Coffee pill in the top bar. It takes over from the link above when the
+    /* Support pill in the top bar. It takes over from the link above when the
        links collapse into the menu, so the ask stays visible on phones. */
     .nav-coffee {
       display: none; align-items: center; gap: 6px; white-space: nowrap;
@@ -106,7 +105,6 @@
       transition: background 0.2s, border-color 0.2s;
     }
     .nav-coffee:hover { background: #FFE4D2; border-color: #F0B892; color: #8A3A12; }
-    .nav-coffee svg { width: 17px; height: 17px; flex: none; color: #B4501C; }
     .nav-coffee:focus-visible, .support-button:focus-visible {
       outline: 3px solid var(--text-primary); outline-offset: 3px;
     }
@@ -409,7 +407,20 @@
       transition: background 0.2s, transform 0.2s;
     }
     .story-support a:hover { background: #9A4318; transform: translateY(-1px); }
-    .story-support svg { width: 20px; height: 20px; flex: none; color: #fff; }
+    .support-heart { font-size: 0.95em; line-height: 1; }
+    /* Home page story: the family photo sits beside the text on wide screens
+       and above it on phones. */
+    .story-inner:has(.story-body) { max-width: 1020px; }
+    .story-body { display: grid; grid-template-columns: 300px 1fr; gap: 56px; align-items: start; }
+    .story-photo {
+      display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+      border-radius: 28px; box-shadow: 0 18px 40px rgba(60, 40, 20, 0.18);
+      transform: rotate(-1.5deg); margin-top: 8px;
+    }
+    @media (max-width: 860px) {
+      .story-body { grid-template-columns: 1fr; gap: 32px; }
+      .story-photo { width: min(280px, 74vw); margin: 0 auto; }
+    }
 
     /* ======== SUPPORT PAGE ======== */
     .support-hero { padding: 96px 20px 44px; background: var(--cream); text-align: center; }
@@ -568,7 +579,8 @@
         border-bottom: 1px solid var(--border);
       }
       .nav-mobile-toggle { display: block; }
-      .nav-support { display: none; }
+      .nav-links.open .nav-support { margin-top: 8px; }
+      .nav-links.open .nav-support a { display: inline-flex; padding: 8px 16px; }
       .nav-coffee { display: inline-flex; }
     }
     @media (max-width: 640px) {
@@ -582,12 +594,12 @@
       .footer-inner { flex-direction: column; text-align: center; }
       .footer-links { flex-wrap: wrap; justify-content: center; }
     }
-    /* Top bar on tablets and phones: the coffee pill shrinks to the cup (the
+    /* Top bar on tablets and phones: the support pill shrinks to the heart (the
        label stays for screen readers) and the bar tightens step by step so
        the logo never wraps. */
     @media (max-width: 760px) {
       .nav-coffee { padding: 9px 11px; }
-      .nav-coffee span {
+      .nav-coffee span:not(.support-heart) {
         position: absolute; width: 1px; height: 1px; overflow: hidden;
         clip-path: inset(50%); white-space: nowrap;
       }
