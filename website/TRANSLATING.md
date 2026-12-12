@@ -14,7 +14,7 @@ Locales and their folder names: `de`, `es` (Latin American Spanish), `es-ES` (Sp
 
 ## What to translate
 
-- All visible text, including navigation, buttons, footer, the "Buy me a coffee" labels and table contents.
+- All visible text, including navigation, buttons, footer, the "Support Sofi" labels and table contents.
 - `<title>`, `meta name="description"`, `og:title`, `og:description`, `twitter:*` text.
 - The text attributes `alt`, `aria-label`, `title`, `placeholder`, `data-label` (table column names that phones show) and `data-less` (the "Show less" label on the reviews page).
 - The subject and body of `mailto:` links (URL-encoded, after the `?`). Keep the email address.
