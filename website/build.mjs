@@ -5,6 +5,7 @@
 // Run: node website/build.mjs   (deploy the website/dist folder)
 // Check some languages only:   node website/build.mjs --locales=de,fr --out=/tmp/site
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -114,10 +115,18 @@ function publishPage(html, { src, path }, locale, sitePaths) {
   return out;
 }
 
+// Browsers keep stylesheets for hours. Without a version in the address, a
+// returning visitor gets the new page with the old styles after a deploy.
+const CSS_VERSION = createHash("sha1")
+  .update(readFileSync(join(root, "src/styles.css")))
+  .update(readFileSync(join(root, "proposal/proposal.css")))
+  .digest("hex").slice(0, 8);
+const versionCss = (html) => html.replace(/href="\/(styles|proposal)\.css"/g, `href="/$1.css?v=${CSS_VERSION}"`);
+
 const writeOut = (outDir, locale, file, html) => {
   const out = join(outDir, locale.path, file);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, html);
+  writeFileSync(out, versionCss(html));
 };
 
 function buildPages(outDir, locales, sitePaths) {
@@ -463,7 +472,7 @@ function build({ outDir, only }) {
   if (!only) writeFileSync(join(outDir, "sitemap.xml"), sitemap(new Date().toISOString().slice(0, 10), sitePaths));
   // Cloudflare Pages serves 404.html with a real 404 status. Without it, unknown
   // URLs return the homepage with 200, which search engines treat as soft 404s.
-  writeFileSync(join(outDir, "404.html"), notFoundPage());
+  writeFileSync(join(outDir, "404.html"), versionCss(notFoundPage()));
   console.log(`Built ${sitePaths.length} pages in ${locales.length} languages into ${outDir}`);
 }
 
