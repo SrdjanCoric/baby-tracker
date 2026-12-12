@@ -6,7 +6,7 @@ const LAST_PROMPT_KEY = "@store_review:last_prompt";
 const PROMPT_COUNT_KEY = "@store_review:prompt_count";
 const PROMPT_HISTORY_KEY = "@store_review:prompt_history";
 
-const MIN_ACTIVITY_COUNT = 100;
+const MIN_ACTIVITY_COUNT = 50;
 const MIN_DAYS_SINCE_FIRST_USE = 7;
 // Days to wait after the latest prompt: a month after the first one, then three months.
 const DAYS_AFTER_FIRST_PROMPT = 30;

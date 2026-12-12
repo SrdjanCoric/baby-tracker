@@ -1,6 +1,11 @@
 import "../global.css";
 import "../src/i18n";
-import { initObservability, wrapRootComponent } from "@/services/observability";
+import {
+  captureObservabilityException,
+  initObservability,
+  wrapRootComponent,
+} from "@/services/observability";
+import { readWhenStorageReadable } from "@/utils/storage-readable";
 import { useEffect, useState, useRef } from "react";
 import { View, ActivityIndicator, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -43,7 +48,7 @@ export { unstable_settings } from "@/navigation/root-anchor";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-function AuthGuard({ children }: { children: React.ReactNode }) {
+export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const router = useRouter();
   const segments = useSegments();
@@ -68,8 +73,12 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
       }
 
       await seedLegacyOnboardingFixture(__DEV__);
-      const language = await LanguageStorageService.getLanguagePreference();
-      let state = await NewOwnerOnboardingStorageService.getState(language);
+      const language = await readWhenStorageReadable(() =>
+        LanguageStorageService.getLanguagePreference()
+      );
+      let state = await readWhenStorageReadable(() =>
+        NewOwnerOnboardingStorageService.getState(language)
+      );
       if (!isMountedRef.current) return;
 
       if (shouldStartReturningRestoration(state, isAuthenticated)) {
@@ -90,7 +99,11 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
       if (isMountedRef.current) setIsReady(true);
     };
 
-    handleNavigation();
+    handleNavigation().catch((error: unknown) => {
+      // Never leave the app on the loading spinner because storage failed.
+      captureObservabilityException(error, { phase: "startup-navigation" });
+      if (isMountedRef.current) setIsReady(true);
+    });
   }, [authLoading, isAuthenticated, segments, router, user?.displayName]);
 
   if (authLoading || !isReady) {
