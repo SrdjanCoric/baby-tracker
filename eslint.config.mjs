@@ -63,7 +63,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/**/*.mjs", "e2e/scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "e2e/scripts/**/*.mjs", "website/*.mjs"],
     languageOptions: {
       globals: {
         process: "readonly",
