@@ -40,17 +40,26 @@ LANGUAGE sql STABLE AS $$
 $$;
 CREATE TEMP TABLE lookup_state_before AS SELECT pg_temp.lookup_migration_state() AS state;
 
--- Committed on purpose: the second run must re-add a lost name and drop a stale one.
+-- Committed on purpose: the second run must re-add a lost name and drop a stale one. Both
+-- statements can be repeated, so a run that stopped before 079 repaired the table does not block
+-- the next one.
 DELETE FROM public.snapshot_timezone_names WHERE name = 'Europe/Belgrade';
-INSERT INTO public.snapshot_timezone_names (name) VALUES ('Snapshot/Stale_Zone');
+INSERT INTO public.snapshot_timezone_names (name) VALUES ('Snapshot/Stale_Zone') ON CONFLICT DO NOTHING;
 \i :migrations_dir/079_snapshot_timezone_lookup.sql
 
 DO $$
 DECLARE
-  before jsonb := (SELECT state FROM lookup_state_before);
+  before jsonb := (SELECT state FROM lookup_state_before) - 'rows';
   after jsonb := pg_temp.lookup_migration_state();
+  accepted_rows jsonb := (
+    SELECT pg_catalog.jsonb_agg(zone.name ORDER BY zone.name)
+    FROM pg_catalog.pg_timezone_names AS zone
+    WHERE zone.name NOT LIKE 'posix/%' AND zone.name NOT LIKE 'right/%');
 BEGIN
-  IF after IS DISTINCT FROM before THEN
+  IF after->'rows' IS DISTINCT FROM accepted_rows THEN
+    RAISE EXCEPTION 'running 079 again left the lookup rows different from the accepted names';
+  END IF;
+  IF (after - 'rows') IS DISTINCT FROM before THEN
     RAISE EXCEPTION 'running 079 again changed: %', (
       SELECT pg_catalog.string_agg(item.key, ', ')
       FROM pg_catalog.jsonb_each(before) AS item
@@ -76,7 +85,7 @@ BEGIN
   END IF;
   IF (SELECT pg_catalog.count(*) FROM pg_catalog.regexp_matches(statements, '^BEGIN;$', 'gn')) <> 2
     OR (SELECT pg_catalog.count(*) FROM pg_catalog.regexp_matches(statements, '^COMMIT;$', 'gn')) <> 2
-    OR statements !~ '^\s*BEGIN;\s+CREATE TABLE IF NOT EXISTS public\.snapshot_timezone_names.*\nCOMMIT;\s+BEGIN;\s+CREATE OR REPLACE FUNCTION public\.get_baby_activity_snapshot\(.*\$\$;\s+COMMIT;\s*$' THEN
+    OR statements !~ '^\s*BEGIN;\s+SET LOCAL lock_timeout = ''[0-9]+m?s'';\s+CREATE TABLE IF NOT EXISTS public\.snapshot_timezone_names.*\nCOMMIT;\s+BEGIN;\s+CREATE OR REPLACE FUNCTION public\.get_baby_activity_snapshot\(.*\$\$;\s+COMMIT;\s*$' THEN
     RAISE EXCEPTION '079 must be part 1 (the table) and part 2 (the function), each in its own transaction';
   END IF;
   query := pg_catalog.substring(header, E'\n-- Check query:\n--\n((?:--   [^\n]*\n)+)');
@@ -85,6 +94,17 @@ BEGIN
   END IF;
   RETURN pg_catalog.regexp_replace(query, '^--   ', '', 'gn');
 END $$;
+
+DO $$
+DECLARE
+  statements text := pg_catalog.regexp_replace(
+    (SELECT m.source FROM migration_source AS m WHERE m.version = '079'), '^--.*$', '', 'gn');
+BEGIN
+  IF statements !~ '^\s*BEGIN;\s+SET LOCAL lock_timeout = ''[0-9]+m?s'';\s+CREATE TABLE IF NOT EXISTS' THEN
+    RAISE EXCEPTION '079 part 1 must set a lock timeout as its first statement inside its transaction';
+  END IF;
+END $$;
+\echo 'PASS: 079 part 1 sets a lock timeout inside its transaction'
 
 DO $$
 DECLARE matches boolean;
