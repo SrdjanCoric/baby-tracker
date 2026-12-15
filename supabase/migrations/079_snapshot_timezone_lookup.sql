@@ -1,4 +1,4 @@
--- Make the widget and Watch snapshot's time zone check fast.
+-- Check the snapshot's time zone against a lookup table instead of Postgres's full list.
 --
 -- Why: get_baby_activity_snapshot accepts p_timezone only when it exactly matches a name in
 -- pg_catalog.pg_timezone_names that does not start with posix/ or right/ (the "accepted names").
@@ -22,7 +22,9 @@
 -- 4. Select PART 2, from its BEGIN to its COMMIT, and run it. It replaces the function.
 --
 -- Running the whole file again is safe: the table is refilled from the database's current list,
--- and the table's access rules and the function end up the same.
+-- and the table's access rules and the function end up the same. Part 1 gives up after 3 seconds
+-- if it cannot get its locks, so snapshot calls never queue behind it for long. If it fails with
+-- a lock timeout, nothing changed; run it again.
 --
 -- Check query:
 --
@@ -48,6 +50,7 @@
 -- PART 1: the lookup table, its rows and who may read it.
 -- =============================================================================================
 BEGIN;
+SET LOCAL lock_timeout = '3s';
 
 CREATE TABLE IF NOT EXISTS public.snapshot_timezone_names (
   name text PRIMARY KEY
