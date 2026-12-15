@@ -83,3 +83,52 @@ describe("widget activity snapshot resumed-pause replacement", () => {
     expect(replacement).not.toMatch(/\b(?:GRANT|REVOKE|ALTER|DROP)\b/i);
   });
 });
+
+describe("widget activity snapshot time zone lookup replacement", () => {
+  const lookup = readFileSync(
+    new URL("../../../supabase/migrations/079_snapshot_timezone_lookup.sql", import.meta.url),
+    "utf8"
+  );
+  const statements = lookup.replace(/^--.*$/gm, "");
+
+  it("keeps the caller's RLS identity, empty search path and signature", () => {
+    expect(statements).toMatch(/SECURITY\s+INVOKER/i);
+    expect(statements).not.toMatch(/SECURITY\s+DEFINER/i);
+    expect(statements).toMatch(/SET\s+search_path\s*=\s*''/i);
+    expect(statements).toMatch(
+      /CREATE OR REPLACE FUNCTION public\.get_baby_activity_snapshot\(\s*p_baby_id uuid,\s*p_timezone text\s*\)\s*RETURNS jsonb/
+    );
+    expect(statements.match(/\bCREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\b/gi)).toHaveLength(1);
+  });
+
+  it("grants nothing on the function", () => {
+    expect(statements).not.toMatch(/\b(?:GRANT|REVOKE)\b[^;]*\bFUNCTION\b/i);
+    expect(statements).not.toMatch(/\b(?:ALTER|DROP)\s+FUNCTION\b/i);
+  });
+
+  it("lets signed-in users only read the lookup table and gives anonymous callers nothing", () => {
+    expect(statements.match(/\bGRANT\b[^;]*;/gi)).toEqual([
+      "GRANT SELECT ON TABLE public.snapshot_timezone_names TO authenticated;",
+    ]);
+    expect(statements).toContain(
+      "REVOKE ALL ON TABLE public.snapshot_timezone_names FROM PUBLIC, anon, authenticated;"
+    );
+    expect(statements).toContain(
+      "ALTER TABLE public.snapshot_timezone_names ENABLE ROW LEVEL SECURITY;"
+    );
+    const policies = statements.match(/\bCREATE\s+POLICY\b[^;]*;/gi) ?? [];
+    expect(policies).toHaveLength(1);
+    expect(policies[0]).toMatch(
+      /\s+ON public\.snapshot_timezone_names\s+FOR SELECT TO authenticated\s+USING \(true\);$/
+    );
+    expect(statements).not.toMatch(/\b(?:PUBLICATION|service_role|SECURITY\s+DEFINER)\b/i);
+  });
+
+  it("fills the lookup table from the database, never from typed time zone names", () => {
+    expect(statements).not.toMatch(/\bVALUES\b/i);
+    expect(statements).not.toMatch(/'[A-Za-z_]+\/[A-Za-z0-9_+/-]+'/);
+    expect(statements).toMatch(
+      /INSERT INTO public\.snapshot_timezone_names \(name\)\s+SELECT listed\.name\s+FROM pg_catalog\.pg_timezone_names/
+    );
+  });
+});

@@ -194,6 +194,18 @@ function runBabyActivitySnapshotCostTests() {
   }
 }
 
+function runSnapshotTimezoneLookupTests() {
+  const file = join(ROOT, "scripts/sql/snapshot-timezone-lookup-tests.sql");
+  // The tests read migration text, which psql can only find through an explicit folder.
+  const migrationsDir = join(ROOT, "supabase/migrations");
+  try {
+    const out = psql(["-v", `migrations_dir=${migrationsDir}`, "-f", file]);
+    return { ok: true, out };
+  } catch (err) {
+    return { ok: false, out: (err.stdout || "") + (err.stderr || "") };
+  }
+}
+
 function runActivitySyncCursorTests() {
   const file = join(ROOT, "scripts/sql/activity-sync-cursor-tests.sql");
   try {
@@ -744,6 +756,19 @@ if (snapshotCost.ok) {
 } else {
   console.log(`${RED}✗ baby activity snapshot cost tests failed${RESET}`);
   process.stdout.write(snapshotCost.out);
+  hardFail = true;
+}
+
+console.log("");
+const snapshotTimezoneLookup = runSnapshotTimezoneLookupTests();
+if (snapshotTimezoneLookup.ok) {
+  console.log(
+    `${GREEN}✓${RESET} snapshot time zone lookup: accepted names, access rules, 077 equivalence and rerun`
+  );
+  process.stdout.write(snapshotTimezoneLookup.out);
+} else {
+  console.log(`${RED}✗ snapshot time zone lookup tests failed${RESET}`);
+  process.stdout.write(snapshotTimezoneLookup.out);
   hardFail = true;
 }
 
