@@ -96,4 +96,61 @@ END $$;
 RESET ROLE;
 \echo 'PASS: snapshot activity reads are indexed and two years cost at most twice one week'
 
+-- Runs the body like the SQL function does (one generic plan) and returns the plan nodes that
+-- read pg_catalog.pg_timezone_names or the lookup table; "Actual Loops" 0 means never executed.
+CREATE FUNCTION pg_temp.timezone_check_nodes(zone text) RETURNS SETOF jsonb
+LANGUAGE plpgsql SECURITY INVOKER AS $$
+DECLARE query text; plan jsonb;
+BEGIN
+  SELECT replace(replace(prosrc, 'p_baby_id', '$1'), 'p_timezone', '$2') INTO query
+  FROM pg_proc WHERE oid = 'public.get_baby_activity_snapshot(uuid,text)'::regprocedure;
+  EXECUTE 'PREPARE timezone_check_body(uuid,text) AS ' || query;
+  PERFORM set_config('plan_cache_mode','force_generic_plan',true);
+  EXECUTE format('EXPLAIN (ANALYZE, FORMAT JSON) EXECUTE timezone_check_body(%L,%L)',
+    '87000000-0000-0000-0000-000000000002', zone) INTO plan;
+  EXECUTE 'DEALLOCATE timezone_check_body';
+  PERFORM set_config('plan_cache_mode','auto',true);
+  RETURN QUERY
+  WITH RECURSIVE nodes AS (
+    SELECT plan->0->'Plan' AS value
+    UNION ALL
+    SELECT child FROM nodes CROSS JOIN LATERAL jsonb_array_elements(nodes.value->'Plans') child
+  ) SELECT value - 'Plans' FROM nodes
+  WHERE value->>'Function Name' = 'pg_timezone_names'
+    OR value->>'Relation Name' = 'snapshot_timezone_names';
+END $$;
+
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE zone text; list_loops numeric; lookup_nodes jsonb;
+BEGIN
+  FOREACH zone IN ARRAY ARRAY['UTC','Europe/Belgrade','America/New_York'] LOOP
+    IF public.get_baby_activity_snapshot('87000000-0000-0000-0000-000000000002', zone) IS NULL THEN
+      RAISE EXCEPTION 'fast-path fixture must return a snapshot for %', zone;
+    END IF;
+    SELECT COALESCE(sum((node->>'Actual Loops')::numeric)
+        FILTER (WHERE node->>'Function Name' = 'pg_timezone_names'), 0),
+      COALESCE(jsonb_agg(node) FILTER (WHERE node->>'Relation Name' = 'snapshot_timezone_names'), '[]')
+    INTO list_loops, lookup_nodes
+    FROM pg_temp.timezone_check_nodes(zone) AS node;
+    IF list_loops <> 0 THEN
+      RAISE EXCEPTION 'known time zone % read pg_timezone_names % times', zone, list_loops;
+    END IF;
+    IF jsonb_array_length(lookup_nodes) <> 1
+      OR lookup_nodes->0->>'Node Type' NOT IN ('Index Scan','Index Only Scan')
+      OR lookup_nodes->0->>'Index Name' <> 'snapshot_timezone_names_pkey'
+      OR (lookup_nodes->0->>'Actual Loops')::numeric <> 1 THEN
+      RAISE EXCEPTION 'known time zone % must take one primary-key lookup: %', zone, lookup_nodes;
+    END IF;
+  END LOOP;
+  SELECT COALESCE(sum((node->>'Actual Loops')::numeric), 0) INTO list_loops
+  FROM pg_temp.timezone_check_nodes('Invalid/Timezone') AS node
+  WHERE node->>'Function Name' = 'pg_timezone_names';
+  IF list_loops < 1 THEN
+    RAISE EXCEPTION 'a made-up time zone must fall back to reading pg_timezone_names';
+  END IF;
+END $$;
+RESET ROLE;
+\echo 'PASS: a known time zone takes one lookup-table read and never reads pg_timezone_names'
+
 ROLLBACK;
