@@ -88,6 +88,13 @@ describe("SettingsScreen close control", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it("does not offer the widget settings page, whose choices the widgets never used", () => {
+    render(<SettingsScreen />);
+
+    expect(screen.getByTestId("dashboard-config")).toBeTruthy();
+    expect(screen.queryByTestId("widget-config")).toBeNull();
+  });
+
   it("shows the app version from Expo configuration", () => {
     render(<SettingsScreen />);
 
