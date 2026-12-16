@@ -751,6 +751,21 @@ func refreshWidgetSnapshot(reloadTimelines: Bool = true) async -> WidgetDataMode
     )
 }
 
+/// The longest a widget timeline waits for the server before it draws from the
+/// saved copy. Short enough that a changed widget option shows up promptly.
+private let widgetTimelineMaximumWaitNanoseconds: UInt64 = 2_000_000_000
+
+func refreshWidgetSnapshotForTimeline() async -> WidgetDataModel? {
+    guard let runtime = widgetSnapshotRuntime,
+          let identity = runtime.identity.currentIdentity() else {
+        return loadWidgetData()
+    }
+    return await runtime.coordinator.refresh(
+        for: identity.babyId,
+        waitingAtMostNanoseconds: widgetTimelineMaximumWaitNanoseconds
+    )
+}
+
 func loadWidgetData() -> WidgetDataModel? {
     guard let runtime = widgetSnapshotRuntime,
           let bytes = WidgetSnapshotSelector.snapshotBytes(
@@ -939,7 +954,7 @@ struct SingleActivityProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: SelectActivityIntent, in context: Context) async -> Timeline<BabyWidgetEntry> {
         captureRunningActivityPushToken()
-        let data = await refreshWidgetSnapshot(reloadTimelines: false)
+        let data = await refreshWidgetSnapshotForTimeline()
 
         let authenticated = isUserAuthenticated()
 
@@ -969,7 +984,7 @@ struct FourActivityProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: SelectFourActivitiesIntent, in context: Context) async -> Timeline<BabyWidgetEntry> {
         captureRunningActivityPushToken()
-        let data = await refreshWidgetSnapshot(reloadTimelines: false)
+        let data = await refreshWidgetSnapshotForTimeline()
 
         let activities = [configuration.activity1, configuration.activity2, configuration.activity3, configuration.activity4]
         let authenticated = isUserAuthenticated()
@@ -1000,7 +1015,7 @@ struct TwoActivityProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: SelectTwoActivitiesIntent, in context: Context) async -> Timeline<BabyWidgetEntry> {
         captureRunningActivityPushToken()
-        let data = await refreshWidgetSnapshot(reloadTimelines: false)
+        let data = await refreshWidgetSnapshotForTimeline()
 
         let activities = [configuration.activity1, configuration.activity2]
         let authenticated = isUserAuthenticated()

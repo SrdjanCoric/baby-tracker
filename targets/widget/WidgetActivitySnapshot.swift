@@ -525,6 +525,20 @@ private struct WidgetSnapshotRefreshOutcome {
     let displayChanged: Bool
 }
 
+/// Lets exactly one of two racing tasks answer a waiting timeline.
+private final class WidgetSnapshotWaitGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var claimed = false
+
+    func claim() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if claimed { return false }
+        claimed = true
+        return true
+    }
+}
+
 actor WidgetSnapshotCoordinator {
     private let store: WidgetSnapshotStoring
     private let identityReader: WidgetSnapshotIdentityReading
@@ -579,6 +593,37 @@ actor WidgetSnapshotCoordinator {
             reload()
         }
         return outcome.data
+    }
+
+    /// A refresh for a widget timeline, which must not hold up the redraw: a
+    /// caregiver who just changed a widget's options is looking at the old widget
+    /// until the timeline returns. It waits for the server no longer than
+    /// `maximumWait`. When the wait runs out it returns the saved copy at once;
+    /// the request keeps running, stores its answer, and reloads the widgets
+    /// only if what they show changed.
+    func refresh(
+        for babyId: String,
+        waitingAtMostNanoseconds maximumWait: UInt64
+    ) async -> WidgetDataModel? {
+        let saved = store.readSnapshot(for: babyId)
+            .flatMap { try? WidgetSnapshotDecoder.decodeCache($0).data }
+        let gate = WidgetSnapshotWaitGate()
+        return await withCheckedContinuation { continuation in
+            Task {
+                let fresh = await self.refresh(for: babyId, reloadTimelines: false)
+                if gate.claim() {
+                    continuation.resume(returning: fresh)
+                } else if let fresh, !Self.isDisplayEquivalent(fresh, to: saved) {
+                    self.reload()
+                }
+            }
+            Task {
+                try? await Task.sleep(nanoseconds: maximumWait)
+                if gate.claim() {
+                    continuation.resume(returning: saved)
+                }
+            }
+        }
     }
 
     private static func performRefresh(

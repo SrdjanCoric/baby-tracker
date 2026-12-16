@@ -35,9 +35,23 @@ describe("Widget coherent snapshot wiring", () => {
       "struct SingleActivityProvider",
       "// MARK: - Small Widget View"
     );
+    // Timelines take the capped refresh, so a slow server cannot hold up a redraw.
     expect(
-      providers.match(/await refreshWidgetSnapshot\(reloadTimelines: false\)/g)
+      providers.match(/await refreshWidgetSnapshotForTimeline\(\)/g)
     ).toHaveLength(3);
+    expect(providers).not.toContain("await refreshWidgetSnapshot(");
+    const timelineRefresh = between(
+      widgetSource,
+      "func refreshWidgetSnapshotForTimeline()",
+      "func loadWidgetData()"
+    );
+    expect(timelineRefresh).toContain("runtime.coordinator.refresh(");
+    expect(timelineRefresh).toContain(
+      "waitingAtMostNanoseconds: widgetTimelineMaximumWaitNanoseconds"
+    );
+    expect(widgetSource).toContain(
+      "widgetTimelineMaximumWaitNanoseconds: UInt64 = 2_000_000_000"
+    );
     expect(providers).not.toContain("fetchActiveTimersFromNetwork");
     expect(providers).not.toContain("mergeNetworkTimers");
   });

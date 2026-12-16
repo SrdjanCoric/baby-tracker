@@ -791,6 +791,80 @@ enum WidgetSnapshotTests {
             "a server-owned remote timer survived a server snapshot that no longer lists it"
         )
 
+        // A timeline must not wait on a slow server: it draws from the saved copy,
+        // and the request that is still running reloads the widgets afterwards.
+        let slowStore = TestSnapshotStore()
+        slowStore.bytesByBaby["baby-versioned"] = legacy
+        let slowCoordinator = WidgetSnapshotCoordinator(
+            store: slowStore,
+            identityReader: identity,
+            fetcher: TestSnapshotFetcher(bytes: versioned, delayNanoseconds: 400_000_000),
+            reload: { slowStore.events.append("reload") }
+        )
+        let slowStartedAt = Date()
+        let drawnWhileWaiting = await slowCoordinator.refresh(
+            for: "baby-versioned",
+            waitingAtMostNanoseconds: 50_000_000
+        )
+        require(
+            Date().timeIntervalSince(slowStartedAt) < 0.3,
+            "a timeline waited for a slow server instead of drawing the saved copy"
+        )
+        require(
+            drawnWhileWaiting == (try? WidgetSnapshotDecoder.decodeCache(legacy).data),
+            "a timeline that stopped waiting did not draw the saved copy"
+        )
+        require(slowStore.events.isEmpty, "the saved copy changed before the server answered")
+        try await Task.sleep(nanoseconds: 900_000_000)
+        require(
+            slowStore.bytesByBaby["baby-versioned"] == versioned,
+            "the request a timeline stopped waiting for did not store its answer"
+        )
+        require(
+            slowStore.events == ["write", "reload"],
+            "a late answer that changes the display did not reload the widgets once"
+        )
+
+        let slowSameStore = TestSnapshotStore()
+        slowSameStore.bytesByBaby["baby-versioned"] = versioned
+        let slowSameCoordinator = WidgetSnapshotCoordinator(
+            store: slowSameStore,
+            identityReader: identity,
+            fetcher: TestSnapshotFetcher(bytes: versioned, delayNanoseconds: 200_000_000),
+            reload: { slowSameStore.events.append("reload") }
+        )
+        _ = await slowSameCoordinator.refresh(
+            for: "baby-versioned",
+            waitingAtMostNanoseconds: 50_000_000
+        )
+        try await Task.sleep(nanoseconds: 600_000_000)
+        require(
+            slowSameStore.events.isEmpty,
+            "a late answer that shows the same thing reloaded the widgets"
+        )
+
+        let quickStore = TestSnapshotStore()
+        quickStore.bytesByBaby["baby-versioned"] = legacy
+        let quickCoordinator = WidgetSnapshotCoordinator(
+            store: quickStore,
+            identityReader: identity,
+            fetcher: TestSnapshotFetcher(bytes: versioned),
+            reload: { quickStore.events.append("reload") }
+        )
+        let drawnFresh = await quickCoordinator.refresh(
+            for: "baby-versioned",
+            waitingAtMostNanoseconds: 2_000_000_000
+        )
+        require(
+            drawnFresh == (try? WidgetSnapshotDecoder.decodeNetwork(versioned, expectedBabyId: "baby-versioned")),
+            "a timeline did not draw the server's answer when it came in time"
+        )
+        try await Task.sleep(nanoseconds: 100_000_000)
+        require(
+            quickStore.events == ["write"],
+            "an answer that came in time reloaded the timeline that was already drawing it"
+        )
+
         print("PASS: Swift decoder and coordinator preserve one coherent Widget snapshot")
     }
 }
