@@ -138,7 +138,10 @@ function findRuntime() {
     .filter(
       (runtime) =>
         runtime.isAvailable !== false &&
-        runtime.identifier.includes("SimRuntime.iOS")
+        // General iOS runtimes only. A runtime made for one device model
+        // (identifier ending in that model, such as "-iPhone19-4") cannot
+        // create the iPhone simulators this suite uses.
+        /SimRuntime\.iOS(-\d+)+$/.test(runtime.identifier)
     )
     .sort((a, b) =>
       a.version.localeCompare(b.version, undefined, { numeric: true })
