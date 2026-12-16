@@ -253,6 +253,31 @@ function matchesOwnedTimerLock(
     : new Date(lock.startedAt).getTime() === startedAt.getTime();
 }
 
+interface SeenPauseStates {
+  timerInstanceId: string;
+  signatures: Set<string>;
+}
+
+// Pause states this phone has already held for its running timer, kept per
+// provider. A lock that repeats one of them is an older copy of the server row
+// or the echo of this phone's own write, never a caregiver's new action: those
+// carry a server timestamp this phone has not seen.
+const seenPauseStatesByProvider = new WeakMap<object, SeenPauseStates>();
+
+function pauseStateSignature(
+  isPaused: boolean,
+  totalPausedMs: number,
+  pausedAt: Date | undefined,
+  lastResumedAt: Date | undefined
+): string {
+  return [
+    isPaused,
+    totalPausedMs,
+    pausedAt?.getTime(),
+    lastResumedAt?.getTime(),
+  ].join("|");
+}
+
 export async function syncObservedOwnedTimerLock<
   TPayload extends SharedTimerPayload,
   TActiveTimer extends ObservedOwnedTimer,
@@ -268,6 +293,27 @@ export async function syncObservedOwnedTimerLock<
   onVanished,
   timerDataCodec,
 }: SyncObservedOwnedTimerLockOptions<TPayload, TActiveTimer>): Promise<void> {
+  if (!activeTimer) {
+    seenPauseStatesByProvider.delete(observedTimerInstanceIdRef);
+  } else {
+    let seen = seenPauseStatesByProvider.get(observedTimerInstanceIdRef);
+    if (!seen || seen.timerInstanceId !== activeTimer.timerInstanceId) {
+      seen = {
+        timerInstanceId: activeTimer.timerInstanceId,
+        signatures: new Set(),
+      };
+      seenPauseStatesByProvider.set(observedTimerInstanceIdRef, seen);
+    }
+    seen.signatures.add(
+      pauseStateSignature(
+        activeTimer.isPaused,
+        activeTimer.totalPausedMs,
+        activeTimer.pausedAt,
+        activeTimer.lastResumedAt
+      )
+    );
+  }
+
   if (!babyId || !activeTimer || activeTimer.lockState !== "owned") {
     observedTimerInstanceIdRef.current = null;
     return;
@@ -296,12 +342,17 @@ export async function syncObservedOwnedTimerLock<
         ? parseTimerDate(payload.pausedAt)
         : undefined;
     const lastResumedAt = parseTimerDate(payload.lastResumedAt);
-    if (
+    const lockDiffersFromTimer =
       activeTimer.lastResumedAt?.getTime() !== lastResumedAt?.getTime() ||
       activeTimer.isPaused !== isPaused ||
       activeTimer.totalPausedMs !== totalPausedMs ||
-      activeTimer.pausedAt?.getTime() !== pausedAt?.getTime()
-    ) {
+      activeTimer.pausedAt?.getTime() !== pausedAt?.getTime();
+    const lockRepeatsAnEarlierState = seenPauseStatesByProvider
+      .get(observedTimerInstanceIdRef)
+      ?.signatures.has(
+        pauseStateSignature(isPaused, totalPausedMs, pausedAt, lastResumedAt)
+      );
+    if (lockDiffersFromTimer && !lockRepeatsAnEarlierState) {
       const accumulatedSeconds =
         typeof lock.timerData?.accumulatedSeconds === "number"
           ? lock.timerData.accumulatedSeconds

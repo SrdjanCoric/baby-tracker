@@ -1751,6 +1751,95 @@ describe("external timer stops through production providers", () => {
     ]);
   });
 
+  it("keeps a local pause and resume while the cached lock still shows the previous state", async () => {
+    const requestedPauseTime = new Date("2026-07-15T08:01:00.000Z");
+    const requestedResumeTime = new Date("2026-07-15T08:03:00.000Z");
+    const pauseStates = () => [
+      feedingState?.activeTimer?.isPaused,
+      sleepState?.activeTimer?.isPaused,
+      pumpingState?.activeTimer?.isPaused,
+      tummyTimeState?.activeTimer?.isPaused,
+    ];
+
+    const view = render(<RealTimerProviders />);
+    await waitFor(() =>
+      expect([
+        feedingState?.isLoading,
+        sleepState?.isLoading,
+        pumpingState?.isLoading,
+        tummyTimeState?.isLoading,
+      ]).toEqual([false, false, false, false])
+    );
+    await act(async () => {
+      await feedingState!.startBreastfeeding("left", new Date(startedAt));
+      await sleepState!.startSleep("nap", new Date(startedAt));
+      await pumpingState!.startPumping("both", new Date(startedAt));
+      await tummyTimeState!.startTummyTime(new Date(startedAt));
+    });
+
+    const lockInputs = [
+      ["feeding", feedingState!.activeTimer!.timerInstanceId],
+      ["sleep", sleepState!.activeTimer!.timerInstanceId],
+      ["pumping", pumpingState!.activeTimer!.timerInstanceId],
+      ["tummy_time", tummyTimeState!.activeTimer!.timerInstanceId],
+    ] as const;
+    // The server lock as the phone last saw it: every timer still running.
+    mockActiveTimerLocks = lockInputs.map(([activityType, timerInstanceId], index) => ({
+      id: `lock-${index}`,
+      babyId: "baby-1",
+      activityType,
+      startedBy: "user-1",
+      startedByName: "Caregiver",
+      startedAt,
+      timerData: { timerInstanceId, isPaused: false, totalPausedMs: 0 },
+    }));
+    view.rerender(<RealTimerProviders />);
+    await act(async () => undefined);
+
+    await act(async () => {
+      await feedingState!.pauseBreastfeeding(requestedPauseTime);
+      await sleepState!.pauseSleep(requestedPauseTime);
+      await pumpingState!.pausePumping(requestedPauseTime);
+      await tummyTimeState!.pauseTummyTime(requestedPauseTime);
+    });
+    await act(async () => undefined);
+
+    // No realtime update has arrived yet, so the cached lock still says "running".
+    expect(pauseStates()).toEqual([true, true, true, true]);
+    await expect(Promise.all([
+      FeedingStorageService.getActiveTimer("baby-1"),
+      SleepStorageService.getActiveTimer("baby-1"),
+      PumpingStorageService.getActiveTimer("baby-1"),
+      TummyTimeStorageService.getActiveTimer("baby-1"),
+    ])).resolves.toEqual(Array(4).fill(expect.objectContaining({ isPaused: true })));
+
+    // The server now confirms the pause.
+    mockActiveTimerLocks = mockActiveTimerLocks.map(lock => ({
+      ...lock,
+      timerData: {
+        ...(lock.timerData as Record<string, unknown>),
+        isPaused: true,
+        pausedAt: requestedPauseTime.toISOString(),
+        totalPausedMs: 0,
+        accumulatedSeconds: 60,
+      },
+    }));
+    view.rerender(<RealTimerProviders />);
+    await act(async () => undefined);
+    expect(pauseStates()).toEqual([true, true, true, true]);
+
+    await act(async () => {
+      await feedingState!.resumeBreastfeeding(requestedResumeTime);
+      await sleepState!.resumeSleep(requestedResumeTime);
+      await pumpingState!.resumePumping(requestedResumeTime);
+      await tummyTimeState!.resumeTummyTime(requestedResumeTime);
+    });
+    await act(async () => undefined);
+
+    // The cached lock still says "paused" until the server confirms the resume.
+    expect(pauseStates()).toEqual([false, false, false, false]);
+  });
+
   it("passes what a stop would save through every Live Activity pause and resume", async () => {
     const firstPauseAt = new Date("2026-07-15T08:01:00.000Z");
     const resumeAt = new Date("2026-07-15T08:02:00.000Z");
