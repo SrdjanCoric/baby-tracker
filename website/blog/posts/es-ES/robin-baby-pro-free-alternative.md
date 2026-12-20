@@ -6,6 +6,8 @@ description: "El plan de pago de Robin Baby cuesta $9.99 al mes o $59.99 al año
 
 # Funciones de Robin Baby Pro que tienes gratis en Sofi
 
+**Respuesta rápida:** La predicción de sueño, los widgets, la app para Apple Watch, el informe para el médico y los cuidadores ilimitados forman parte del plan de pago de Robin Baby, que cuesta $9.99 al mes o $59.99 al año. En Sofi Baby Tracker todo eso es gratis y sin anuncios.
+
 El plan de pago de Robin Baby, que en su web se llama Premium y en el App Store Robin Baby Pro, cuesta $9.99 al mes o $59.99 al año ([App Store](https://apps.apple.com/app/id6762530883)). Sofi Baby Tracker tiene gratis su propia versión de cada una de las funciones de abajo, y sin anuncios.
 
 En las cuentas de Robin creadas después del 20 de agosto de 2026, la predicción de sueño y los widgets forman parte del plan de pago ([Robin](https://www.robinbaby.com)).

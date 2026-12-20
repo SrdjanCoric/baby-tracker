@@ -6,6 +6,8 @@ description: "Nara Baby sada naplaćuje pretplatu. Četiri besplatne alternative
 
 # Najbolje besplatne alternative za Nara Baby u 2027. godini
 
+**Kratak odgovor:** Najbolja besplatna alternativa za Nara Baby je Sofi Baby Tracker. Nema reklama ni pretplate, a može da uveze vašu istoriju iz aplikacije Nara.
+
 Posle besplatnog probnog perioda od 7 dana, Nara Baby košta $9.99 mesečno ili $99.99 za doživotni pristup, a bez plaćanja podatke možete samo da pregledate i izvezete, ali ne i da dodajete nove unose ([česta pitanja aplikacije Nara](https://nara.com/pages/nara-baby-app-faqs)). Ako želite da nastavite da pratite bebu bez plaćanja, ovo su četiri najbolje besplatne opcije.
 
 *Cene su proverene u američkom App Store-u i na sajtu svake aplikacije u decembru 2026.*

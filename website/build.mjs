@@ -284,7 +284,11 @@ function blogPostPage(post, layout, s, locale, englishPost) {
   const body = lines.join("\n");
   // The opening paragraphs, before the first section, become the page intro.
   const firstSection = body.search(/^## /m);
-  const intro = firstSection < 0 ? body : body.slice(0, firstSection);
+  const introBlocks = (firstSection < 0 ? body : body.slice(0, firstSection)).split(/\n{2,}/).filter((block) => block.trim());
+  // A paragraph that is all italics is the "prices checked" note. It sits under the answer box, not inside it.
+  const isNote = (block) => /^\*[^*].*\*$/s.test(block.trim());
+  const intro = introBlocks.filter((block) => !isNote(block)).join("\n\n");
+  const notes = introBlocks.filter(isNote).map((block) => `\n        <p class="updated">${mdInline(block.trim().slice(1, -1))}</p>`).join("");
   const sections = firstSection < 0 ? "" : body.slice(firstSection);
   const headings = (md) => [...md.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
   const englishIds = headings(englishPost.body).map(headingId);
@@ -328,7 +332,7 @@ function blogPostPage(post, layout, s, locale, englishPost) {
       <div class="container">
         <nav class="breadcrumbs" aria-label="${esc(layout.breadcrumbLabel)}"><ol><li><a href="index.html">${esc(s.home)}</a></li><li><a href="/blog/">${esc(s.guides)}</a></li><li aria-current="page">${mdInline(h1)}</li></ol></nav>
         <h1>${mdInline(h1)}</h1>
-        <div class="answer">${mdBlocks(intro, idFor)}</div>
+        <div class="answer">${mdBlocks(intro, idFor)}</div>${notes}
       </div>
     </header>
 

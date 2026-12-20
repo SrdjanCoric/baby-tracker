@@ -6,6 +6,8 @@ description: "Das Bezahl-Abo von Robin Baby kostet $9.99 im Monat oder $59.99 im
 
 # Robin Baby Pro: Diese Funktionen bekommst du in Sofi kostenlos
 
+**Kurze Antwort:** Schlafvorhersagen, Widgets, die Apple Watch App, der Arztbericht und beliebig viele Betreuungspersonen gehören bei Robin Baby zum Bezahl-Abo, das $9.99 im Monat oder $59.99 im Jahr kostet. In Sofi Baby Tracker sind sie alle kostenlos und ohne Werbung.
+
 Das Bezahl-Abo von Robin Baby, auf der Website Premium und im App Store Robin Baby Pro genannt, kostet $9.99 im Monat oder $59.99 im Jahr ([App Store](https://apps.apple.com/app/id6762530883)). Sofi Baby Tracker hat für jede der folgenden Funktionen eine eigene Variante, kostenlos und ohne Werbung.
 
 Bei Robin-Konten, die nach dem 20. August 2026 erstellt wurden, gehören Schlafvorhersagen und Widgets zum Bezahl-Abo ([Robin](https://www.robinbaby.com)).

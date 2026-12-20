@@ -6,6 +6,8 @@ description: "Nara Baby now sells a subscription. Four free alternatives for 202
 
 # Best free Nara Baby alternatives in 2027
 
+**Quick answer:** The best free Nara Baby alternative is Sofi Baby Tracker. It has no ads and no subscription, and it can import your Nara history.
+
 After a 7-day free trial, Nara Baby costs $9.99 a month or $99.99 for lifetime, and without paying you can only view and export your data, not add new entries ([Nara FAQ](https://nara.com/pages/nara-baby-app-faqs)). If you want to keep tracking without paying, these are the four best free options.
 
 *Prices checked on the US App Store and each app's website in December 2026.*

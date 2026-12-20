@@ -6,6 +6,8 @@ description: "O Nara Baby agora cobra assinatura. Quatro alternativas grátis pa
 
 # Melhores alternativas grátis ao Nara Baby em 2027
 
+**Resposta rápida:** A melhor alternativa grátis ao Nara Baby é o Sofi Baby Tracker. Ele não tem anúncios nem assinatura e consegue importar seu histórico do Nara.
+
 Depois de um teste grátis de 7 dias, o Nara Baby custa $9.99 por mês ou $99.99 pelo acesso vitalício e, sem pagar, você só pode ver e exportar seus dados, não adicionar novos registros ([perguntas frequentes do Nara](https://nara.com/pages/nara-baby-app-faqs)). Se você quer continuar registrando sem pagar, estas são as quatro melhores opções grátis.
 
 *Preços conferidos na App Store dos EUA e no site de cada app em dezembro de 2026.*

@@ -6,6 +6,8 @@ description: "Que apps para bebé são totalmente grátis e sem anúncios, quais
 
 # Apps para bebé sem subscrição: funcionalidades grátis comparadas
 
+**Resposta rápida:** A melhor app para bebé sem subscrição é o Sofi Baby Tracker. É totalmente grátis no iPhone e no Android, sem anúncios, e inclui previsões de sestas, widgets, a app para Apple Watch e sincronização com o seu parceiro ou parceira.
+
 A maioria das apps para bebé é grátis para descarregar, mas depois as funcionalidades que quase todos os pais acabam por querer ficam atrás de uma subscrição: previsões de sestas, widgets, a app para Apple Watch, um relatório para o pediatra. O Sofi Baby Tracker é a exceção. Criei-o para a minha filha Sofija e decidi logo no início que nada disso ficaria bloqueado.
 
 *Preços verificados na App Store dos EUA e no site de cada app em dezembro de 2026.*
