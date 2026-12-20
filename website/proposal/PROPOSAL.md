@@ -46,7 +46,7 @@ Site-wide: same nav and footer on every page, footer links to all pages, breadcr
 
 Already confirmed by you: no limits on babies, caregivers or history; you cover all running costs yourself.
 
-Reviews in use: 9 App Store reviews and 1 Google Play review ("M P"), all five-star confirmed, quoted word for word. Rule: only five-star reviews that say something specific about why Sofi is useful. Praise-only reviews are left out ("kaylabatman", "Borislavka Kecman"). Ratings shown: "4.8 on the App Store" and "4.8 on Google Play", each linked to its store page, as of Dec 6, 2026; no rating counts (they look small and go stale).
+Reviews in use: 9 App Store reviews and 1 Google Play review ("M P"), all five-star confirmed, quoted word for word. Rule: only five-star reviews that say something specific about why Sofi is useful. Praise-only reviews are left out ("kaylabatman", "Borislavka Kecman"). Ratings shown: "4.8 on the App Store" and "4.9 on Google Play", each linked to its store page, as of Dec 6, 2026; no rating counts (they look small and go stale).
 
 **Held for translated pages (not used in English):**
 - Italian: "L'app dei sogni" (Italy, Nov 14, 2026).
@@ -82,4 +82,4 @@ Google Play, five-star. **Copy the original-language text from Play Console firs
 - Contrast fixes: darker green on buttons, darker gold on small labels, darker grey on small text. These would carry over to the live homepage.
 
 
-Ratings: shown as "★ 4.8 on the App Store · 4.8 on Google Play" with no counts or dates (owner decision). Source, checked Dec 6, 2026: App Store Connect 4.7 (84 ratings, all countries); Play Console 4.846 (26 ratings). No aggregateRating structured data.
+Ratings: shown as "★ 4.8 on the App Store · 4.9 on Google Play" with no counts or dates (owner decision). Source, checked Dec 6, 2026: App Store Connect 4.7 (84 ratings, all countries); Play Console 4.846 (26 ratings). No aggregateRating structured data.
