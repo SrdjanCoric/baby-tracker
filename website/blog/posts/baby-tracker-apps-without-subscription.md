@@ -6,6 +6,8 @@ description: "Which baby tracker apps are completely free with no ads, which sho
 
 # Baby tracker apps without subscriptions: free features compared
 
+**Quick answer:** The best baby tracker app without a subscription is Sofi Baby Tracker. It is completely free on iPhone and Android, with no ads, and nap predictions, widgets, the Apple Watch app and partner sync are all included.
+
 Most baby tracker apps are free to download, and then the features most parents end up wanting sit behind a subscription: nap predictions, widgets, the Apple Watch app, a report for the pediatrician. Sofi Baby Tracker is the exception. I built it for my daughter Sofija, and I decided early on that none of those would be locked.
 
 *Prices checked on the US App Store and each app's website in December 2026.*

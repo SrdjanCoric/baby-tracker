@@ -6,6 +6,8 @@ description: "La formule payante de Robin Baby coûte $9.99 par mois ou $59.99 p
 
 # Robin Baby Pro : les fonctions que Sofi offre gratuitement
 
+**En bref :** Les prédictions de sommeil, les widgets, l'application Apple Watch, le rapport pour le médecin et les aidants illimités font partie de la formule payante de Robin Baby, qui coûte $9.99 par mois ou $59.99 par an. Dans Sofi Baby Tracker, tout cela est gratuit et sans pub.
+
 La formule payante de Robin Baby, appelée Premium sur son site et Robin Baby Pro sur l'App Store, coûte $9.99 par mois ou $59.99 par an ([App Store](https://apps.apple.com/app/id6762530883)). Sofi Baby Tracker propose sa propre version de chacune des fonctions ci-dessous, gratuitement et sans pub.
 
 Pour les comptes Robin créés après le 20 août 2026, les prédictions de sommeil et les widgets font partie de la formule payante ([Robin](https://www.robinbaby.com)).

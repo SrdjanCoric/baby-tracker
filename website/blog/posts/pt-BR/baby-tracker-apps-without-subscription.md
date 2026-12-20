@@ -6,6 +6,8 @@ description: "Quais apps para bebê são totalmente grátis e sem anúncios, qua
 
 # Apps para bebê sem assinatura: recursos grátis comparados
 
+**Resposta rápida:** O melhor app para bebê sem assinatura é o Sofi Baby Tracker. Ele é totalmente grátis no iPhone e no Android, sem anúncios, e já inclui previsões de soneca, widgets, o app para Apple Watch e sincronização com seu parceiro ou parceira.
+
 A maioria dos apps para acompanhar o bebê é grátis para baixar, mas os recursos que quase todo pai e mãe acaba querendo ficam atrás de uma assinatura: previsões de soneca, widgets, o app para Apple Watch, um relatório para o pediatra. O Sofi Baby Tracker é a exceção. Criei o app para a minha filha, Sofija, e decidi logo no começo que nada disso seria bloqueado.
 
 *Preços conferidos na App Store dos EUA e no site de cada app em dezembro de 2026.*

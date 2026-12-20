@@ -6,6 +6,8 @@ description: "Det betalte abonnementet i Robin Baby koster $9.99 i måneden elle
 
 # Robin Baby Pro-funksjonene du får gratis i Sofi
 
+**Kort svar:** Søvnprognoser, widgeter, Apple Watch-appen, legerapporten og ubegrenset antall omsorgspersoner er en del av det betalte abonnementet i Robin Baby, som koster $9.99 i måneden eller $59.99 i året. I Sofi Baby Tracker er alt dette gratis og uten reklame.
+
 Det betalte abonnementet i Robin Baby, som heter Premium på nettsiden og Robin Baby Pro i App Store, koster $9.99 i måneden eller $59.99 i året ([App Store](https://apps.apple.com/app/id6762530883)). Sofi Baby Tracker har sin egen versjon av hver funksjon nedenfor, gratis og uten reklame.
 
 For Robin-kontoer opprettet etter 20. august 2026 er søvnprognoser og widgeter en del av det betalte abonnementet ([Robin](https://www.robinbaby.com)).

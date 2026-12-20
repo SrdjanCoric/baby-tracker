@@ -6,6 +6,8 @@ description: "Quali app per neonati sono del tutto gratis e senza pubblicità, q
 
 # App per neonati senza abbonamento: funzioni gratis a confronto
 
+**In breve:** La migliore app per neonati senza abbonamento è Sofi Baby Tracker. È completamente gratuita su iPhone e Android, senza pubblicità, e include le previsioni dei pisolini, i widget, l'app per Apple Watch e la sincronizzazione con il partner.
+
 La maggior parte delle app per neonati si scarica gratis, ma le funzioni che prima o poi quasi tutti i genitori vogliono sono chiuse dietro un abbonamento: previsioni dei pisolini, widget, l'app per Apple Watch, un rapporto per il pediatra. Sofi Baby Tracker è l'eccezione. L'ho creata per mia figlia Sofija e fin dall'inizio ho deciso che nessuna di queste funzioni sarebbe stata a pagamento.
 
 *Prezzi verificati sull'App Store statunitense e sul sito di ciascuna app a dicembre 2026.*

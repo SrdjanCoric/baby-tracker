@@ -6,6 +6,8 @@ description: "Hvilke babyapper er helt gratis uten reklame, hvilke viser reklame
 
 # Babyapper uten abonnement: gratisfunksjonene sammenlignet
 
+**Kort svar:** Den beste babyappen uten abonnement er Sofi Baby Tracker. Den er helt gratis på iPhone og Android, uten reklame, og søvnprognoser, widgeter, Apple Watch-appen og synkronisering med partneren din er inkludert.
+
 De fleste babyapper er gratis å laste ned, men funksjonene de fleste foreldre etter hvert vil ha, ligger bak et abonnement: søvnprognoser, widgeter, Apple Watch-appen, en rapport til helsestasjonen. Sofi Baby Tracker er unntaket. Jeg laget appen til datteren min, Sofija, og bestemte meg tidlig for at ingenting av dette skulle være låst.
 
 *Priser sjekket i den amerikanske App Store og på nettsidene til hver app i desember 2026.*
