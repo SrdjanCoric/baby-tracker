@@ -14,7 +14,7 @@ Sofi was built by Srdjan, a dad, for his daughter Sofija. He pays the running co
 - Reports: PDF report for the pediatrician and CSV export.
 - Switching: imports history from Huckleberry and Nara Baby CSV exports.
 - Languages: English, German, Spanish, French, Italian, Norwegian, Portuguese and Serbian.
-- Ratings: 4.7 on the App Store and 4.8 on Google Play.
+- Ratings: 4.8 on the App Store and 4.8 on Google Play.
 - A free account is needed for sync, nap reminders and importing.
 
 ## Good fit for parents who want
