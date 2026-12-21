@@ -1941,3 +1941,92 @@ describe("a sleep saved through Log past never needs a morning answer", () => {
     expect(pending([night, sleep])).toEqual([]);
   });
 });
+
+describe("no extra nap after a week with the same nap count", () => {
+  // One day per entry, from Apr 10. Each day: night ends 08:00, naps of 60m spaced 3h apart,
+  // bedtime 21:30.
+  function buildDays(napCounts: number[]): ProcessedSleep[] {
+    const sleeps: ProcessedSleep[] = [];
+    napCounts.forEach((count, index) => {
+      const day = 10 + index;
+      sleeps.push(ps(ld(2026, 4, day - 1, 21, 30), ld(2026, 4, day, 8, 0)));
+      for (let n = 0; n < count; n++) {
+        const startHour = 11 + n * 3;
+        sleeps.push(ps(ld(2026, 4, day, startHour, 0), ld(2026, 4, day, startHour + 1, 0)));
+      }
+    });
+    const lastDay = 10 + napCounts.length - 1;
+    sleeps.push(ps(ld(2026, 4, lastDay, 21, 30), ld(2026, 4, lastDay + 1, 8, 0)));
+    return sleeps;
+  }
+
+  it("records the nap count when each of the last 7 days had the same count", () => {
+    const model = computeSleepModel(buildDays([2, 2, 2, 2, 2, 2, 2]), 7, 19)!;
+    expect(model.stableNapCount).toBe(2);
+  });
+
+  it("only looks at the most recent 7 days", () => {
+    const model = computeSleepModel(buildDays([3, 2, 2, 2, 2, 2, 2, 2]), 7, 19)!;
+    expect(model.stableNapCount).toBe(2);
+  });
+
+  it("has no stable nap count when one of the last 7 days differs", () => {
+    const model = computeSleepModel(buildDays([2, 2, 3, 2, 2, 2, 2]), 7, 19)!;
+    expect(model.stableNapCount).toBeNull();
+  });
+
+  it("has no stable nap count with fewer than 7 days of data", () => {
+    const model = computeSleepModel(buildDays([2, 2, 2, 2, 2, 2]), 7, 19)!;
+    expect(model.stableNapCount).toBeNull();
+  });
+
+  it("leaves the age-based starter model without a stable nap count", () => {
+    const model = getAgeFallbackModel(ld(2026, 1, 1, 0), ld(2026, 10, 1, 12))!;
+    expect(model.stableNapCount ?? null).toBeNull();
+  });
+
+  // A 10-month-old on 2 naps for a week. Second nap ended at 16:13, about 30 min earlier than
+  // usual. Usual gap from the last nap to bed 277.5m, usual bedtime 21:30, first wake window 177m.
+  const twoNapModel = {
+    primaryNapCount: 2,
+    secondaryNapCount: null as number | null,
+    startRelativeWakeWindows: { "0": 177 },
+    penultimateWakeWindow: 200,
+    bedtimeWakeWindow: 277.5,
+    medianNapDuration: 70,
+    napCountDistribution: { 2: 6 },
+    medianBedtimeStart: 21.5,
+  };
+
+  it("predicts bedtime instead of a third nap when the nap count was stable", () => {
+    const model = { ...twoNapModel, stableNapCount: 2 };
+    const result = predictNextSleep(model, 2, 2, ld(2026, 12, 21, 16, 13), 21, 7);
+    expect(result!.type).toBe("bedtime");
+    // 16:13 + 277.5m = 20:50:30
+    expect(result!.predictedTime).toEqual(ld(2026, 12, 21, 20, 50, 30));
+  });
+
+  it("still suggests an extra nap when the nap count was not stable", () => {
+    const model = { ...twoNapModel, stableNapCount: null };
+    const result = predictNextSleep(model, 2, 2, ld(2026, 12, 21, 16, 13), 21, 7);
+    expect(result!.type).toBe("nap");
+    // 16:13 + 177m = 19:10
+    expect(result!.predictedTime).toEqual(ld(2026, 12, 21, 19, 10));
+  });
+
+  it("still suggests an extra nap when the time to bedtime is over 1.5 times the usual gap", () => {
+    // 13:00 to 21:30 = 510m, more than 1.5 × 277.5 = 416.25m
+    const model = { ...twoNapModel, stableNapCount: 2 };
+    const result = predictNextSleep(model, 2, 2, ld(2026, 12, 21, 13, 0), 21, 7);
+    expect(result!.type).toBe("nap");
+    // 13:00 + 177m = 15:57
+    expect(result!.predictedTime).toEqual(ld(2026, 12, 21, 15, 57));
+  });
+
+  it("predicts bedtime when the time to bedtime is exactly 1.5 times the usual gap", () => {
+    // 21:30 - 416.25m = 14:33:45
+    const model = { ...twoNapModel, stableNapCount: 2 };
+    const result = predictNextSleep(model, 2, 2, ld(2026, 12, 21, 14, 33, 45), 21, 7);
+    expect(result!.type).toBe("bedtime");
+  });
+});

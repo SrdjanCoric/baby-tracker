@@ -21,6 +21,8 @@ export interface SleepPredictionModel {
   medianNapDuration: number;
   napCountDistribution: Record<number, number>;
   medianBedtimeStart: number | null;
+  /** Nap count shared by each of the last 7 logged days before today, or null. */
+  stableNapCount?: number | null;
 }
 
 export interface ProcessedSleep {
@@ -711,6 +713,14 @@ export function computeSleepModel(
 
   const medianBedtimeStart = computeMedianBedtimeStart(sleeps, last7, dayEndHour);
 
+  const localToday = getDayKey(new Date());
+  const pastWeek = qualifyingDays.filter((d) => d.date !== localToday).slice(-STABLE_NAP_COUNT_DAYS);
+  const stableNapCount =
+    pastWeek.length === STABLE_NAP_COUNT_DAYS &&
+    pastWeek.every((d) => d.naps.length === pastWeek[0].naps.length)
+      ? pastWeek[0].naps.length
+      : null;
+
   const result: SleepPredictionModel = {
     primaryNapCount,
     secondaryNapCount: null,
@@ -720,6 +730,7 @@ export function computeSleepModel(
     medianNapDuration: allNapDurations.length > 0 ? median(allNapDurations) : 45,
     napCountDistribution: napCountDist,
     medianBedtimeStart,
+    stableNapCount,
   };
   return result;
 }
@@ -758,7 +769,7 @@ export function predictNextSleep(
   const dayEndTime = hourToDate(dayEndHour, ref);
 
   if (completedNapsToday >= selectedNapCount) {
-    return predictAfterAllNaps(model, lastWakeTime, anchorTime, dayEndTime);
+    return predictAfterAllNaps(model, completedNapsToday, lastWakeTime, anchorTime, dayEndTime);
   }
 
   const candidateBedtime = new Date(
@@ -828,6 +839,7 @@ export function predictNextSleep(
 
 function predictAfterAllNaps(
   model: SleepPredictionModel,
+  completedNapsToday: number,
   lastWakeTime: Date,
   anchorTime: Date,
   dayEndTime?: Date
@@ -836,7 +848,10 @@ function predictAfterAllNaps(
     lastWakeTime.getTime() + model.bedtimeWakeWindow * 60 * 1000
   );
 
-  if (!isInBedtimeZone(candidateBedtime, anchorTime, dayEndTime)) {
+  if (
+    !isInBedtimeZone(candidateBedtime, anchorTime, dayEndTime) &&
+    !isUsualNapCountDone(model, completedNapsToday, lastWakeTime, anchorTime)
+  ) {
     const fallbackWW = getFallbackWakeWindow(model);
     const extraNapStart = new Date(
       lastWakeTime.getTime() + fallbackWW * 60 * 1000
@@ -925,6 +940,8 @@ function capBedtime(predictedTime: Date, anchorTime: Date): Date {
 }
 
 const DAY_END_ANCHOR_MAX_DISTANCE_MINUTES = 90;
+const STABLE_NAP_COUNT_DAYS = 7;
+const EXTRA_NAP_GAP_MULTIPLIER = 1.5;
 
 function isInBedtimeZone(time: Date, anchorTime: Date, dayEndTime?: Date): boolean {
   const minutesBefore = (anchorTime.getTime() - time.getTime()) / 60000;
@@ -938,6 +955,21 @@ function isInBedtimeZone(time: Date, anchorTime: Date, dayEndTime?: Date): boole
   }
 
   return false;
+}
+
+/**
+ * After a week on the same nap count, an early end to the last nap means an earlier bedtime,
+ * not an extra nap. A very long stretch to bedtime still allows one (young babies' catnaps).
+ */
+function isUsualNapCountDone(
+  model: SleepPredictionModel,
+  completedNapsToday: number,
+  lastWakeTime: Date,
+  anchorTime: Date
+): boolean {
+  if (model.stableNapCount == null || completedNapsToday < model.stableNapCount) return false;
+  const minutesToUsualBedtime = minutesBetween(lastWakeTime, anchorTime);
+  return minutesToUsualBedtime <= model.bedtimeWakeWindow * EXTRA_NAP_GAP_MULTIPLIER;
 }
 
 function getFallbackWakeWindow(model: SleepPredictionModel): number {
