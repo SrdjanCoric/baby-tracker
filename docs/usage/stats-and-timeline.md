@@ -60,6 +60,8 @@
 ## Timeline
 
 - [ ] [Today] Newest first, grouped by the calendar day each entry starts. Shows 14 days and loads 14 more on scroll. — weak: app/(tabs)/timeline.component.test.tsx
+- [x] [Decided] Older history loads back to 90 days before the baby's birth date (3 years without one), and pauses after 4 empty two-week windows in a row until the user scrolls. A short list never keeps loading on its own. — test: app/(tabs)/timeline.component.test.tsx; e2e/flows/baby/switch-babies-timeline-settles.yaml
+- [x] [Decided] After a baby switch the timeline starts from today and waits for the new baby's data before loading older history. — test: app/(tabs)/timeline.component.test.tsx
 - [ ] [Today] A sleep crossing midnight sits under its start day and shows "start – end +1".
 - [ ] [Today] Filter shows one activity type. The daily summary card shows only when one type is selected.
 - [ ] [Today] Sleep totals in the summary use the sleep day. Everything else uses the calendar day. — weak: src/utils/timeline.test.ts

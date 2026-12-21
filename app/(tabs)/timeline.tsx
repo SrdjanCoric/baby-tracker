@@ -23,6 +23,8 @@ import {
 } from "@/utils/timeline";
 import { buildOngoingSleepEntry, type OngoingSleepEntry } from "@/utils/ongoing-sleep";
 import { useTimeRefresh } from "@/hooks/useTimeRefresh";
+import { useBabyDataReady } from "@/hooks/useBabyDataReady";
+import { getEarliestTimelineHistoryDate, MAX_EMPTY_HISTORY_STEPS } from "@/utils/timeline-history";
 import type { StoredFeedingEntry } from "@/services/feeding-storage";
 import type { StoredSleepEntry } from "@/services/sleep-storage";
 import type { StoredDiaperEntry } from "@/services/diaper-storage";
@@ -157,6 +159,9 @@ export default function TimelineScreen() {
   const { members } = useHousehold();
   const { timeFormat } = useTimeFormat();
   const { selectedBaby } = useBaby();
+  // Right after a baby switch the providers still hold the previous baby's entries;
+  // the history window waits until the new baby's own data has loaded.
+  const isBabyDataReady = useBabyDataReady();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
 
@@ -187,6 +192,16 @@ export default function TimelineScreen() {
     today.setHours(0, 0, 0, 0);
     return today;
   });
+  // Each baby starts from today with the default window.
+  const [windowBabyId, setWindowBabyId] = useState(selectedBaby?.id);
+  if (windowBabyId !== selectedBaby?.id) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    setWindowBabyId(selectedBaby?.id);
+    setDaysToShow(14);
+    setAnchorDate(today);
+    setSummaryDate(today);
+  }
 
   useEffect(() => {
     const task = InteractionManager.runAfterInteractions(() => {
@@ -695,19 +710,49 @@ export default function TimelineScreen() {
     return anchorDate.getTime() < today.getTime();
   }, [anchorDate]);
 
+  const earliestHistoryDate = useMemo(
+    () => getEarliestTimelineHistoryDate(selectedBaby?.birthDate, new Date()),
+    [selectedBaby?.birthDate]
+  );
+  const canLoadOlderHistory = cutoffDate > earliestHistoryDate;
+
   // When content is too short to scroll, onEndReached never fires.
   // Auto-expand until enough entries are visible or all data is loaded.
   useEffect(() => {
-    if (hasMoreData && paginatedEntries.length < 10) {
+    if (isBabyDataReady && hasMoreData && paginatedEntries.length < 10) {
       setDaysToShow(prev => prev + 14);
     }
-  }, [hasMoreData, paginatedEntries.length, daysToShow]);
+  }, [isBabyDataReady, hasMoreData, paginatedEntries.length, daysToShow]);
 
+  // A short list keeps its end in view, so onEndReached fires after every load.
+  // Older history is requested only back to the baby's earliest possible entries, and
+  // stops after several older windows in a row found nothing, until the user scrolls.
+  const emptyHistoryStepsRef = useRef(0);
+  const entriesAtLastLoadMoreRef = useRef<number | null>(null);
   const handleLoadMore = useCallback(() => {
-    if (hasMoreData || rangeStatus === "loaded") {
+    if (!isBabyDataReady) return;
+    if (hasMoreData) {
       setDaysToShow(prev => prev + 14);
+      return;
     }
-  }, [hasMoreData, rangeStatus]);
+    if (rangeStatus !== "loaded" || !canLoadOlderHistory) return;
+    const entryCount = paginatedEntries.length;
+    emptyHistoryStepsRef.current =
+      entriesAtLastLoadMoreRef.current === entryCount ? emptyHistoryStepsRef.current + 1 : 0;
+    entriesAtLastLoadMoreRef.current = entryCount;
+    if (emptyHistoryStepsRef.current >= MAX_EMPTY_HISTORY_STEPS) return;
+    setDaysToShow(prev => prev + 14);
+  }, [canLoadOlderHistory, hasMoreData, isBabyDataReady, paginatedEntries.length, rangeStatus]);
+
+  const handleScrollBeginDrag = useCallback(() => {
+    emptyHistoryStepsRef.current = 0;
+    entriesAtLastLoadMoreRef.current = null;
+  }, []);
+
+  // A new baby or a jump to another date starts counting empty windows again.
+  useEffect(() => {
+    handleScrollBeginDrag();
+  }, [anchorDate, handleScrollBeginDrag, selectedBaby?.id]);
 
   // Type cast for t function to match component interfaces
   const translate = t as (key: string, options?: Record<string, unknown>) => string;
@@ -832,6 +877,7 @@ export default function TimelineScreen() {
           className="flex-1"
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.5}
+          onScrollBeginDrag={handleScrollBeginDrag}
           ListHeaderComponent={rangeStatus === "error" ? (
             <View
               className="mx-4 my-2 p-3 rounded-xl"

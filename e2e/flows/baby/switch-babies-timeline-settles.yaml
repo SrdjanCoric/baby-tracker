@@ -1,0 +1,47 @@
+appId: com.sofibaby.app
+name: Timeline settles for a baby with one entry after a switch
+tags:
+  - baby
+  - timeline
+# Signed-in owner with two babies (npm run e2e:seed); the second baby has no
+# history. Switch to it, start a sleep and open the timeline: its one running
+# entry shows and the history spinner goes away instead of loading forever.
+# Run with E2E_EMAIL=e2e-owner@test.local.
+---
+- runFlow: ../household-timers/login.yaml
+
+- tapOn:
+    id: "selected-baby-name"
+- tapOn:
+    text: "^E2E Baby Two$"
+- extendedWaitUntil:
+    visible:
+      id: "selected-baby-name"
+      text: "^E2E Baby Two$"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "baby-switch-loading"
+    timeout: 10000
+
+- runFlow: ../household-timers/start/sleep.yaml
+- runFlow: ../household-timers/assert-owned.yaml
+
+- runFlow: ../../helpers/open-timeline.yaml
+- extendedWaitUntil:
+    visible:
+      id: "timeline-item"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "timeline-range-loading"
+    timeout: 20000
+# Still settled a while later: nothing keeps asking for older history.
+- runFlow:
+    file: ../../helpers/wait.yaml
+    env:
+      WAIT_MS: "5000"
+- assertNotVisible:
+    id: "timeline-range-loading"
+- assertVisible:
+    id: "timeline-item"

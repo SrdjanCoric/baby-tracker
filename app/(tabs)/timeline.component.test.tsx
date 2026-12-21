@@ -2,7 +2,8 @@ import { createFeedingTimerAdapter } from "@/services/timer-adapters/feeding-tim
 import { createPumpingTimerAdapter } from "@/services/timer-adapters/pumping-timer-adapter";
 import { createTummyTimeTimerAdapter } from "@/services/timer-adapters/tummy-time-timer-adapter";
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { SectionList } from "react-native";
 import TimelineScreen from "./timeline";
 
 let mockFeedings: Array<Record<string, unknown>> = [];
@@ -127,6 +128,9 @@ const emptySleepState = () => ({
 let mockSleepState = emptySleepState();
 
 let mockRangeStatus: "unverified" | "loading" | "loaded" | "error" = "unverified";
+// The binding every activity provider reports, so a test can show data still loading
+// for the selected baby.
+let mockProviderBinding: Record<string, unknown> = { babyId: "baby-1", status: "ready" };
 const mockGetRangeStatus = () => mockRangeStatus;
 
 jest.mock("@/contexts", () => ({
@@ -136,6 +140,7 @@ jest.mock("@/contexts", () => ({
     refreshFeedings: jest.fn(async () => {}),
     loadFeedingRange: mockRangeLoaders.feeding,
     getFeedingRangeStatus: mockGetRangeStatus,
+    babyBinding: mockProviderBinding,
   }),
   useSleep: () => ({
     sleeps: mockSleepState.sleeps,
@@ -153,6 +158,7 @@ jest.mock("@/contexts", () => ({
     refreshDiapers: jest.fn(async () => {}),
     loadDiaperRange: mockRangeLoaders.diaper,
     getDiaperRangeStatus: mockGetRangeStatus,
+    babyBinding: mockProviderBinding,
   }),
   usePumping: () => ({
     pumpings: mockPumpings,
@@ -160,6 +166,7 @@ jest.mock("@/contexts", () => ({
     refreshPumpings: jest.fn(async () => {}),
     loadPumpingRange: mockRangeLoaders.pumping,
     getPumpingRangeStatus: mockGetRangeStatus,
+    babyBinding: mockProviderBinding,
   }),
   useGrowth: () => ({
     measurements: [],
@@ -174,6 +181,7 @@ jest.mock("@/contexts", () => ({
     refreshTummyTimes: jest.fn(async () => {}),
     loadTummyTimeRange: mockRangeLoaders.tummyTime,
     getTummyTimeRangeStatus: mockGetRangeStatus,
+    babyBinding: mockProviderBinding,
   }),
   useHealth: () => ({
     healthEntries: [],
@@ -203,6 +211,7 @@ describe("Timeline historical ranges", () => {
     mockPumpings = [];
     mockTummyTimes = [];
     mockSleepState = emptySleepState();
+    mockProviderBinding = { babyId: "baby-1", status: "ready" };
     mockSummaryCardProps.length = 0;
     jest.useFakeTimers();
     jest.setSystemTime(new Date("2026-01-20T12:00:00.000Z"));
@@ -243,6 +252,100 @@ describe("Timeline historical ranges", () => {
     const requestedRange = mockRangeLoaders.feeding.mock.calls[1][0];
     expect(requestedRange.start).toBe(new Date(2025, 5, 1, 0, 0, 0, 0).toISOString());
     expect(requestedRange.end).toBe(new Date(2025, 5, 16, 0, 0, 0, 0).toISOString());
+  });
+
+  it("stops asking for older history at the baby's earliest possible entries when the list is short", async () => {
+    // One entry fits on screen, so the end of the list stays in view after every load.
+    mockRangeStatus = "loaded";
+    mockFeedings = [{
+      id: "only-feeding",
+      babyId: "baby-1",
+      type: "bottle",
+      startedAt: new Date(2026, 0, 20, 8).toISOString(),
+      createdAt: new Date(2026, 0, 20, 8).toISOString(),
+      updatedAt: new Date(2026, 0, 20, 8).toISOString(),
+    }];
+
+    render(<TimelineScreen />);
+    jest.runOnlyPendingTimers();
+    await waitFor(() => expect(screen.getByTestId("timeline-item")).toBeTruthy());
+
+    // The user keeps scrolling, so empty windows never stop the search on their own.
+    const list = screen.UNSAFE_getByType(SectionList);
+    for (let i = 0; i < 80; i++) {
+      act(() => {
+        list.props.onScrollBeginDrag?.();
+        list.props.onEndReached?.({ distanceFromEnd: 0 });
+      });
+    }
+
+    // Born 2025-01-01: history is read back to 90 days before birth, then no further.
+    const earliest = new Date(2024, 9, 3).getTime();
+    const starts = mockRangeLoaders.feeding.mock.calls.map(
+      ([range]: [{ start: string }]) => new Date(range.start).getTime()
+    );
+    const oldestStart = Math.min(...starts);
+    expect(oldestStart).toBeLessThanOrEqual(earliest);
+    expect(oldestStart).toBeGreaterThan(earliest - 15 * 24 * 60 * 60 * 1000);
+  });
+
+  it("stops asking for older history after four empty windows in a row until the user scrolls", async () => {
+    mockRangeStatus = "loaded";
+    mockFeedings = [{
+      id: "only-feeding",
+      babyId: "baby-1",
+      type: "bottle",
+      startedAt: new Date(2026, 0, 20, 8).toISOString(),
+      createdAt: new Date(2026, 0, 20, 8).toISOString(),
+      updatedAt: new Date(2026, 0, 20, 8).toISOString(),
+    }];
+
+    render(<TimelineScreen />);
+    jest.runOnlyPendingTimers();
+    await waitFor(() => expect(screen.getByTestId("timeline-item")).toBeTruthy());
+
+    const list = screen.UNSAFE_getByType(SectionList);
+    const distinctStarts = () =>
+      new Set(mockRangeLoaders.feeding.mock.calls.map(([range]: [{ start: string }]) => range.start)).size;
+    for (let i = 0; i < 20; i++) {
+      act(() => {
+        list.props.onEndReached?.({ distanceFromEnd: 0 });
+      });
+    }
+    // The first window plus four older ones, then nothing more without a scroll.
+    expect(distinctStarts()).toBe(5);
+
+    act(() => {
+      list.props.onScrollBeginDrag?.();
+      list.props.onEndReached?.({ distanceFromEnd: 0 });
+    });
+    expect(distinctStarts()).toBe(6);
+  });
+
+  it("does not widen the history window while the selected baby's data is still loading", async () => {
+    mockRangeStatus = "loaded";
+    mockProviderBinding = { babyId: "baby-2", status: "ready" };
+    // Entries from before the window, as the previous baby's list looks right after a switch.
+    mockFeedings = [{
+      id: "older-feeding",
+      babyId: "baby-2",
+      type: "bottle",
+      startedAt: new Date(2025, 8, 1, 8).toISOString(),
+      createdAt: new Date(2025, 8, 1, 8).toISOString(),
+      updatedAt: new Date(2025, 8, 1, 8).toISOString(),
+    }];
+
+    render(<TimelineScreen />);
+    jest.runOnlyPendingTimers();
+    await waitFor(() => expect(mockRangeLoaders.feeding).toHaveBeenCalled());
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+
+    const starts = new Set(
+      mockRangeLoaders.feeding.mock.calls.map(([range]: [{ start: string }]) => range.start)
+    );
+    expect([...starts]).toEqual([new Date(2026, 0, 6, 0, 0, 0, 0).toISOString()]);
   });
 
   it("shows range progress instead of an empty day until an uncached interval is verified", async () => {
