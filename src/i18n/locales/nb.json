@@ -697,10 +697,7 @@
     "genderOptional": "Kjønn (valgfritt)",
     "boy": "Gutt",
     "girl": "Jente",
-    "saveChanges": "Lagre endringer",
-    "timerRunningTitle": "Tidtaker går",
-    "timerRunningMessage": "Stopp den aktive tidtakeren før du bytter baby. Den lagres for den nåværende babyen.",
-    "stopAndSwitch": "Stopp og bytt"
+    "saveChanges": "Lagre endringer"
   },
   "quickAmounts": {
     "feedingSettings": "Innstillinger for mating",

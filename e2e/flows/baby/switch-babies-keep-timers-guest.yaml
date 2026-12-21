@@ -1,0 +1,110 @@
+appId: com.sofibaby.app
+name: Switch babies while sleep timers run (guest)
+tags:
+  - baby
+  - timers
+# Guest (no account) with two babies on this phone. Same steps as
+# switch-babies-keep-timers.yaml: both sleep timers survive every switch and a
+# reopen, and each stop saves under its own baby.
+---
+- runFlow: ../../helpers/setup-with-baby.yaml
+- runFlow: ../../helpers/add-second-baby.yaml
+# Adding a baby selects it; start from the first baby.
+- tapOn:
+    id: "selected-baby-name"
+- tapOn:
+    text: "^Test Baby$"
+- extendedWaitUntil:
+    visible:
+      id: "selected-baby-name"
+      text: "^Test Baby$"
+    timeout: 10000
+
+# First baby: start sleep.
+- runFlow: ../household-timers/start/sleep.yaml
+- runFlow: ../household-timers/assert-owned.yaml
+
+# Switch to the second baby: no dialog, no running sleep shown.
+- tapOn:
+    id: "selected-baby-name"
+- tapOn:
+    text: "^Second E2E Baby$"
+- assertNotVisible:
+    text: "Stop & Switch"
+- extendedWaitUntil:
+    visible:
+      id: "selected-baby-name"
+      text: "^Second E2E Baby$"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "sleep-card"
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible:
+    id: "sleep-card-own-active"
+
+# Second baby: start sleep.
+- runFlow: ../household-timers/start/sleep.yaml
+- runFlow: ../household-timers/assert-owned.yaml
+
+# Back to the first baby: its sleep is still running.
+- scrollUntilVisible:
+    element:
+      id: "selected-baby-name"
+    direction: UP
+- tapOn:
+    id: "selected-baby-name"
+- tapOn:
+    text: "^Test Baby$"
+- extendedWaitUntil:
+    visible:
+      id: "selected-baby-name"
+      text: "^Test Baby$"
+    timeout: 10000
+- runFlow: ../household-timers/assert-owned.yaml
+
+# Reopen the app: both timers come back on their own baby.
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: "selected-baby-name"
+      text: "^Test Baby$"
+    timeout: 60000
+- runFlow: ../household-timers/assert-owned.yaml
+
+# Stop the first baby's sleep from Home.
+- runFlow:
+    file: ../household-timers/stop/dashboard-sleep.yaml
+    env:
+      CARD_STATE: own-active
+- extendedWaitUntil:
+    notVisible:
+      id: "sleep-card-own-active"
+    timeout: 20000
+
+# Second baby: its sleep is still running after the first baby's stop.
+- scrollUntilVisible:
+    element:
+      id: "selected-baby-name"
+    direction: UP
+- tapOn:
+    id: "selected-baby-name"
+- tapOn:
+    text: "^Second E2E Baby$"
+- extendedWaitUntil:
+    visible:
+      id: "selected-baby-name"
+      text: "^Second E2E Baby$"
+    timeout: 10000
+- runFlow: ../household-timers/assert-owned.yaml
+- runFlow:
+    file: ../household-timers/stop/dashboard-sleep.yaml
+    env:
+      CARD_STATE: own-active
+- extendedWaitUntil:
+    notVisible:
+      id: "sleep-card-own-active"
+    timeout: 20000

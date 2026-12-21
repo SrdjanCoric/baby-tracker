@@ -24,13 +24,11 @@ Timer types: feeding (breast), sleep, pumping, tummy time.
 
 ## Multiple babies
 
-- [ ] [Decided] Each baby has its own timers. Two babies can have the same type running at once. — weak: src/services/sleep-storage.test.ts
-- [ ] [Decided] Start sleep on baby A, switch to baby B, start sleep on B, switch back to A: A's timer is still running with the right time and can be paused or stopped.
-- [ ] [Bug] Today switching babies on Home while any timer runs only offers "Stop & Switch", which stops every running timer first (BabySelector.tsx:92).
+- [x] [Decided] Each baby has its own timers. Two babies can have the same type running at once. — test: src/__tests__/baby-switch-timers.integration.test.tsx
+- [x] [Decided] Start sleep on baby A, switch to baby B, start sleep on B, switch back to A: A's timer is still running with the right time and can be paused or stopped. Each stop saves under its own baby. — test: src/__tests__/baby-switch-timers.integration.test.tsx
+- [x] [Decided] Switching babies happens at once and never stops, pauses or deletes any timer. The screen shows only the selected baby's timers. — test: src/__tests__/baby-switch-timers.integration.test.tsx; src/components/BabySelector.component.test.tsx
 - [ ] [Decided] Stopping A's timer never touches B's. — weak: src/services/timer-stop-coordinator.test.ts
-- [ ] [Bug] Today switching babies can wipe the other baby's timer from the screen while the server lock stays. Restarting it then fails with "locked by" yourself until the app is reopened. (Found by reading code, not reproduced yet.)
-- [ ] [Bug] Today in guest mode A's timer can show on B's card, and stopping it saves the entry under B.
-- [ ] [Today] Stopping A's timer from another device while this device shows B: A's timer is gone when switching back to A (when online). — weak: src/services/timer-lifecycle.test.ts
+- [x] [Today] Stopping A's timer from another device while this device shows B: A's timer is gone when switching back to A (when online). — test: src/__tests__/baby-switch-timers.integration.test.tsx
 
 ## Lock Screen (Live Activity, iPhone)
 

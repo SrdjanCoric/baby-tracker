@@ -56,6 +56,7 @@ import {
   type BabyProviderBindingToken,
   useBabyProviderBinding,
 } from "@/hooks/useBabyProviderBinding";
+import { useBabySwitch } from "@/hooks/useBabySwitch";
 import {
   acceptTimerCompletion,
   discardTimerCompletion,
@@ -441,6 +442,28 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
     }
   );
   const observedOwnedTimerRef = useRef<string | null>(null);
+  // On a switch to another baby, forget the previous baby's running timer in
+  // memory only. Nothing is stopped: it stays in storage and on the server,
+  // the load for the new baby restores that baby's own timer, and switching
+  // back restores this one. The Lock Screen shows one timer per type, for the
+  // selected baby.
+  const forgetPreviousBabyTimer = useCallback(() => {
+    liveActivityIdRef.current = null;
+    observedOwnedTimerRef.current = null;
+    dispatch({ type: "STOP_TIMER" });
+  }, []);
+  const { isSwitchPending: isBabySwitchPending, isBabySelected } = useBabySwitch(
+    selectedBaby?.id,
+    user ? `${user.id}:${user.householdId ?? "no-household"}` : "guest",
+    forgetPreviousBabyTimer
+  );
+  // The baby a stop in progress belongs to. Restores for another baby are not
+  // held back by it, so switching during a slow save still shows the newly
+  // selected baby's own timer.
+  const stoppingBabyIdRef = useRef<string | null>(null);
+  const selectedBabyActiveTimer = isBabySwitchPending
+    ? null
+    : state.activeTimer;
   const {
     babyBinding,
     beginBabyBinding,
@@ -510,7 +533,9 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
       const adapter = createFeedingTimerAdapter({
         babyId: selectedBaby.id,
         dispatchRestoreTimer: (restoredTimer) => {
-          dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
+          if (isBabySelected(selectedBaby.id)) {
+            dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
+          }
         },
       });
 
@@ -523,7 +548,9 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         completedRecords: feedings,
         stopVersionAtStart,
         currentStopVersion: () => stopVersionRef.current,
-        isStopping: () => isStoppingRef.current,
+        isStopping: () =>
+          isStoppingRef.current &&
+          stoppingBabyIdRef.current === selectedBaby.id,
         isCurrentBabyBinding: () => isCurrentBabyBinding(bindingToken),
         liveActivityIdRef,
         refreshLocks,
@@ -534,14 +561,20 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
                 startedAt: completion.startedAt,
               })
             : FeedingStorageService.addFeeding(input),
-        dispatchStopTimer: () => dispatch({ type: "STOP_TIMER" }),
-        dispatchAddRecord: (record) =>
-          dispatch({ type: "ADD_FEEDING", payload: record }),
+        dispatchStopTimer: () => {
+          if (isBabySelected(selectedBaby.id)) dispatch({ type: "STOP_TIMER" });
+        },
+        dispatchAddRecord: (record) => {
+          if (isBabySelected(selectedBaby.id)) {
+            dispatch({ type: "ADD_FEEDING", payload: record });
+          }
+        },
         errorLabel: "[FeedingContext]",
         timerSnapshot,
       });
     },
     [
+      isBabySelected,
       isCurrentBabyBinding,
       refreshLocks,
       selectedBaby,
@@ -633,7 +666,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
       activityType: "feeding",
       babyId,
       userId: user?.id,
-      activeTimer: state.activeTimer,
+      activeTimer: selectedBabyActiveTimer,
       locks: activeTimerLocks,
       locksLoading: activeTimerLocksLoading,
       observedTimerInstanceIdRef: observedOwnedTimerRef,
@@ -699,7 +732,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         await FeedingStorageService.clearActiveTimer(babyId);
       },
     });
-  }, [activeTimerLocks, activeTimerLocksLoading, selectedBaby, state.activeTimer, user?.id]);
+  }, [activeTimerLocks, activeTimerLocksLoading, selectedBaby, selectedBabyActiveTimer, user?.id]);
 
   useEffect(
     () => registerForegroundRefreshLoader?.("feedings", () => loadFeedings(true)),
@@ -746,10 +779,15 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      dispatch({
-        type: "START_TIMER",
-        payload: { startTime, side, lockState, ...identity },
-      });
+      // The user may have switched to another baby while the lock request
+      // was in flight. The timer still starts for its own baby (storage, lock,
+      // Live Activity) but must not appear on the newly selected baby's screen.
+      if (isBabySelected(selectedBaby.id)) {
+        dispatch({
+          type: "START_TIMER",
+          payload: { startTime, side, lockState, ...identity },
+        });
+      }
 
       const activityId = await startTimerLiveActivity(
         "feeding",
@@ -758,7 +796,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         startTime,
         user?.id && lockState === "owned" ? { babyId: selectedBaby.id, timerInstanceId: identity.timerInstanceId, userId: user.id } : undefined
       );
-      if (activityId) {
+      if (activityId && isBabySelected(selectedBaby.id)) {
         liveActivityIdRef.current = activityId;
       }
 
@@ -776,7 +814,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
 
       return { success: true };
     },
-    [selectedBaby, user?.id]
+    [isBabySelected, selectedBaby, user?.id]
   );
 
   const completeBreastfeedingTimer = useCallback(
@@ -791,12 +829,17 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
       }
       if (isStoppingRef.current) return null;
       isStoppingRef.current = true;
+      stoppingBabyIdRef.current = selectedBaby.id;
       setIsStopping(true);
       stopVersionRef.current++;
       const activeTimer = state.activeTimer;
+      // After a switch to another baby the ref belongs to that baby; this
+      // stop ends only the Live Activity it had when it began.
+      const stopLiveActivityId = liveActivityIdRef.current;
 
       const finishTimer = async () => {
-        dispatch({ type: "STOP_TIMER" });
+        const stopsSelectedBaby = isBabySelected(selectedBaby.id);
+        if (stopsSelectedBaby) dispatch({ type: "STOP_TIMER" });
         // Start the durable lock release immediately so its write-ahead
         // intent is persisted before the app can be suspended mid-cleanup.
         const releaseLockPromise = user?.id
@@ -817,13 +860,16 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
           );
         }
         try {
-          const endedById = liveActivityIdRef.current
-            ? await endTimerLiveActivity(liveActivityIdRef.current)
+          const ownLiveActivityId = stopsSelectedBaby
+            ? liveActivityIdRef.current
+            : stopLiveActivityId;
+          const endedById = ownLiveActivityId
+            ? await endTimerLiveActivity(ownLiveActivityId)
             : false;
-          if (!endedById) {
+          if (!endedById && stopsSelectedBaby) {
             await endLiveActivityByType("feeding");
           }
-          liveActivityIdRef.current = null;
+          if (stopsSelectedBaby) liveActivityIdRef.current = null;
         } catch (error) {
           console.error(
             "[FeedingContext] Failed to end completed Live Activity:",
@@ -936,15 +982,18 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         }
 
         await markTimerCompletionDurable(completion);
-        dispatch({ type: "ADD_FEEDING", payload: feeding });
+        if (isBabySelected(selectedBaby.id)) {
+          dispatch({ type: "ADD_FEEDING", payload: feeding });
+        }
         await finishTimer();
         return feeding;
       } finally {
         isStoppingRef.current = false;
+        stoppingBabyIdRef.current = null;
         setIsStopping(false);
       }
     },
-    [selectedBaby, state.activeTimer, user?.householdId, user?.id, getLockForActivity]
+    [isBabySelected, selectedBaby, state.activeTimer, user?.householdId, user?.id, getLockForActivity]
   );
 
   const stopBreastfeeding = useCallback(
@@ -966,6 +1015,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
       const lock = getLockForActivity(selectedBaby.id, "feeding");
       if (!lock || lock.startedBy === user.id || isStoppingRef.current) return null;
       isStoppingRef.current = true;
+      stoppingBabyIdRef.current = selectedBaby.id;
       setIsStopping(true);
       try {
         const adapter = createFeedingTimerAdapter({
@@ -983,16 +1033,20 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
             timerInstanceId: completion.timerInstanceId,
             startedAt: completion.startedAt,
           }),
-          dispatchAddRecord: record =>
-            dispatch({ type: "ADD_FEEDING", payload: record }),
+          dispatchAddRecord: (record) => {
+            if (isBabySelected(selectedBaby.id)) {
+              dispatch({ type: "ADD_FEEDING", payload: record });
+            }
+          },
           refreshLocks,
         });
       } finally {
         isStoppingRef.current = false;
+        stoppingBabyIdRef.current = null;
         setIsStopping(false);
       }
     },
-    [getLockForActivity, refreshLocks, selectedBaby, user?.householdId, user?.id]
+    [isBabySelected, getLockForActivity, refreshLocks, selectedBaby, user?.householdId, user?.id]
   );
 
   const changeSide = useCallback(
@@ -1477,6 +1531,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
   const value: FeedingContextValue = useMemo(
     () => ({
       ...state,
+      activeTimer: selectedBabyActiveTimer,
       babyBinding,
       isStopping,
       startBreastfeeding,
@@ -1498,6 +1553,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       state,
+      selectedBabyActiveTimer,
       babyBinding,
       isStopping,
       startBreastfeeding,

@@ -1,5 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+import { Alert } from "react-native";
 import { BabySelector } from "./BabySelector";
 
 const mockSelectBaby = jest.fn();
@@ -218,6 +219,38 @@ describe("BabySelector", () => {
       await waitFor(() => {
         expect(mockSelectBaby).toHaveBeenCalledWith("2");
       });
+    });
+
+    it("switches at once and stops nothing while every timer runs", async () => {
+      const alertSpy = jest.spyOn(Alert, "alert");
+      const stopBreastfeeding = jest.fn();
+      const stopSleep = jest.fn();
+      const stopPumping = jest.fn();
+      const stopTummyTime = jest.fn();
+      const runningTimer = { isRunning: true, startTime: new Date() };
+      mockUseBaby.mockReturnValue({
+        babies: [mockBaby1, mockBaby2],
+        selectedBaby: mockBaby1,
+        selectBaby: mockSelectBaby,
+        isLoading: false,
+      });
+      mockUseFeeding.mockReturnValue({ activeTimer: runningTimer, stopBreastfeeding });
+      mockUseSleep.mockReturnValue({ activeTimer: runningTimer, stopSleep });
+      mockUsePumping.mockReturnValue({ activeTimer: runningTimer, stopPumping });
+      mockUseTummyTime.mockReturnValue({ activeTimer: runningTimer, stopTummyTime });
+
+      render(<BabySelector />);
+      fireEvent.press(screen.getByLabelText(/Emma.*Tap to switch/));
+      fireEvent.press(screen.getByLabelText("Oliver"));
+
+      await waitFor(() => {
+        expect(mockSelectBaby).toHaveBeenCalledWith("2");
+      });
+      expect(alertSpy).not.toHaveBeenCalled();
+      expect(stopBreastfeeding).not.toHaveBeenCalled();
+      expect(stopSleep).not.toHaveBeenCalled();
+      expect(stopPumping).not.toHaveBeenCalled();
+      expect(stopTummyTime).not.toHaveBeenCalled();
     });
 
     it('shows "Add Another Baby" button in modal', () => {

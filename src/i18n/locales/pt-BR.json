@@ -700,10 +700,7 @@
     "genderOptional": "Gênero (Opcional)",
     "boy": "Menino",
     "girl": "Menina",
-    "saveChanges": "Salvar Alterações",
-    "timerRunningTitle": "Cronômetro em execução",
-    "timerRunningMessage": "Por favor, pare o cronômetro atual antes de trocar bebês. O cronômetro ativo será salvo para o bebê atual.",
-    "stopAndSwitch": "Parar e Trocar"
+    "saveChanges": "Salvar Alterações"
   },
   "quickAmounts": {
     "feedingSettings": "Configurações de alimentação",

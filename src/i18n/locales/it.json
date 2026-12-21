@@ -701,10 +701,7 @@
     "genderOptional": "Sesso (facoltativo)",
     "boy": "Maschietto",
     "girl": "Femminuccia",
-    "saveChanges": "Salva modifiche",
-    "timerRunningTitle": "Il timer è attivo",
-    "timerRunningMessage": "Ferma il timer attuale prima di cambiare bambino. Il timer attivo verrà salvato per il bambino corrente.",
-    "stopAndSwitch": "Ferma e cambia"
+    "saveChanges": "Salva modifiche"
   },
   "quickAmounts": {
     "feedingSettings": "Impostazioni alimentazione",

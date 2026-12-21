@@ -697,10 +697,7 @@
     "genderOptional": "Sexe (facultatif)",
     "boy": "Garçon",
     "girl": "Fille",
-    "saveChanges": "Enregistrer les modifications",
-    "timerRunningTitle": "Chronomètre en cours",
-    "timerRunningMessage": "Veuillez arrêter le chronomètre en cours avant de changer de bébé. Le chronomètre actif sera enregistré pour le bébé actuel.",
-    "stopAndSwitch": "Arrêter et changer"
+    "saveChanges": "Enregistrer les modifications"
   },
   "quickAmounts": {
     "feedingSettings": "Réglages des repas",

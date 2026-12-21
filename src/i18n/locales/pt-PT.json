@@ -699,10 +699,7 @@
     "genderOptional": "Género (Opcional)",
     "boy": "Menino",
     "girl": "Menina",
-    "saveChanges": "Guardar Alterações",
-    "timerRunningTitle": "Temporizador a correr",
-    "timerRunningMessage": "Por favor, pare o temporizador atual antes de trocar bebés. O temporizador ativo será salvo para o bebé atual.",
-    "stopAndSwitch": "Parar e Trocar"
+    "saveChanges": "Guardar Alterações"
   },
   "quickAmounts": {
     "feedingSettings": "Definições de alimentação",

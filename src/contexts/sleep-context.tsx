@@ -87,6 +87,7 @@ import {
   type BabyProviderBindingToken,
   useBabyProviderBinding,
 } from "@/hooks/useBabyProviderBinding";
+import { useBabySwitch } from "@/hooks/useBabySwitch";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
 import type {
   ActivityRangeLoadOptions,
@@ -555,6 +556,28 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     }
   );
   const observedOwnedTimerRef = useRef<string | null>(null);
+  // On a switch to another baby, forget the previous baby's running timer in
+  // memory only. Nothing is stopped: it stays in storage and on the server,
+  // the load for the new baby restores that baby's own timer, and switching
+  // back restores this one. The Lock Screen shows one timer per type, for the
+  // selected baby.
+  const forgetPreviousBabyTimer = useCallback(() => {
+    liveActivityIdRef.current = null;
+    observedOwnedTimerRef.current = null;
+    dispatch({ type: "STOP_TIMER" });
+  }, []);
+  const { isSwitchPending: isBabySwitchPending, isBabySelected } = useBabySwitch(
+    selectedBaby?.id,
+    user ? `${user.id}:${user.householdId ?? "no-household"}` : "guest",
+    forgetPreviousBabyTimer
+  );
+  // The baby a stop in progress belongs to. Restores for another baby are not
+  // held back by it, so switching during a slow save still shows the newly
+  // selected baby's own timer.
+  const stoppingBabyIdRef = useRef<string | null>(null);
+  const selectedBabyActiveTimer = isBabySwitchPending
+    ? null
+    : state.activeTimer;
   const activeMorningConfirmationRef = useRef<{
     activityId: string;
     sleepType: SleepType;
@@ -707,7 +730,9 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
             new Date(Math.max(Date.now(), new Date(startedAt).getTime()))
           ),
         dispatchRestoreTimer: (restoredTimer) => {
-          dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
+          if (isBabySelected(selectedBaby.id)) {
+            dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
+          }
         },
         dayStartHour: wakeConfig?.dayStartHour ?? 6,
         dayEndHour: wakeConfig?.dayEndHour ?? 19,
@@ -729,7 +754,9 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         completedRecords: sleeps,
         stopVersionAtStart,
         currentStopVersion: () => stopVersionRef.current,
-        isStopping: () => isStoppingRef.current,
+        isStopping: () =>
+          isStoppingRef.current &&
+          stoppingBabyIdRef.current === selectedBaby.id,
         isCurrentBabyBinding: () => isCurrentBabyBinding(bindingToken),
         liveActivityIdRef,
         refreshLocks,
@@ -740,15 +767,21 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
                 startedAt: completion.startedAt,
               })
             : SleepStorageService.addSleep(input),
-        dispatchStopTimer: () => dispatch({ type: "STOP_TIMER" }),
-        dispatchAddRecord: (record) =>
-          dispatch({ type: "ADD_SLEEP", payload: record }),
+        dispatchStopTimer: () => {
+          if (isBabySelected(selectedBaby.id)) dispatch({ type: "STOP_TIMER" });
+        },
+        dispatchAddRecord: (record) => {
+          if (isBabySelected(selectedBaby.id)) {
+            dispatch({ type: "ADD_SLEEP", payload: record });
+          }
+        },
         onCompletionSecured: () => removeLock(selectedBaby.id, "sleep"),
         errorLabel: "[SleepContext]",
         timerSnapshot,
       });
     },
     [
+      isBabySelected,
       isCurrentBabyBinding,
       refreshLocks,
       removeLock,
@@ -1059,7 +1092,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       activityType: "sleep",
       babyId,
       userId: user?.id,
-      activeTimer: state.activeTimer,
+      activeTimer: selectedBabyActiveTimer,
       locks: activeTimerLocks,
       locksLoading: activeTimerLocksLoading,
       observedTimerInstanceIdRef: observedOwnedTimerRef,
@@ -1102,7 +1135,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         await SleepStorageService.clearActiveTimer(babyId);
       },
     });
-  }, [activeTimerLocks, activeTimerLocksLoading, selectedBaby, state.activeTimer, user?.id]);
+  }, [activeTimerLocks, activeTimerLocksLoading, selectedBaby, selectedBabyActiveTimer, user?.id]);
 
   useEffect(
     () => registerForegroundRefreshLoader?.("sleep_sessions", () => loadSleeps(true)),
@@ -1379,17 +1412,22 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      dispatch({
-        type: "START_TIMER",
-        payload: {
-          startTime,
-          sleepType,
-          lockState,
-          ...identity,
-          morningClassification,
-          morningClassificationVersion: MORNING_CLASSIFICATION_VERSION,
-        },
-      });
+      // The user may have switched to another baby while the lock request
+      // was in flight. The timer still starts for its own baby (storage, lock,
+      // Live Activity) but must not appear on the newly selected baby's screen.
+      if (isBabySelected(selectedBaby.id)) {
+        dispatch({
+          type: "START_TIMER",
+          payload: {
+            startTime,
+            sleepType,
+            lockState,
+            ...identity,
+            morningClassification,
+            morningClassificationVersion: MORNING_CLASSIFICATION_VERSION,
+          },
+        });
+      }
 
       const activityId = await startTimerLiveActivity(
         "sleep",
@@ -1398,7 +1436,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         startTime,
         user?.id && lockState === "owned" ? { babyId: selectedBaby.id, timerInstanceId: identity.timerInstanceId, userId: user.id } : undefined
       );
-      if (activityId) {
+      if (activityId && isBabySelected(selectedBaby.id)) {
         liveActivityIdRef.current = activityId;
       }
 
@@ -1415,6 +1453,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       return { success: true };
     },
     [
+      isBabySelected,
       selectedBaby,
       user?.id,
       state.sleeps,
@@ -1435,9 +1474,13 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       }
       if (isStoppingRef.current) return null;
       isStoppingRef.current = true;
+      stoppingBabyIdRef.current = selectedBaby.id;
       setIsStopping(true);
 
       const activeTimer = state.activeTimer;
+      // After a switch to another baby the ref belongs to that baby; this
+      // stop ends only the Live Activity it had when it began.
+      const stopLiveActivityId = liveActivityIdRef.current;
       const timerStartTime = activeTimer.startTime;
       const babyId = selectedBaby.id;
       const getEffectiveTimer = (): ActiveSleepTimer => {
@@ -1455,8 +1498,11 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         };
       };
       const finishTimer = async () => {
-        dispatch({ type: "STOP_TIMER" });
-        stopVersionRef.current++;
+        const stopsSelectedBaby = isBabySelected(selectedBaby.id);
+        if (stopsSelectedBaby) {
+          dispatch({ type: "STOP_TIMER" });
+          stopVersionRef.current++;
+        }
         if (
           activeMorningConfirmationRef.current?.activityId ===
           activeTimer.activityId
@@ -1484,13 +1530,16 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
           );
         }
         try {
-          const endedById = liveActivityIdRef.current
-            ? await endTimerLiveActivity(liveActivityIdRef.current)
+          const ownLiveActivityId = stopsSelectedBaby
+            ? liveActivityIdRef.current
+            : stopLiveActivityId;
+          const endedById = ownLiveActivityId
+            ? await endTimerLiveActivity(ownLiveActivityId)
             : false;
-          if (!endedById) {
+          if (!endedById && stopsSelectedBaby) {
             await endLiveActivityByType("sleep");
           }
-          liveActivityIdRef.current = null;
+          if (stopsSelectedBaby) liveActivityIdRef.current = null;
         } catch (error) {
           console.error(
             "[SleepContext] Failed to end completed Live Activity:",
@@ -1595,15 +1644,19 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
         }
 
         await markTimerCompletionDurable(completion);
-        dispatch({ type: "ADD_SLEEP", payload: lastSleep });
+        if (isBabySelected(selectedBaby.id)) {
+          dispatch({ type: "ADD_SLEEP", payload: lastSleep });
+        }
         await finishTimer();
         return lastSleep;
       } finally {
         isStoppingRef.current = false;
+        stoppingBabyIdRef.current = null;
         setIsStopping(false);
       }
     },
     [
+      isBabySelected,
       state.sleeps,
       state.wakeWindowConfig?.napContinuationMinutes,
       selectedBaby,
@@ -1636,6 +1689,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       const lock = getLockForActivity(selectedBaby.id, "sleep");
       if (!lock || lock.startedBy === user.id || isStoppingRef.current) return null;
       isStoppingRef.current = true;
+      stoppingBabyIdRef.current = selectedBaby.id;
       setIsStopping(true);
       try {
         const adapter = createSleepTimerAdapter({
@@ -1671,16 +1725,21 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
             timerInstanceId: completion.timerInstanceId,
             startedAt: completion.startedAt,
           }),
-          dispatchAddRecord: record =>
-            dispatch({ type: "ADD_SLEEP", payload: record }),
+          dispatchAddRecord: (record) => {
+            if (isBabySelected(selectedBaby.id)) {
+              dispatch({ type: "ADD_SLEEP", payload: record });
+            }
+          },
           refreshLocks,
         });
       } finally {
         isStoppingRef.current = false;
+        stoppingBabyIdRef.current = null;
         setIsStopping(false);
       }
     },
     [
+      isBabySelected,
       getLockForActivity,
       refreshLocks,
       selectedBaby,
@@ -2594,6 +2653,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
   const value: SleepContextValue = useMemo(
     () => ({
       ...state,
+      activeTimer: selectedBabyActiveTimer,
       babyBinding,
       isStopping,
       startSleep,
@@ -2637,6 +2697,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       state,
+      selectedBabyActiveTimer,
       babyBinding,
       isStopping,
       startSleep,

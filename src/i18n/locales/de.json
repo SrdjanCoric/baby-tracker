@@ -697,10 +697,7 @@
     "genderOptional": "Geschlecht (Optional)",
     "boy": "Junge",
     "girl": "Mädchen",
-    "saveChanges": "Änderungen speichern",
-    "timerRunningTitle": "Timer läuft",
-    "timerRunningMessage": "Bitte stoppe den aktuellen Timer, bevor du das Baby wechselst. Der aktive Timer wird für das aktuelle Baby gespeichert.",
-    "stopAndSwitch": "Stoppen & Wechseln"
+    "saveChanges": "Änderungen speichern"
   },
   "quickAmounts": {
     "feedingSettings": "Füttereinstellungen",

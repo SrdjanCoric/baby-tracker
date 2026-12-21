@@ -718,10 +718,7 @@
     "genderOptional": "Pol (opciono)",
     "boy": "Dečak",
     "girl": "Devojčica",
-    "saveChanges": "Sačuvaj izmene",
-    "timerRunningTitle": "Tajmer je aktivan",
-    "timerRunningMessage": "Molimo zaustavite trenutni tajmer pre promene bebe. Aktivni tajmer će biti sačuvan za trenutnu bebu.",
-    "stopAndSwitch": "Zaustavi i promeni"
+    "saveChanges": "Sačuvaj izmene"
   },
   "quickAmounts": {
     "feedingSettings": "Podešavanja hranjenja",
