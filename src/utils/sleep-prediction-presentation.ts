@@ -63,6 +63,35 @@ export interface SleepPredictionPresentation {
   needsClockRefresh: boolean;
 }
 
+/**
+ * Drops finished sleeps that lie entirely inside another finished sleep, such as a night
+ * waking saved as its own sleep within the night. Such an entry starts after the night does
+ * but ends long before the baby woke, so it must never count as the latest sleep or the
+ * last wake-up. Exact duplicates and partial overlaps are kept. A running sleep is never
+ * dropped and never hides another one.
+ */
+export function withoutSleepsInsideOthers<T extends Pick<StoredSleepEntry, "startedAt" | "endedAt">>(
+  sleeps: readonly T[]
+): T[] {
+  const finished = sleeps
+    .filter((sleep) => sleep.endedAt)
+    .map((sleep) => ({
+      start: new Date(sleep.startedAt).getTime(),
+      end: new Date(sleep.endedAt as string).getTime(),
+    }));
+  return sleeps.filter((sleep) => {
+    if (!sleep.endedAt) return true;
+    const start = new Date(sleep.startedAt).getTime();
+    const end = new Date(sleep.endedAt).getTime();
+    return !finished.some(
+      (other) =>
+        other.start <= start &&
+        other.end >= end &&
+        (other.start < start || other.end > end)
+    );
+  });
+}
+
 function latestSleep(sleeps: readonly StoredSleepEntry[]): StoredSleepEntry | null {
   return [...sleeps].sort(
     (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
@@ -173,7 +202,8 @@ export function deriveSleepPredictionPresentation(
   );
   const hasNightSleepToday =
     morningSleep.morningWakeTime !== null || morningSleep.isContinuationActive;
-  const lastSleep = latestSleep(sleeps);
+  const wakeSleeps = withoutSleepsInsideOthers(sleeps);
+  const lastSleep = latestSleep(wakeSleeps);
   const hasPredictionData =
     hasNightSleepToday &&
     Boolean(
@@ -246,7 +276,7 @@ export function deriveSleepPredictionPresentation(
   let previousProperWakeTime: Date | undefined;
 
   if (!activeSleepType) {
-    const sorted = [...sleeps].sort(
+    const sorted = [...wakeSleeps].sort(
       (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
     );
     for (const sleep of sorted) {

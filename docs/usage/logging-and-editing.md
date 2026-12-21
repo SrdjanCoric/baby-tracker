@@ -27,6 +27,7 @@
 - [x] [Today] Saving an entry that overlaps another of the same type shows a warning with Cancel or "Continue anyway". — test: app/feeding/manual.component.test.tsx
 - [ ] [Today] Saving an entry close to a similar one asks "log anyway?" and names who logged the other. Windows: feeding 15 min, sleep 10, diaper 5, pumping 15, growth 60, tummy 5. — weak: app/feeding/manual.component.test.tsx
 - [x] [Today] A running timer's start-time edit is clamped instead of warned (two overlap rules on purpose). — test: app/pumping/index.component.test.tsx
+- [x] [Decided] A sleep saved inside another sleep (like a night waking logged within the night) never counts as the last wake-up, so the sleep prediction and widget still count from the real morning wake-up. — test: src/utils/sleep-prediction-presentation.test.ts
 - [ ] [Bug] Today the "log anyway?" warning shows the other person's user id, not their name. (Found by reading code.) Confirm on a phone.
 - [ ] [Bug] Today the diaper and growth duplicate checks are never called, so those two windows never warn. (Found by reading code.)
 

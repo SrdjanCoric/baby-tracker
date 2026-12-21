@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { StoredSleepEntry } from "@/services/sleep-storage";
 import type { SleepPredictionModel } from "@/utils/sleepPredictions";
-import { deriveSleepPredictionPresentation } from "./sleep-prediction-presentation";
+import { deriveSleepPredictionPresentation, withoutSleepsInsideOthers } from "./sleep-prediction-presentation";
 
 const model: SleepPredictionModel = {
   primaryNapCount: 3,
@@ -199,5 +199,59 @@ describe("sleep prediction presentation", () => {
   it("needs no clock refresh while the card is waiting on setup or a running sleep", () => {
     expect(derive({ wakeWindowConfig: null }).needsClockRefresh).toBe(false);
     expect(derive({ activeSleepType: "nap" }).needsClockRefresh).toBe(false);
+  });
+
+  describe("a sleep saved inside another sleep", () => {
+    const local = (day: number, hour: number, minute = 0) =>
+      new Date(2026, 7, day, hour, minute).toISOString();
+    const night = sleep("night", "night", local(13, 19, 30), local(14, 6, 30));
+    const morning = { completedNapsToday: 0, now: new Date(2026, 7, 14, 6, 40) };
+
+    it.each([
+      ["a night waking after midnight", sleep("waking", "night", local(14, 1), local(14, 1, 20))],
+      ["a night waking before midnight", sleep("waking", "night", local(13, 22, 30), local(13, 22, 50))],
+      ["a nap saved inside the night", sleep("waking", "nap", local(14, 2), local(14, 2, 30))],
+    ])("predicts from the morning wake-up, not from %s", (_name, inside) => {
+      const withInside = derive({ ...morning, sleeps: [night, inside] });
+      const nightOnly = derive({ ...morning, sleeps: [night] });
+
+      expect(withInside.effectiveCardState).toBe("prediction");
+      expect(withInside.isOverdue).toBe(false);
+      expect(withInside.prediction?.type).toBe("nap");
+      expect(withInside.prediction?.predictedTime).toEqual(new Date(2026, 7, 14, 8, 0));
+      expect(withInside).toEqual(nightOnly);
+    });
+
+    it("never changes a prediction when an entry inside another sleep is added", () => {
+      const days = [
+        { sleeps: [night, sleep("nap", "nap", local(14, 8), local(14, 9, 30))], now: new Date(2026, 7, 14, 10), completedNapsToday: 1 },
+        { sleeps: [night, sleep("nap", "nap", local(14, 8), local(14, 8, 15))], now: new Date(2026, 7, 14, 9), completedNapsToday: 1 },
+        { sleeps: [night], now: new Date(2026, 7, 14, 17, 30), completedNapsToday: 3 },
+      ];
+      for (const day of days) {
+        const longest = day.sleeps[day.sleeps.length - 1];
+        const start = new Date(longest.startedAt).getTime();
+        const end = new Date(longest.endedAt!).getTime();
+        const inside = sleep(
+          "inside",
+          "nap",
+          new Date(start + (end - start) / 3).toISOString(),
+          new Date(start + (end - start) / 2).toISOString()
+        );
+        expect(derive({ ...day, sleeps: [...day.sleeps, inside] })).toEqual(derive(day));
+      }
+    });
+
+    it("keeps exact duplicates, partial overlaps and a running sleep", () => {
+      const nap = sleep("nap", "nap", local(14, 8), local(14, 9));
+      const duplicate = { ...nap, id: "duplicate" };
+      const overlapping = sleep("overlap", "nap", local(14, 8, 30), local(14, 9, 30));
+      const running = { ...sleep("running", "nap", local(14, 8, 10), local(14, 8, 20)), endedAt: undefined };
+      const inside = sleep("inside", "nap", local(14, 8, 10), local(14, 8, 20));
+
+      expect(
+        withoutSleepsInsideOthers([nap, duplicate, overlapping, running, inside]).map((entry) => entry.id)
+      ).toEqual(["nap", "duplicate", "overlap", "running"]);
+    });
   });
 });
