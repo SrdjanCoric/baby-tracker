@@ -19,6 +19,7 @@ import { RemoteChange, tombstonedId, upsertById } from "@/services/sync";
 import type { DiaperType, StoolColor } from "@/constants/activities";
 import { BabyProviderBinding, useBabyProviderBinding } from "@/hooks/useBabyProviderBinding";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
+import { useBabySwitch } from "@/hooks/useBabySwitch";
 import type { ActivityRangeLoadOptions, ActivityRangeStatus, UtcActivityRange } from "@/services/activity-range-loader";
 
 export interface DiaperState {
@@ -103,6 +104,23 @@ export function DiaperProvider({ children }: { children: React.ReactNode }) {
   const { selectedBaby } = useBaby();
   const { subscribeToRemoteChanges, registerForegroundRefreshLoader } = useSync();
   const { user } = useAuth();
+  // On a switch to another baby, clear the previous baby's entries so no screen
+  // shows them while the new baby loads. Households with one baby never switch.
+  const clearPreviousBabyData = useCallback(() => {
+    dispatch({ type: "SET_DIAPERS", payload: [] });
+    dispatch({ type: "SET_LOADING", payload: true });
+  }, []);
+  const { isSwitchPending: isBabySwitchPending } = useBabySwitch(
+    selectedBaby?.id,
+    user ? `${user.id}:${user.householdId ?? "no-household"}` : "guest",
+    clearPreviousBabyData
+  );
+  // In the render where the selected baby changes, show the new baby as still
+  // loading instead of the previous baby's entries.
+  const shownState = useMemo(
+    () => (isBabySwitchPending ? { ...state, diapers: [], isLoading: true } : state),
+    [isBabySwitchPending, state]
+  );
   const {
     babyBinding,
     beginBabyBinding,
@@ -298,7 +316,7 @@ export function DiaperProvider({ children }: { children: React.ReactNode }) {
   }, [state.diapers]);
 
   const value: DiaperContextValue = useMemo(() => ({
-    ...state,
+    ...shownState,
     babyBinding,
     addDiaper,
     updateDiaper,
@@ -308,7 +326,7 @@ export function DiaperProvider({ children }: { children: React.ReactNode }) {
     getDiaperRangeStatus,
     getLastDiaper,
     getTodaysCounts,
-  }), [state, babyBinding, addDiaper, updateDiaper, deleteDiaper, loadDiapers, loadDiaperRange, getDiaperRangeStatus, getLastDiaper, getTodaysCounts]);
+  }), [shownState, babyBinding, addDiaper, updateDiaper, deleteDiaper, loadDiapers, loadDiaperRange, getDiaperRangeStatus, getLastDiaper, getTodaysCounts]);
 
   return <DiaperContext.Provider value={value}>{children}</DiaperContext.Provider>;
 }

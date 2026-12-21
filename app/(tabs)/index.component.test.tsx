@@ -144,7 +144,14 @@ jest.mock("@/components", () => ({
       </Pressable>
     );
   },
-  SleepPredictionCard: () => null,
+  SleepPredictionCard: () => {
+    const { View } = require("react-native");
+    return <View testID="sleep-prediction-card" />;
+  },
+  LoadingState: ({ testID }: { testID?: string }) => {
+    const { View } = require("react-native");
+    return <View testID={testID} />;
+  },
   BirthdayCelebrationModal: () => null,
   TodaySummary: ({ feedingTotal, napCount, diaperCount }: { feedingTotal?: string; napCount?: number; diaperCount?: number }) => {
     const { View, Text } = require("react-native");
@@ -286,10 +293,16 @@ jest.mock("@/hooks", () => ({
   }),
 }));
 
+let mockIsSwitchingBaby = false;
+jest.mock("@/hooks/useBabyDataReady", () => ({
+  useIsSwitchingBaby: () => mockIsSwitchingBaby,
+}));
+
 import HomeScreen from "./index";
 
 describe("HomeScreen", () => {
   beforeEach(() => {
+    mockIsSwitchingBaby = false;
     jest.clearAllMocks();
     mockRemoteLocks = {};
     mockIsFocused = true;
@@ -361,6 +374,25 @@ describe("HomeScreen", () => {
       stopRemoteTummyTime: mockStopRemoteTummyTime,
       pauseTummyTime: jest.fn(),
       resumeTummyTime: jest.fn(),
+    });
+  });
+
+  describe("switching babies", () => {
+    it("shows a spinner instead of the cards and sleep prediction while the new baby loads", () => {
+      mockIsSwitchingBaby = true;
+      render(<HomeScreen />);
+      expect(screen.getByTestId("baby-header")).toBeTruthy();
+      expect(screen.getByTestId("baby-switch-loading")).toBeTruthy();
+      expect(screen.queryByTestId("sleep-prediction-card")).toBeNull();
+      expect(screen.queryByTestId("dashboard-card-sleep")).toBeNull();
+      expect(screen.queryByTestId("compact-row-growth")).toBeNull();
+    });
+
+    it("shows the cards and sleep prediction when no switch is loading", () => {
+      render(<HomeScreen />);
+      expect(screen.queryByTestId("baby-switch-loading")).toBeNull();
+      expect(screen.getByTestId("sleep-prediction-card")).toBeTruthy();
+      expect(screen.getByTestId("dashboard-card-sleep")).toBeTruthy();
     });
   });
 

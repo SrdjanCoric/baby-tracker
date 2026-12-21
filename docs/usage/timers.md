@@ -29,6 +29,7 @@ Timer types: feeding (breast), sleep, pumping, tummy time.
 - [x] [Decided] Switching babies happens at once and never stops, pauses or deletes any timer. The screen shows only the selected baby's timers. — test: src/__tests__/baby-switch-timers.integration.test.tsx; src/components/BabySelector.component.test.tsx
 - [ ] [Decided] Stopping A's timer never touches B's. — weak: src/services/timer-stop-coordinator.test.ts
 - [x] [Today] Stopping A's timer from another device while this device shows B: A's timer is gone when switching back to A (when online). — test: src/__tests__/baby-switch-timers.integration.test.tsx
+- [x] [Decided] After a switch, no screen shows the previous baby's entries, sleep prediction or sleep settings, even when the previous baby's load finishes late. Home shows a spinner until the new baby's data has loaded (at most 8 seconds). Only a switch between two babies of the same account counts: households with one baby, sign-in and guest sign-up never see it. — test: src/__tests__/baby-switch-timers.integration.test.tsx; src/__tests__/growth-health-baby-switch.integration.test.tsx; src/hooks/useBabyDataReady.component.test.tsx; app/(tabs)/index.component.test.tsx
 
 ## Lock Screen (Live Activity, iPhone)
 

@@ -400,15 +400,18 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
   // the load for the new baby restores that baby's own timer, and switching
   // back restores this one. The Lock Screen shows one timer per type, for the
   // selected baby.
-  const forgetPreviousBabyTimer = useCallback(() => {
+  const forgetPreviousBabyData = useCallback(() => {
     liveActivityIdRef.current = null;
     observedOwnedTimerRef.current = null;
     dispatch({ type: "STOP_TIMER" });
+    // Clear the previous baby's entries so no screen shows them while the new baby loads.
+    dispatch({ type: "SET_PUMPINGS", payload: [] });
+    dispatch({ type: "SET_LOADING", payload: true });
   }, []);
   const { isSwitchPending: isBabySwitchPending, isBabySelected } = useBabySwitch(
     selectedBaby?.id,
     user ? `${user.id}:${user.householdId ?? "no-household"}` : "guest",
-    forgetPreviousBabyTimer
+    forgetPreviousBabyData
   );
   // The baby a stop in progress belongs to. Restores for another baby are not
   // held back by it, so switching during a slow save still shows the newly
@@ -417,6 +420,12 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
   const selectedBabyActiveTimer = isBabySwitchPending
     ? null
     : state.activeTimer;
+  // In the render where the selected baby changes, show the new baby as still
+  // loading instead of the previous baby's entries.
+  const shownState = useMemo(
+    () => (isBabySwitchPending ? { ...state, pumpings: [], isLoading: true } : state),
+    [isBabySwitchPending, state]
+  );
   const {
     babyBinding,
     beginBabyBinding,
@@ -1450,7 +1459,7 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
 
   const value: PumpingContextValue = useMemo(
     () => ({
-      ...state,
+      ...shownState,
       activeTimer: selectedBabyActiveTimer,
       babyBinding,
       isStopping,
@@ -1473,7 +1482,7 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
       getLastSide,
     }),
     [
-      state,
+      shownState,
       selectedBabyActiveTimer,
       babyBinding,
       isStopping,

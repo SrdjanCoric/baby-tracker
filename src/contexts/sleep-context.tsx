@@ -556,20 +556,40 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     }
   );
   const observedOwnedTimerRef = useRef<string | null>(null);
+  const computingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const driftDismissedRef = useRef<{
+    suggestedHour: number;
+    type: string;
+  } | null>(null);
   // On a switch to another baby, forget the previous baby's running timer in
   // memory only. Nothing is stopped: it stays in storage and on the server,
   // the load for the new baby restores that baby's own timer, and switching
   // back restores this one. The Lock Screen shows one timer per type, for the
   // selected baby.
-  const forgetPreviousBabyTimer = useCallback(() => {
+  const forgetPreviousBabyData = useCallback(() => {
     liveActivityIdRef.current = null;
     observedOwnedTimerRef.current = null;
     dispatch({ type: "STOP_TIMER" });
+    // Clear the previous baby's sleeps and prediction so no screen shows them while the
+    // new baby loads, and so a pending prediction for the previous baby is never applied.
+    if (computingTimerRef.current) {
+      clearTimeout(computingTimerRef.current);
+      computingTimerRef.current = null;
+    }
+    dispatch({ type: "SET_SLEEPS", payload: [] });
+    // The new baby's prediction waits for that baby's own sleep settings.
+    dispatch({ type: "SET_WAKE_WINDOW_CONFIG", payload: null });
+    driftDismissedRef.current = null;
+    dispatch({ type: "SET_PREDICTION_MODEL", payload: null });
+    dispatch({ type: "SET_QUALIFYING_DAY_COUNT", payload: 0 });
+    dispatch({ type: "SET_DRIFT_DETECTION", payload: null });
+    dispatch({ type: "SET_COMPUTING_MODEL", payload: false });
+    dispatch({ type: "SET_LOADING", payload: true });
   }, []);
   const { isSwitchPending: isBabySwitchPending, isBabySelected } = useBabySwitch(
     selectedBaby?.id,
     user ? `${user.id}:${user.householdId ?? "no-household"}` : "guest",
-    forgetPreviousBabyTimer
+    forgetPreviousBabyData
   );
   // The baby a stop in progress belongs to. Restores for another baby are not
   // held back by it, so switching during a slow save still shows the newly
@@ -578,6 +598,24 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
   const selectedBabyActiveTimer = isBabySwitchPending
     ? null
     : state.activeTimer;
+  // In the render where the selected baby changes, show the new baby as still
+  // loading instead of the previous baby's entries.
+  const shownState = useMemo(
+    () =>
+      isBabySwitchPending
+        ? {
+            ...state,
+            sleeps: [],
+            wakeWindowConfig: null,
+            sleepPredictionModel: null,
+            qualifyingDayCount: 0,
+            driftDetection: null,
+            isComputingModel: false,
+            isLoading: true,
+          }
+        : state,
+    [isBabySwitchPending, state]
+  );
   const activeMorningConfirmationRef = useRef<{
     activityId: string;
     sleepType: SleepType;
@@ -1142,11 +1180,6 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     [loadSleeps, registerForegroundRefreshLoader]
   );
 
-  const computingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const driftDismissedRef = useRef<{
-    suggestedHour: number;
-    type: string;
-  } | null>(null);
   const lastRecomputeVersionRef = useRef(0);
 
   useEffect(
@@ -2652,7 +2685,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
 
   const value: SleepContextValue = useMemo(
     () => ({
-      ...state,
+      ...shownState,
       activeTimer: selectedBabyActiveTimer,
       babyBinding,
       isStopping,
@@ -2696,7 +2729,7 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       confirmMorningSleep,
     }),
     [
-      state,
+      shownState,
       selectedBabyActiveTimer,
       babyBinding,
       isStopping,

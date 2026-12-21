@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useReducer, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from "react";
 import {
   GrowthStorageService,
   StoredGrowthEntry,
@@ -16,6 +16,7 @@ import { useSync } from "./sync-context";
 import { useAuth } from "./auth-context";
 import { RemoteChange, tombstonedId, upsertById } from "@/services/sync";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
+import { useBabySwitch } from "@/hooks/useBabySwitch";
 import type { ActivityRangeLoadOptions, ActivityRangeStatus, UtcActivityRange } from "@/services/activity-range-loader";
 
 export interface GrowthState {
@@ -103,6 +104,23 @@ export function GrowthProvider({ children }: { children: React.ReactNode }) {
   const { selectedBaby } = useBaby();
   const { subscribeToRemoteChanges, registerForegroundRefreshLoader } = useSync();
   const { user } = useAuth();
+  // On a switch to another baby, clear the previous baby's entries so no screen
+  // shows them while the new baby loads. Households with one baby never switch.
+  const clearPreviousBabyData = useCallback(() => {
+    dispatch({ type: "SET_MEASUREMENTS", payload: [] });
+    dispatch({ type: "SET_LOADING", payload: true });
+  }, []);
+  const { isSwitchPending: isBabySwitchPending } = useBabySwitch(
+    selectedBaby?.id,
+    user ? `${user.id}:${user.householdId ?? "no-household"}` : "guest",
+    clearPreviousBabyData
+  );
+  // In the render where the selected baby changes, show the new baby as still
+  // loading instead of the previous baby's entries.
+  const shownState = useMemo(
+    () => (isBabySwitchPending ? { ...state, measurements: [], isLoading: true } : state),
+    [isBabySwitchPending, state]
+  );
   const acceptGrowthRange = useCallback((entries: StoredGrowthEntry[]) => {
     dispatch({ type: "SET_MEASUREMENTS", payload: entries });
   }, []);
@@ -141,6 +159,11 @@ export function GrowthProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, [subscribeToRemoteChanges, selectedBaby]);
 
+  const selectedBabyIdRef = useRef(selectedBaby?.id);
+  useLayoutEffect(() => {
+    selectedBabyIdRef.current = selectedBaby?.id;
+  }, [selectedBaby?.id]);
+
   const loadMeasurements = useCallback(async (reportFailure = false) => {
     let remoteError: unknown;
     if (!selectedBaby) {
@@ -151,22 +174,30 @@ export function GrowthProvider({ children }: { children: React.ReactNode }) {
 
     dispatch({ type: "SET_LOADING", payload: true });
 
+    // A load that finishes after a switch to another baby is dropped, so the
+    // previous baby's entries never show under the new one.
+    const loadBabyId = selectedBaby.id;
+    const isCurrentBaby = () => selectedBabyIdRef.current === loadBabyId;
     let measurements: StoredGrowthEntry[];
 
-    if (user?.householdId) {
-      try {
-        measurements = await fetchGrowthFromDatabase(selectedBaby.id);
-      } catch (error) {
-        remoteError = error;
-        console.error("[GrowthContext] Failed to fetch from database, using local:", error);
-        measurements = await GrowthStorageService.getAllMeasurements(selectedBaby.id);
+    try {
+      if (user?.householdId) {
+        try {
+          measurements = await fetchGrowthFromDatabase(loadBabyId);
+        } catch (error) {
+          remoteError = error;
+          console.error("[GrowthContext] Failed to fetch from database, using local:", error);
+          measurements = await GrowthStorageService.getAllMeasurements(loadBabyId);
+        }
+      } else {
+        measurements = await GrowthStorageService.getAllMeasurements(loadBabyId);
       }
-    } else {
-      measurements = await GrowthStorageService.getAllMeasurements(selectedBaby.id);
-    }
 
-    dispatch({ type: "SET_MEASUREMENTS", payload: measurements });
-    dispatch({ type: "SET_LOADING", payload: false });
+      if (!isCurrentBaby()) return;
+      dispatch({ type: "SET_MEASUREMENTS", payload: measurements });
+    } finally {
+      if (isCurrentBaby()) dispatch({ type: "SET_LOADING", payload: false });
+    }
     if (reportFailure && remoteError) throw remoteError;
   }, [selectedBaby, user?.householdId]);
 
@@ -282,7 +313,7 @@ export function GrowthProvider({ children }: { children: React.ReactNode }) {
   }, [getMeasurementHistory]);
 
   const value: GrowthContextValue = useMemo(() => ({
-    ...state,
+    ...shownState,
     addMeasurement,
     updateMeasurement,
     deleteMeasurement,
@@ -292,7 +323,7 @@ export function GrowthProvider({ children }: { children: React.ReactNode }) {
     getLastMeasurement,
     getMeasurementHistory,
     getWeightChange,
-  }), [state, addMeasurement, updateMeasurement, deleteMeasurement, loadMeasurements, loadGrowthRange, getGrowthRangeStatus, getLastMeasurement, getMeasurementHistory, getWeightChange]);
+  }), [shownState, addMeasurement, updateMeasurement, deleteMeasurement, loadMeasurements, loadGrowthRange, getGrowthRangeStatus, getLastMeasurement, getMeasurementHistory, getWeightChange]);
 
   return <GrowthContext.Provider value={value}>{children}</GrowthContext.Provider>;
 }

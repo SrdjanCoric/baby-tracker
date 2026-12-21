@@ -298,7 +298,13 @@ let tummyTimeState: ReturnType<typeof useTummyTime> | null = null;
 // Every render's selected baby and the timer start times the providers
 // exposed in it, so a test can prove no single render (which widgets, alerts
 // and the Watch read) paired one baby with another baby's timer.
-let renderLog: Array<{ babyId: string; starts: Array<string | null> }> = [];
+let renderLog: Array<{
+  babyId: string;
+  starts: Array<string | null>;
+  entryBabyIds: string[];
+  hasPredictionModel: boolean;
+  dayStartHour: number | null;
+}> = [];
 
 function ProviderHarness() {
   feedingState = useFeeding();
@@ -310,6 +316,14 @@ function ProviderHarness() {
     starts: [feedingState, sleepState, pumpingState, tummyTimeState].map(
       (provider) => provider.activeTimer?.startTime?.toISOString() ?? null
     ),
+    entryBabyIds: [
+      ...feedingState.feedings,
+      ...sleepState.sleeps,
+      ...pumpingState.pumpings,
+      ...tummyTimeState.tummyTimes,
+    ].map((entry) => entry.babyId),
+    hasPredictionModel: sleepState.sleepPredictionModel !== null,
+    dayStartHour: sleepState.wakeWindowConfig?.dayStartHour ?? null,
   });
   return null;
 }
@@ -462,6 +476,29 @@ async function stopAll() {
     await tummyTimeState!.stopTummyTime();
   });
   await settle();
+}
+
+// Saves one finished entry of every kind for the first baby and a cached sleep
+// prediction, then switches to the second baby, which has neither.
+async function expectNoFirstBabyDataAfterSwitch() {
+  await SleepStorageService.setSleepPredictionModel(babyA.id, { version: 1, babyId: babyA.id });
+  const view = render(<RealTimerProviders />);
+  await waitForLoaded();
+  await startAll(new Date(Date.now() - 20 * 60 * 1000));
+  await stopAll();
+  await waitFor(() => expect(sleepState?.sleepPredictionModel).not.toBeNull());
+  expect(renderLog.at(-1)?.entryBabyIds).toContain(babyA.id);
+
+  renderLog = [];
+  await switchBaby(view, babyB);
+
+  const secondBabyRenders = renderLog.filter((entry) => entry.babyId === babyB.id);
+  expect(secondBabyRenders.length).toBeGreaterThan(0);
+  for (const entry of secondBabyRenders) {
+    expect(entry.entryBabyIds).not.toContain(babyA.id);
+    expect(entry.hasPredictionModel).toBe(false);
+  }
+  return view;
 }
 
 describe("switching babies while timers run", () => {
@@ -776,6 +813,34 @@ describe("switching babies while timers run", () => {
       await expect(storedStartTimes(babyA.id)).resolves.toEqual(allStartedAt(null));
     });
 
+    it("never shows the first baby's entries or sleep prediction in any render after a switch", async () => {
+      const view = await expectNoFirstBabyDataAfterSwitch();
+
+      await switchBaby(view, babyA);
+      expect(renderLog.at(-1)?.entryBabyIds).toContain(babyA.id);
+      expect(renderLog.at(-1)?.entryBabyIds).not.toContain(babyB.id);
+      await waitFor(() => expect(sleepState?.sleepPredictionModel).not.toBeNull());
+    });
+
+    it("never builds the second baby's prediction with the first baby's sleep settings", async () => {
+      const settings = { enabled: true, napCount: 2, slots: [], source: "custom" as const, dayEndHour: 19 };
+      await SleepStorageService.setWakeWindowConfig(babyA.id, { ...settings, dayStartHour: 5 });
+      await SleepStorageService.setWakeWindowConfig(babyB.id, { ...settings, dayStartHour: 8 });
+      const view = render(<RealTimerProviders />);
+      await waitForLoaded();
+      await waitFor(() => expect(sleepState?.wakeWindowConfig?.dayStartHour).toBe(5));
+
+      renderLog = [];
+      await switchBaby(view, babyB);
+      await waitFor(() => expect(sleepState?.wakeWindowConfig?.dayStartHour).toBe(8));
+
+      const secondBabyRenders = renderLog.filter((entry) => entry.babyId === babyB.id);
+      expect(secondBabyRenders.length).toBeGreaterThan(0);
+      for (const entry of secondBabyRenders) {
+        expect(entry.dayStartHour).not.toBe(5);
+      }
+    });
+
     it("never exposes the first baby's timers in any render after switching to the second baby", async () => {
       const view = render(<RealTimerProviders />);
       await waitForLoaded();
@@ -951,6 +1016,10 @@ describe("switching babies while timers run", () => {
     beforeEach(() => {
       mockAuthUser = null;
       setStorageUserId(null);
+    });
+
+    it("never shows the first baby's entries or sleep prediction in any render after a switch", async () => {
+      await expectNoFirstBabyDataAfterSwitch();
     });
 
     it("never shows the first baby's timers on the second baby, and a stop there saves nothing", async () => {

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useColorScheme } from "nativewind";
 import { getActionColor } from "@/constants/design-tokens";
 import { useTimeRefresh, useBirthdayCelebration } from "@/hooks";
+import { useIsSwitchingBaby } from "@/hooks/useBabyDataReady";
 
 const isAndroid = Platform.OS === "android";
 
@@ -19,6 +20,7 @@ import {
   CompactActivityRow,
   SleepPredictionCard,
   BirthdayCelebrationModal,
+  LoadingState,
 } from "@/components";
 import { MilestoneCelebrationModal } from "@/components/MilestoneCelebrationModal";
 import { MilestoneToast } from "@/components/MilestoneToast";
@@ -123,6 +125,9 @@ export default function HomeScreen() {
   const { temperatureUnit, volumeUnit } = useUnits();
   const { colorScheme } = useColorScheme();
   const { selectedBaby, isLoading: isBabyLoading } = useBaby();
+  // After a switch to another baby, show a spinner until that baby's data has loaded,
+  // so the cards and sleep prediction never show the previous baby's data.
+  const isSwitchingBaby = useIsSwitchingBaby();
   const { session, user } = useAuth();
   const { isLockedByOther, getLockedByName, getLockForActivity, refreshLocks } = useActiveTimers();
   const isAuthenticated = !!session?.access_token;
@@ -1038,30 +1043,55 @@ export default function HomeScreen() {
           )
         }
       >
-        {tipsExpanded && selectedBaby && (
-          <TipCarousel
-            babyId={selectedBaby.id}
-            birthDate={selectedBaby.birthDate ? new Date(selectedBaby.birthDate) : undefined}
-            onDismiss={handleToggleTips}
-          />
-        )}
+        {isSwitchingBaby ? (
+          <View style={{ paddingTop: 96 }}>
+            <LoadingState testID="baby-switch-loading" />
+          </View>
+        ) : (
+          <>
+            {tipsExpanded && selectedBaby && (
+              <TipCarousel
+                babyId={selectedBaby.id}
+                birthDate={selectedBaby.birthDate ? new Date(selectedBaby.birthDate) : undefined}
+                onDismiss={handleToggleTips}
+              />
+            )}
 
-        {(selectedBaby || isBabyLoading) && (
-          <SleepPredictionCard
-            babyName={selectedBaby?.name}
-          />
-        )}
+            {(selectedBaby || isBabyLoading) && (
+              <SleepPredictionCard
+                babyName={selectedBaby?.name}
+              />
+            )}
 
-        <View style={{ height: 24 }} />
+            <View style={{ height: 24 }} />
 
-        <View style={{ gap: 12 }}>
-          {gridRows.map((row, rowIndex) => (
-            <View key={rowIndex} style={{ flexDirection: "row", gap: 12 }}>
-              {row.length === 1 && <View style={{ flex: 0.5 }} />}
-              {row.map((activity) => {
+            <View style={{ gap: 12 }}>
+              {gridRows.map((row, rowIndex) => (
+                <View key={rowIndex} style={{ flexDirection: "row", gap: 12 }}>
+                  {row.length === 1 && <View style={{ flex: 0.5 }} />}
+                  {row.map((activity) => {
+                    const props = cardPropsMap[activity];
+                    return (
+                      <DashboardCard
+                        key={activity}
+                        activity={activity}
+                        testID={`${activity}-card`}
+                        {...props}
+                      />
+                    );
+                  })}
+                  {row.length === 1 && <View style={{ flex: 0.5 }} />}
+                </View>
+              ))}
+            </View>
+
+            <View style={{ height: 24 }} />
+
+            <View style={{ gap: 6 }}>
+              {compactCards.map((activity) => {
                 const props = cardPropsMap[activity];
                 return (
-                  <DashboardCard
+                  <CompactActivityRow
                     key={activity}
                     activity={activity}
                     testID={`${activity}-card`}
@@ -1069,26 +1099,9 @@ export default function HomeScreen() {
                   />
                 );
               })}
-              {row.length === 1 && <View style={{ flex: 0.5 }} />}
             </View>
-          ))}
-        </View>
-
-        <View style={{ height: 24 }} />
-
-        <View style={{ gap: 6 }}>
-          {compactCards.map((activity) => {
-            const props = cardPropsMap[activity];
-            return (
-              <CompactActivityRow
-                key={activity}
-                activity={activity}
-                testID={`${activity}-card`}
-                {...props}
-              />
-            );
-          })}
-        </View>
+          </>
+        )}
       </ScrollView>
 
       {selectedBaby && (

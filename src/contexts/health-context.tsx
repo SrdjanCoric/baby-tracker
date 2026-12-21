@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useReducer, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from "react";
 import {
   HealthStorageService,
   StoredHealthEntry,
@@ -19,6 +19,7 @@ import type { HealthType, MeasurementMethod, SymptomType, DosageUnit } from "@/c
 import { CDC_VACCINE_SCHEDULE, getNextDoseNumber } from "@/constants/vaccine-schedule";
 import { useTranslation } from "react-i18next";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
+import { useBabySwitch } from "@/hooks/useBabySwitch";
 import type { ActivityRangeStatus, UtcActivityRange } from "@/services/activity-range-loader";
 
 export interface CompletedVaccination {
@@ -106,6 +107,23 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const { selectedBaby } = useBaby();
   const { subscribeToRemoteChanges, registerForegroundRefreshLoader } = useSync();
   const { user } = useAuth();
+  // On a switch to another baby, clear the previous baby's entries so no screen
+  // shows them while the new baby loads. Households with one baby never switch.
+  const clearPreviousBabyData = useCallback(() => {
+    dispatch({ type: "SET_HEALTH", payload: [] });
+    dispatch({ type: "SET_LOADING", payload: true });
+  }, []);
+  const { isSwitchPending: isBabySwitchPending } = useBabySwitch(
+    selectedBaby?.id,
+    user ? `${user.id}:${user.householdId ?? "no-household"}` : "guest",
+    clearPreviousBabyData
+  );
+  // In the render where the selected baby changes, show the new baby as still
+  // loading instead of the previous baby's entries.
+  const shownState = useMemo(
+    () => (isBabySwitchPending ? { ...state, healthEntries: [], isLoading: true } : state),
+    [isBabySwitchPending, state]
+  );
   const { t } = useTranslation();
   const acceptHealthRange = useCallback((entries: StoredHealthEntry[]) => {
     dispatch({ type: "SET_HEALTH", payload: entries });
@@ -157,6 +175,11 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, [subscribeToRemoteChanges, selectedBaby]);
 
+  const selectedBabyIdRef = useRef(selectedBaby?.id);
+  useLayoutEffect(() => {
+    selectedBabyIdRef.current = selectedBaby?.id;
+  }, [selectedBaby?.id]);
+
   const loadHealth = useCallback(async (reportFailure = false) => {
     let remoteError: unknown;
     if (!selectedBaby) {
@@ -167,22 +190,30 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
     dispatch({ type: "SET_LOADING", payload: true });
 
+    // A load that finishes after a switch to another baby is dropped, so the
+    // previous baby's entries never show under the new one.
+    const loadBabyId = selectedBaby.id;
+    const isCurrentBaby = () => selectedBabyIdRef.current === loadBabyId;
     let entries: StoredHealthEntry[];
 
-    if (user?.householdId) {
-      try {
-        entries = await fetchHealthFromDatabase(selectedBaby.id);
-      } catch (error) {
-        remoteError = error;
-        console.error("[HealthContext] Failed to fetch from database, using local:", error);
-        entries = await HealthStorageService.getAllHealth(selectedBaby.id);
+    try {
+      if (user?.householdId) {
+        try {
+          entries = await fetchHealthFromDatabase(loadBabyId);
+        } catch (error) {
+          remoteError = error;
+          console.error("[HealthContext] Failed to fetch from database, using local:", error);
+          entries = await HealthStorageService.getAllHealth(loadBabyId);
+        }
+      } else {
+        entries = await HealthStorageService.getAllHealth(loadBabyId);
       }
-    } else {
-      entries = await HealthStorageService.getAllHealth(selectedBaby.id);
-    }
 
-    dispatch({ type: "SET_HEALTH", payload: entries });
-    dispatch({ type: "SET_LOADING", payload: false });
+      if (!isCurrentBaby()) return;
+      dispatch({ type: "SET_HEALTH", payload: entries });
+    } finally {
+      if (isCurrentBaby()) dispatch({ type: "SET_LOADING", payload: false });
+    }
     if (reportFailure && remoteError) throw remoteError;
   }, [selectedBaby, user?.householdId]);
 
@@ -344,7 +375,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   }, [state.healthEntries, t]);
 
   const value: HealthContextValue = useMemo(() => ({
-    ...state,
+    ...shownState,
     addHealth,
     updateHealth,
     deleteHealth,
@@ -354,7 +385,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     getLastHealth,
     getTodaysCount,
     getCompletedVaccinations,
-  }), [state, addHealth, updateHealth, deleteHealth, loadHealth, loadHealthRange, getHealthRangeStatus, getLastHealth, getTodaysCount, getCompletedVaccinations]);
+  }), [shownState, addHealth, updateHealth, deleteHealth, loadHealth, loadHealthRange, getHealthRangeStatus, getLastHealth, getTodaysCount, getCompletedVaccinations]);
 
   return <HealthContext.Provider value={value}>{children}</HealthContext.Provider>;
 }
