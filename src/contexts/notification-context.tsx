@@ -24,6 +24,7 @@ import { NotificationStorageService } from "@/services/notification-storage";
 import {
   savePushToken,
   saveDeviceToken,
+  savePushTokenLanguage,
   removePushToken,
   getActivityNotificationsEnabled,
   setActivityNotificationsEnabled as setActivityNotificationsEnabledService,
@@ -37,6 +38,19 @@ import {
 import { createSafeNotificationContent } from "@/utils/notification-sanitizer";
 import { withRetryResult } from "@/utils/retry";
 import i18n from "@/i18n";
+
+/**
+ * Server reminders are written in the language saved on the push tokens. Best
+ * effort: if the write fails they stay in the last saved language, or English.
+ */
+async function saveReminderLanguage(): Promise<void> {
+  try {
+    const { error } = await savePushTokenLanguage(i18n.language);
+    if (error) console.warn("Failed to save reminder language:", error);
+  } catch (error) {
+    console.warn("Failed to save reminder language:", error);
+  }
+}
 
 interface NotificationContextValue {
   settings: NotificationSettings;
@@ -136,6 +150,7 @@ export function NotificationProvider({
               if (deviceToken) {
                 await saveDeviceToken(deviceToken);
               }
+              await saveReminderLanguage();
             }
           }
         }
@@ -145,6 +160,19 @@ export function NotificationProvider({
     const subscription = AppState.addEventListener("change", handleAppStateChange);
     return () => subscription.remove();
   }, [permissionStatus]);
+
+  // A language chosen in settings applies to the next server reminder.
+  useEffect(() => {
+    const handleLanguageChanged = () => {
+      if (currentUserIdRef.current && currentPushTokenRef.current) {
+        void saveReminderLanguage();
+      }
+    };
+    i18n.on?.("languageChanged", handleLanguageChanged);
+    return () => {
+      i18n.off?.("languageChanged", handleLanguageChanged);
+    };
+  }, []);
 
   const updateSettings = useCallback(
     async (partial: Partial<NotificationSettings>) => {
@@ -260,6 +288,7 @@ export function NotificationProvider({
         if (deviceToken) {
           await saveDeviceToken(deviceToken);
         }
+        await saveReminderLanguage();
       }
     }
 
@@ -447,6 +476,7 @@ export function NotificationProvider({
           console.error("Failed to save device token:", dtError);
         }
       }
+      await saveReminderLanguage();
     }
   }, []);
 

@@ -10,6 +10,7 @@ Rule for all of them: **my settings control my phone.**
 ## Reminders
 
 - [ ] [Today] Feeding reminders: per person, per baby, on an interval, sent by the server.
+- [x] [Today] While feeding reminders are on, the home feeding card shows "Next feed in 2h 15m", then "Feeding time!" once the interval has passed. Counted from the start of the last feed, like the reminder. Hidden while a feed runs, when the last feed is over a day old, and for everyone with reminders off (the default). — test: src/utils/feeding-countdown.test.ts, app/(tabs)/index.component.test.tsx
 - [ ] [Decided] Wake-window and bedtime reminders go only to people who turned them on.
 - [ ] [Bug] Today they go to every member with a push token once anyone turns them on.
 
@@ -19,7 +20,8 @@ Rule for all of them: **my settings control my phone.**
 - [ ] [Decided] The privacy toggles (show baby name, show details) apply to every push. — weak: src/utils/notification-sanitizer.test.ts
 - [ ] [Bug] Today quiet hours and privacy toggles only affect local alerts.
 - [ ] [Decided] Pushes arrive in the recipient's app language.
-- [ ] [Bug] Today server push text is English only.
+- [x] [Today] Feeding, nap and bedtime reminders from the server use the language saved on the phone's push token. The app saves it with the token and when the language changes. No saved language means English. — test: src/__tests__/reminder-text.test.ts, src/contexts/notification-reminder-language.component.test.tsx
+- [ ] [Bug] Today household activity pushes ("{name} logged a {activity}") are still English only.
 - [ ] [Bug] Today timer alerts ignore the privacy toggles. (Found by reading code.)
 
 ## Local alerts

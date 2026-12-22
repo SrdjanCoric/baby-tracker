@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getFcmAccessToken, sendFcmNotification, isFcmTokenInvalid } from "../_shared/fcm.ts";
+import { loadTokenLanguages, reminderLanguage, wakeWindowReminderText } from "../_shared/reminder-text.ts";
 
 interface NapSlot {
   slotIndex: number;
@@ -248,6 +249,11 @@ serve(async (req) => {
         deviceTypeMap.set(row.device_token, row.device_type);
       }
     }
+    const languageByToken = await loadTokenLanguages(
+      (tokens) =>
+      supabase.from("user_push_tokens").select("device_token, language").in("device_token", tokens),
+      allDeviceTokens
+    );
 
     const fcmServiceAccountJson = Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
     let fcmCreds: { accessToken: string; projectId: string } | null = null;
@@ -283,13 +289,13 @@ serve(async (req) => {
         )
       ];
       const isBedtime = slot.label === "bedtime";
-      const title = isBedtime ? "Bedtime" : "Nap Time";
-      const body = isBedtime
-        ? "Wake window ended — time for bed"
-        : "Wake window ended — time for a nap";
 
       for (const reminder of reminders) {
         const platform = deviceTypeMap.get(reminder.device_token);
+        const { title, body } = wakeWindowReminderText(
+          reminderLanguage(languageByToken.get(reminder.device_token)),
+          isBedtime
+        );
 
         if (platform === "android") {
           if (!fcmCreds) continue;

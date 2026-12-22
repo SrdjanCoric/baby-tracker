@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getFcmAccessToken, sendFcmNotification, isFcmTokenInvalid } from "../_shared/fcm.ts";
+import { feedingReminderText, loadTokenLanguages, reminderLanguage } from "../_shared/reminder-text.ts";
 
 interface ReminderRow {
   user_id: string;
@@ -167,6 +168,11 @@ serve(async (req) => {
     for (const row of tokenMeta || []) {
       deviceTypeMap.set(row.device_token, row.device_type);
     }
+    const languageByToken = await loadTokenLanguages(
+      (tokens) =>
+      supabase.from("user_push_tokens").select("device_token, language").in("device_token", tokens),
+      deviceTokens
+    );
 
     const apnsTopic = "com.sofibaby.app";
     const jwt = await createApnsJwt(apnsTeamId, apnsKeyId, apnsAuthKey);
@@ -193,10 +199,10 @@ serve(async (req) => {
     const notifiedPairs = new Set<string>();
 
     for (const reminder of dueReminders as ReminderRow[]) {
-      const title = "Feeding Reminder";
-      const body = reminder.baby_name
-        ? `Time to feed ${reminder.baby_name}`
-        : "Time to feed";
+      const { title, body } = feedingReminderText(
+        reminderLanguage(languageByToken.get(reminder.device_token)),
+        reminder.baby_name
+      );
 
       const platform = deviceTypeMap.get(reminder.device_token);
 

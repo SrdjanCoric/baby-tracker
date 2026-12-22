@@ -54,6 +54,31 @@ export async function saveDeviceToken(deviceToken: string): Promise<{ error: Err
   return { error: null };
 }
 
+/**
+ * Saves the app language on this user's push tokens, so the reminders the server
+ * sends are written in it. Kept apart from the token writes: if this fails, for
+ * example on a database without the column, push tokens still save and reminders
+ * stay in English.
+ */
+export async function savePushTokenLanguage(language: string): Promise<{ error: Error | null }> {
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: new Error("No authenticated user") };
+  }
+
+  const { error } = await supabase
+    .from("user_push_tokens")
+    .update({ language })
+    .eq("user_id", user.id);
+
+  if (error) {
+    return { error: new Error(error.message) };
+  }
+
+  return { error: null };
+}
+
 export async function removePushToken(token: string): Promise<{ error: Error | null }> {
   const { data: { user } } = await supabase.auth.getUser();
 
