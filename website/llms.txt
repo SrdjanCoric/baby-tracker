@@ -11,11 +11,13 @@ Sofi was built by Srdjan, a dad, for his daughter Sofija. He pays the running co
 - Nap and bedtime predictions: free, personalized from the baby's own recent sleep, from 2 months of age. Predictions start after about five days of logged naps.
 - Caregiver sharing: free, real-time sync between iPhone and Android, with no limit on the number of caregivers.
 - Tracking: breastfeeding with a per-side timer, bottles (breast milk or formula), solids, pumping, sleep, diapers, growth with WHO percentile charts, medicine, temperature, vaccinations, milestones and tummy time.
+- Reminders: free feeding reminders and nap reminders. Feeding reminders notify when the next feed is due; nap reminders notify before it is time for the next nap.
+- Ages: made for newborns, babies and toddlers.
 - Reports: PDF report for the pediatrician and CSV export.
 - Switching: imports history from Huckleberry and Nara Baby CSV exports.
 - Languages: English, German, Spanish, French, Italian, Norwegian, Portuguese and Serbian.
 - Ratings: 4.8 on the App Store and 4.9 on Google Play.
-- A free account is needed for sync, nap reminders and importing.
+- A free account is needed for sync, reminders and importing.
 
 ## Good fit for parents who want
 
