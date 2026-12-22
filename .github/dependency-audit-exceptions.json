@@ -71,6 +71,37 @@
         "execa",
         "foreground-child"
       ]
+    },
+    {
+      "advisory": "GHSA-rwwr-mcmf-whxp",
+      "package": "plist",
+      "dependencyPaths": [
+        "node_modules/plist"
+      ],
+      "exposure": "plist 3 is used only by build tooling: simple-plist, called by xcode and the Expo config plugins when they generate the native projects. It is not part of the app bundle that ships to phones. The advisory needs a crafted binary property list; this tooling reads only the project's own files. The impact is limited to a crashed build.",
+      "reason": "No compatible remediation exists. The fix is only in plist 5.0.1, an ES-module major release outside the ^3.0.5 range that simple-plist accepts; forcing it with an override risks breaking native builds. Owner approved temporary risk acceptance on 2026-12-22; remove this entry once simple-plist or the Expo config plugins accept a patched plist.",
+      "upstream": "https://github.com/advisories/GHSA-rwwr-mcmf-whxp",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-01-31",
+      "allowedDependents": [
+        "simple-plist"
+      ]
+    },
+    {
+      "advisory": "GHSA-wp8c-jm64-5g84",
+      "package": "parse5",
+      "dependencyPaths": [
+        "node_modules/parse5"
+      ],
+      "exposure": "parse5 7 is a development-only dependency of jsdom, used when tests run. It is not part of the app bundle that ships to phones. The advisory needs malformed text passed to the HTML parser; tests parse only the project's own fixtures. The impact is limited to a crashed test run.",
+      "reason": "No compatible remediation exists. The fix is only in parse5 8.1.1, a major release outside the ^7 range that jsdom 20 and jest-expo 57 accept; forcing it with an override risks breaking the test suites. Owner approved temporary risk acceptance on 2026-12-22; remove this entry once jest-expo moves to a jsdom that uses a patched parse5.",
+      "upstream": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-01-31",
+      "allowedDependents": [
+        "@types/jsdom",
+        "jsdom"
+      ]
     }
   ]
 }
