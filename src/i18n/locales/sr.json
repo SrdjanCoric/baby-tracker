@@ -95,6 +95,8 @@
     "bedtimeIn": "Spavanje za {{time}}",
     "napTimeNow": "Vreme za dremku!",
     "bedtimeNow": "Vreme za spavanje!",
+    "nextFeedIn": "Hranjenje za {{time}}",
+    "feedingTimeNow": "Vreme za hranjenje!",
     "sleepPrediction": "Predviđanje spavanja",
     "awakeTime": "Budna {{time}}",
     "predictionsComingSoon": "Predviđanja uskoro",

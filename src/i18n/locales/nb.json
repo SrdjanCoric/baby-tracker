@@ -87,6 +87,8 @@
     "bedtimeIn": "Leggetid om {{time}}",
     "napTimeNow": "Lurtid!",
     "bedtimeNow": "Leggetid!",
+    "nextFeedIn": "Måltid om {{time}}",
+    "feedingTimeNow": "På tide med mat!",
     "sleepPrediction": "Søvnprognose",
     "awakeTime": "Våken {{time}}",
     "predictionsComingSoon": "Prognoser kommer snart",

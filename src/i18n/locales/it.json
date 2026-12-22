@@ -91,6 +91,8 @@
     "bedtimeIn": "Nanna tra {{time}}",
     "napTimeNow": "Ora del pisolino!",
     "bedtimeNow": "Ora della nanna!",
+    "nextFeedIn": "Poppata tra {{time}}",
+    "feedingTimeNow": "È ora di mangiare!",
     "sleepPrediction": "Previsione sonno",
     "awakeTime": "Sveglio {{time}}",
     "predictionsComingSoon": "Previsioni in arrivo",

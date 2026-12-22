@@ -87,6 +87,8 @@
     "bedtimeIn": "Coucher dans {{time}}",
     "napTimeNow": "C'est l'heure de la sieste !",
     "bedtimeNow": "C'est l'heure de dormir !",
+    "nextFeedIn": "Repas dans {{time}}",
+    "feedingTimeNow": "C'est l'heure du repas !",
     "sleepPrediction": "Prédiction de sommeil",
     "awakeTime": "Debout depuis {{time}}",
     "predictionsComingSoon": "Prédictions bientôt disponibles",

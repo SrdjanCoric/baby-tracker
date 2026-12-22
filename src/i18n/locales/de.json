@@ -87,6 +87,8 @@
     "bedtimeIn": "Schlafenszeit in {{time}}",
     "napTimeNow": "Zeit fürs Nickerchen!",
     "bedtimeNow": "Schlafenszeit!",
+    "nextFeedIn": "Füttern in {{time}}",
+    "feedingTimeNow": "Zeit zum Füttern!",
     "sleepPrediction": "Schlafvorhersage",
     "awakeTime": "Wach seit {{time}}",
     "predictionsComingSoon": "Vorhersagen bald verfügbar",

@@ -24,7 +24,12 @@ jest.mock("expo-router/react-navigation", () => ({
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => {
+    t: (key: string, options?: Record<string, unknown>) => {
+      if (key === "dashboard.nextFeedIn") return `Next feed in ${options?.time}`;
+      if (key === "dashboard.feedingTimeNow") return "Feeding time!";
+      if (key === "common.durationHM") return `${options?.h}h ${options?.m}m`;
+      if (key === "common.durationH") return `${options?.h}h`;
+      if (key === "common.durationM") return `${options?.m}m`;
       const translations: Record<string, string> = {
         "feeding.title": "Feeding",
         "sleep.title": "Sleep",
@@ -69,11 +74,13 @@ jest.mock("@/components", () => ({
     onPausePress,
     progress,
     subtitle,
+    secondaryInfo,
     timerStartTime,
     timerPausedAt,
   }: {
     activity: string;
     label: string;
+    secondaryInfo?: string;
     timeSince?: string;
     isActive?: boolean;
     isStopping?: boolean;
@@ -94,6 +101,7 @@ jest.mock("@/components", () => ({
         {isStopping && <Text testID={`stopping-${activity}`}>Stopping</Text>}
         {progress !== undefined && <Text testID={`progress-${activity}`}>{progress}%</Text>}
         {subtitle && <Text testID={`subtitle-${activity}`}>{subtitle}</Text>}
+        {secondaryInfo && <Text testID={`secondary-${activity}`}>{secondaryInfo}</Text>}
         <Text testID={`timer-start-${activity}`}>{String(timerStartTime)}</Text>
         <Text testID={`timer-paused-${activity}`}>{String(timerPausedAt)}</Text>
         <Pressable testID={`action-${activity}`} onPress={onActionPress} disabled={isStopping}>
@@ -194,8 +202,10 @@ const mockStopRemoteFeeding = jest.fn();
 const mockStopRemoteSleep = jest.fn();
 const mockStopRemotePumping = jest.fn();
 const mockStopRemoteTummyTime = jest.fn();
+let mockFeedingReminders = { enabled: false, intervalHours: 3 };
 
 jest.mock("@/contexts", () => ({
+  useNotifications: () => ({ settings: { feedingReminders: mockFeedingReminders } }),
   useFeeding: () => mockUseFeeding(),
   useSleep: () => mockUseSleep(),
   useDiaper: () => mockUseDiaper(),
@@ -260,6 +270,7 @@ jest.mock("@/utils/time", () => ({
   formatDate: (_date: Date) => "Jan 20",
   hoursSince: (_date: Date) => 2,
   formatDuration: (_seconds: number, _format?: string) => "5m",
+  formatDurationShort: jest.requireActual("@/utils/time").formatDurationShort,
 }));
 
 jest.mock("@/utils/growth-helpers", () => ({
@@ -303,6 +314,7 @@ import HomeScreen from "./index";
 describe("HomeScreen", () => {
   beforeEach(() => {
     mockIsSwitchingBaby = false;
+    mockFeedingReminders = { enabled: false, intervalHours: 3 };
     jest.clearAllMocks();
     mockRemoteLocks = {};
     mockIsFocused = true;
@@ -683,6 +695,47 @@ describe("HomeScreen", () => {
           String(new Date(remotePausedAt).getTime())
         );
       }
+    });
+
+    describe("next feed countdown", () => {
+      // The screen's clock is mocked at 0, so feeds are placed relative to it.
+      const withLastFeedMinutesAgo = (minutes: number) => {
+        mockUseFeeding.mockReturnValue({
+          ...mockUseFeeding(),
+          getLastFeeding: () => ({ id: "f1", type: "bottle", startedAt: new Date(-minutes * 60_000).toISOString() }),
+        });
+      };
+
+      it("shows nothing new while feeding reminders are off", () => {
+        withLastFeedMinutesAgo(60);
+        render(<HomeScreen />);
+        expect(screen.queryByTestId("secondary-feeding")).toBeNull();
+      });
+
+      it("counts down to the next feed when feeding reminders are on", () => {
+        mockFeedingReminders = { enabled: true, intervalHours: 3 };
+        withLastFeedMinutesAgo(45);
+        render(<HomeScreen />);
+        expect(screen.getByTestId("secondary-feeding").props.children).toBe("Next feed in 2h 15m");
+      });
+
+      it("says a feed is due once the interval has passed", () => {
+        mockFeedingReminders = { enabled: true, intervalHours: 2 };
+        withLastFeedMinutesAgo(150);
+        render(<HomeScreen />);
+        expect(screen.getByTestId("secondary-feeding").props.children).toBe("Feeding time!");
+      });
+
+      it("hides the countdown while a feed is running", () => {
+        mockFeedingReminders = { enabled: true, intervalHours: 3 };
+        withLastFeedMinutesAgo(45);
+        mockUseFeeding.mockReturnValue({
+          ...mockUseFeeding(),
+          activeTimer: { isRunning: true, startTime: new Date(), side: "left" },
+        });
+        render(<HomeScreen />);
+        expect(screen.queryByTestId("secondary-feeding")).toBeNull();
+      });
     });
 
     it("shows active state for feeding when timer running", () => {

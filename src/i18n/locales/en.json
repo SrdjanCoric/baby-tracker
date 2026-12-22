@@ -87,6 +87,8 @@
     "bedtimeIn": "Bedtime in {{time}}",
     "napTimeNow": "Nap time!",
     "bedtimeNow": "Bedtime!",
+    "nextFeedIn": "Next feed in {{time}}",
+    "feedingTimeNow": "Feeding time!",
     "sleepPrediction": "Sleep prediction",
     "awakeTime": "Awake {{time}}",
     "predictionsComingSoon": "Predictions coming soon",

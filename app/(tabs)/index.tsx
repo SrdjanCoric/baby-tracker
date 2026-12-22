@@ -26,10 +26,11 @@ import { MilestoneCelebrationModal } from "@/components/MilestoneCelebrationModa
 import { MilestoneToast } from "@/components/MilestoneToast";
 import { useAchievements } from "@/contexts/achievement-context";
 import { TipCarousel } from "@/components/TipCarousel";
-import { useFeeding, useSleep, useDiaper, usePumping, useGrowth, useTummyTime, useMilestones, useHealth, useActiveTimers, useBaby, useAuth, useUnits, useDashboardConfig } from "@/contexts";
+import { useFeeding, useSleep, useDiaper, usePumping, useGrowth, useTummyTime, useMilestones, useHealth, useActiveTimers, useBaby, useAuth, useUnits, useDashboardConfig, useNotifications } from "@/contexts";
 import { getDashboardLayout } from "@/utils/dashboard-layout";
 import { Alert } from "react-native";
 import { timeSince, hoursSince, formatDuration, formatDurationShort, type TranslateFn } from "@/utils/time";
+import { getFeedingCountdown } from "@/utils/feeding-countdown";
 import { getGrowthTrendArrow } from "@/utils/growth-helpers";
 import { formatTemperature, getFeverStatus } from "@/utils/temperature";
 import { getHealthDisplayName } from "@/utils/health-display";
@@ -123,6 +124,8 @@ export default function HomeScreen() {
   const { getYesCountForAge, getNotSureCountForAge, getTotalCountForAge, isAgeCompleted, getStarsEarned, getCurrentAgeGroup, refreshResponses: refreshMilestones } = useMilestones();
   const { getLastHealth, refreshHealth } = useHealth();
   const { temperatureUnit, volumeUnit } = useUnits();
+  const { settings: notificationSettings } = useNotifications();
+  const feedingReminder = notificationSettings.feedingReminders;
   const { colorScheme } = useColorScheme();
   const { selectedBaby, isLoading: isBabyLoading } = useBaby();
   // After a switch to another baby, show a spinner until that baby's data has loaded,
@@ -257,6 +260,17 @@ export default function HomeScreen() {
     return parts.length > 0 ? parts.join(" · ") : undefined;
   }, [feedingActiveTimer?.isRunning, getLastFeeding, suggestedSide, t, timeTick]);
 
+
+  // Only parents who turned on feeding reminders see when the next feed is due.
+  const feedingSecondaryInfo = useMemo(() => {
+    if (feedingActiveTimer?.isRunning) return undefined;
+    const countdown = getFeedingCountdown(getLastFeeding()?.startedAt, feedingReminder, timeTick);
+    if (!countdown) return undefined;
+    if (countdown.status === "due") return t("dashboard.feedingTimeNow");
+    const hours = Math.floor(countdown.remainingMinutes / 60);
+    const minutes = countdown.remainingMinutes % 60;
+    return t("dashboard.nextFeedIn", { time: formatDurationShort(hours, minutes, tFn) });
+  }, [feedingActiveTimer?.isRunning, getLastFeeding, feedingReminder, timeTick, t, tFn]);
 
   const isFeedingActive = feedingActiveTimer?.isRunning ?? false;
 
@@ -781,6 +795,7 @@ export default function HomeScreen() {
       label: t("feeding.title"),
       timeSince: feedingTimeSince,
       subtitle: feedingSubtitle,
+      secondaryInfo: feedingSecondaryInfo,
       isActive: isFeedingActive,
       activeLabel: feedingActiveLabel,
       isStopping: isStoppingFeeding,
@@ -810,7 +825,7 @@ export default function HomeScreen() {
         ? feedingLock.timerTotalPausedMs
         : feedingActiveTimer?.totalPausedMs,
     };
-  }, [t, feedingTimeSince, feedingSubtitle, isFeedingActive, feedingActiveLabel, isStoppingFeeding, feedingActiveTimer, handleFeedingCardPress, handleAddFeeding, handleStopFeeding, handleStopRemoteFeeding, handleTogglePauseFeeding, handleToggleRemoteFeeding, isAuthenticated, getTimerLockInfo, selectedBaby?.name]);
+  }, [t, feedingTimeSince, feedingSubtitle, feedingSecondaryInfo, isFeedingActive, feedingActiveLabel, isStoppingFeeding, feedingActiveTimer, handleFeedingCardPress, handleAddFeeding, handleStopFeeding, handleStopRemoteFeeding, handleTogglePauseFeeding, handleToggleRemoteFeeding, isAuthenticated, getTimerLockInfo, selectedBaby?.name]);
 
   const sleepCardProps = useMemo((): CardProps => {
     const sleepLock = getTimerLockInfo("sleep");
