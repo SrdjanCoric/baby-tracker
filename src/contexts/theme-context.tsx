@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useCallback, useMemo, useS
 import { Appearance } from "react-native";
 import { useColorScheme } from "nativewind";
 import { ThemeStorageService } from "@/services/theme-storage";
+import { readWhenStorageReadable } from "@/utils/storage-readable";
 import {
   resolveThemeMode,
   toNativeColorScheme,
@@ -41,14 +42,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Load stored preference on mount
   useEffect(() => {
     const loadPreference = async () => {
-      const storedPreference = await ThemeStorageService.getThemePreference();
-      setPreference(storedPreference);
+      try {
+        const storedPreference = await readWhenStorageReadable(() =>
+          ThemeStorageService.getThemePreference()
+        );
+        setPreference(storedPreference);
 
-      applyColorScheme(storedPreference);
-
-      setIsLoading(false);
+        applyColorScheme(storedPreference);
+      } catch {
+        // Storage could not be read: keep following the system appearance.
+      } finally {
+        setIsLoading(false);
+      }
     };
-    loadPreference();
+    void loadPreference();
   }, []);
 
   const handleSetThemePreference = useCallback(async (newPreference: ThemePreference) => {

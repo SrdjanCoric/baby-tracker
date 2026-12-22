@@ -14,6 +14,63 @@
       "allowedDependents": [
         "query-string"
       ]
+    },
+    {
+      "advisory": "GHSA-ghv9-86vm-4v8m",
+      "package": "cross-spawn",
+      "dependencyPaths": [
+        "node_modules/cross-spawn"
+      ],
+      "exposure": "cross-spawn 7 is used only by development and build tooling (eslint, Expo CLI via @expo/spawn-async, execa, foreground-child, the React Native debugger shell). It is not part of the app bundle that ships to phones. All three advisories affect only Windows, where cmd.exe interprets batch-file arguments; local development, CI and EAS builds run on macOS and Linux, and none of these tools receive untrusted command arguments.",
+      "reason": "No compatible remediation exists. The fix is only in cross-spawn 8.0.0, a major release that eslint 9, Expo tooling and execa 5 do not accept yet; forcing it with an override risks breaking linting and builds. Owner approved temporary risk acceptance on 2026-12-06; remove these entries once the dependents accept cross-spawn 8.",
+      "upstream": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-02-04",
+      "allowedDependents": [
+        "@expo/spawn-async",
+        "@react-native/debugger-shell",
+        "eslint",
+        "execa",
+        "foreground-child"
+      ]
+    },
+    {
+      "advisory": "GHSA-m6qr-m48x-3xhh",
+      "package": "cross-spawn",
+      "dependencyPaths": [
+        "node_modules/cross-spawn"
+      ],
+      "exposure": "cross-spawn 7 is used only by development and build tooling (eslint, Expo CLI via @expo/spawn-async, execa, foreground-child, the React Native debugger shell). It is not part of the app bundle that ships to phones. All three advisories affect only Windows, where cmd.exe interprets batch-file arguments; local development, CI and EAS builds run on macOS and Linux, and none of these tools receive untrusted command arguments.",
+      "reason": "No compatible remediation exists. The fix is only in cross-spawn 8.0.0, a major release that eslint 9, Expo tooling and execa 5 do not accept yet; forcing it with an override risks breaking linting and builds. Owner approved temporary risk acceptance on 2026-12-06; remove these entries once the dependents accept cross-spawn 8.",
+      "upstream": "https://github.com/advisories/GHSA-m6qr-m48x-3xhh",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-02-04",
+      "allowedDependents": [
+        "@expo/spawn-async",
+        "@react-native/debugger-shell",
+        "eslint",
+        "execa",
+        "foreground-child"
+      ]
+    },
+    {
+      "advisory": "GHSA-w3gc-668g-rf8f",
+      "package": "cross-spawn",
+      "dependencyPaths": [
+        "node_modules/cross-spawn"
+      ],
+      "exposure": "cross-spawn 7 is used only by development and build tooling (eslint, Expo CLI via @expo/spawn-async, execa, foreground-child, the React Native debugger shell). It is not part of the app bundle that ships to phones. All three advisories affect only Windows, where cmd.exe interprets batch-file arguments; local development, CI and EAS builds run on macOS and Linux, and none of these tools receive untrusted command arguments.",
+      "reason": "No compatible remediation exists. The fix is only in cross-spawn 8.0.0, a major release that eslint 9, Expo tooling and execa 5 do not accept yet; forcing it with an override risks breaking linting and builds. Owner approved temporary risk acceptance on 2026-12-06; remove these entries once the dependents accept cross-spawn 8.",
+      "upstream": "https://github.com/advisories/GHSA-w3gc-668g-rf8f",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-02-04",
+      "allowedDependents": [
+        "@expo/spawn-async",
+        "@react-native/debugger-shell",
+        "eslint",
+        "execa",
+        "foreground-child"
+      ]
     }
   ]
 }
