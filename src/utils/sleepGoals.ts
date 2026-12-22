@@ -137,10 +137,12 @@ export function isUnderThreeMonths(birthDate: string | undefined): boolean {
   return ageDays < 84;
 }
 
-export function getSleepAgeGroupForBaby(
+/** The last group whose starting age, in calendar months, the baby has reached. */
+function findAgeGroup<T extends { minAgeMonths: number }>(
+  groups: readonly T[],
   birthDate: Date,
-  now: Date = new Date()
-): SleepAgeGroup | null {
+  now: Date
+): T | null {
   const birthDay = new Date(birthDate);
   const referenceDay = new Date(now);
   birthDay.setHours(0, 0, 0, 0);
@@ -148,8 +150,8 @@ export function getSleepAgeGroupForBaby(
 
   if (referenceDay < birthDay) return null;
 
-  for (let index = SLEEP_AGE_GROUPS.length - 1; index >= 0; index--) {
-    const group = SLEEP_AGE_GROUPS[index];
+  for (let index = groups.length - 1; index >= 0; index--) {
+    const group = groups[index];
     const boundary = new Date(birthDay);
     const birthDayOfMonth = boundary.getDate();
     boundary.setDate(1);
@@ -166,7 +168,14 @@ export function getSleepAgeGroupForBaby(
     }
   }
 
-  return SLEEP_AGE_GROUPS[SLEEP_AGE_GROUPS.length - 1];
+  return groups[groups.length - 1];
+}
+
+export function getSleepAgeGroupForBaby(
+  birthDate: Date,
+  now: Date = new Date()
+): SleepAgeGroup | null {
+  return findAgeGroup(SLEEP_AGE_GROUPS, birthDate, now);
 }
 
 export function getDefaultSleepGoalForAge(
@@ -302,6 +311,33 @@ export const WAKE_WINDOW_PROGRESSIONS: Record<string, WakeWindowProgression> = {
   "13-18 months": { napCount: 2, windows: [180, 210, 240] },
   "19+ months": { napCount: 1, windows: [240, 360] },
 };
+
+interface StarterWakeWindows extends WakeWindowProgression {
+  minAgeMonths: number;
+}
+
+/**
+ * Typical nap counts and awake minutes in families' own logs, used by predictions until the
+ * baby has enough days of its own. The last window is the one before bedtime. From 13 months
+ * on the numbers rest on few babies.
+ */
+const STARTER_WAKE_WINDOWS: readonly StarterWakeWindows[] = [
+  { minAgeMonths: 0, napCount: 5, windows: [80, 85, 90, 90, 90, 105] },
+  { minAgeMonths: 3, napCount: 4, windows: [90, 100, 100, 100, 125] },
+  { minAgeMonths: 4, napCount: 4, windows: [105, 115, 120, 115, 145] },
+  { minAgeMonths: 6, napCount: 3, windows: [130, 155, 155, 180] },
+  { minAgeMonths: 9, napCount: 2, windows: [175, 195, 240] },
+  { minAgeMonths: 13, napCount: 2, windows: [230, 220, 270] },
+  { minAgeMonths: 15, napCount: 1, windows: [290, 330] },
+  { minAgeMonths: 19, napCount: 1, windows: [300, 370] },
+];
+
+export function getStarterWakeWindows(
+  birthDate: Date,
+  now: Date = new Date()
+): WakeWindowProgression | null {
+  return findAgeGroup(STARTER_WAKE_WINDOWS, birthDate, now);
+}
 
 function generateProgressiveSlots(napCount: number, minMinutes: number, maxMinutes: number): NapSlotWindow[] {
   const slotCount = napCount + 1;

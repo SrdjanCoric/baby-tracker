@@ -1531,7 +1531,7 @@ describe("external timer stops through production providers", () => {
     await PumpingStorageService.setActiveTimer("baby-1", {
       timerInstanceId: "legacy-pumping-timer",
       activityId: "legacy-pumping-activity",
-      startedAt: "2026-07-15T10:00:00.000Z",
+      startedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
       side: "left",
       isPaused: false,
       totalPausedMs: 0,
@@ -2096,6 +2096,86 @@ describe("external timer stops through production providers", () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it.each([
+    { name: "paused, then moved later", resumed: false, moveMinutes: 5, right: 900 },
+    { name: "paused, then moved earlier", resumed: false, moveMinutes: -10, right: 1800 },
+    { name: "paused, resumed, then moved earlier", resumed: true, moveMinutes: -10, right: 2100 },
+  ])("keeps all time on the only side used: $name", async ({ resumed, moveMinutes, right }) => {
+    const at = (minutes: number) => new Date(Date.parse(startedAt) + minutes * 60_000);
+    jest.useFakeTimers().setSystemTime(at(0));
+    try {
+      render(<RealTimerProviders />);
+      await waitFor(() => expect(feedingState?.isLoading).toBe(false));
+      await act(async () => {
+        await feedingState!.startBreastfeeding("right", at(0));
+      });
+      await act(async () => {
+        await feedingState!.pauseBreastfeeding(at(20));
+      });
+      if (resumed) {
+        await act(async () => {
+          await feedingState!.resumeBreastfeeding(at(23));
+        });
+      }
+      await act(async () => {
+        await feedingState!.editBreastfeedingStartTime(at(moveMinutes));
+      });
+      await act(async () => {
+        await feedingState!.stopBreastfeeding(at(28));
+      });
+      const [feeding] = await FeedingStorageService.getAllFeedings("baby-1");
+      expect(feeding).toMatchObject({
+        side: "right",
+        durationSeconds: right,
+        rightDurationSeconds: right,
+      });
+      expect(feeding.leftDurationSeconds).toBeUndefined();
+    } finally { jest.useRealTimers(); }
+  });
+
+  it("gives added time to the first side after switching back to it and reopening the app", async () => {
+    const at = (minutes: number) => new Date(Date.parse(startedAt) + minutes * 60_000);
+    jest.useFakeTimers().setSystemTime(at(0));
+    try {
+      mockAuthUser = null;
+      setStorageUserId(null);
+      const view = render(<RealTimerProviders />);
+      await waitFor(() => expect(feedingState?.isLoading).toBe(false));
+      await act(async () => {
+        await feedingState!.startBreastfeeding("right", at(0));
+      });
+      for (const [minutes, side] of [[5, "left"], [8, "right"]] as const) {
+        jest.setSystemTime(at(minutes));
+        await act(async () => {
+          feedingState!.changeSide(side);
+        });
+      }
+      await act(async () => {
+        await feedingState!.pauseBreastfeeding(at(12));
+      });
+      await act(async () => {
+        await feedingState!.resumeBreastfeeding(at(14));
+      });
+      view.unmount();
+      render(<RealTimerProviders />);
+      await waitFor(() => expect(feedingState?.activeTimer?.side).toBe("right"));
+      await act(async () => {
+        await feedingState!.editBreastfeedingStartTime(at(-10));
+      });
+      await act(async () => {
+        await feedingState!.stopBreastfeeding(at(20));
+      });
+      expect(await FeedingStorageService.getAllFeedings("baby-1")).toEqual([
+        expect.objectContaining({
+          side: "both",
+          durationSeconds: 28 * 60,
+          leftDurationSeconds: 3 * 60,
+          rightDurationSeconds: 25 * 60,
+        }),
+      ]);
+    } finally { jest.useRealTimers(); }
   });
 
   it("rejects moving a non-sleep start past completed pauses", async () => {

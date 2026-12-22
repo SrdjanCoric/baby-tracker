@@ -15,7 +15,11 @@ import { useBaby } from "@/contexts/baby-context";
 import { useUnits } from "@/contexts/unit-context";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import { GrowthChart, PercentileDisplay } from "@/components";
-import { calculateAgeInMonths } from "@/utils/percentile-calculator";
+import {
+  calculateAgeInMonths,
+  calculatePercentileFromMeasurement,
+  isAgeCoveredByGrowthData,
+} from "@/utils/percentile-calculator";
 import { isUnderTwoYears } from "@/utils/growth-helpers";
 import { kgToLbs, cmToInches } from "@/utils/growth";
 import type { GrowthMeasurementType } from "@/types/growth-chart";
@@ -179,6 +183,7 @@ export default function GrowthChartsScreen() {
 
   const activeMeasurements = chartMeasurements[activeTab];
   const hasNoData = activeMeasurements.length === 0;
+  const hasChartData = activeMeasurements.some((m) => isAgeCoveredByGrowthData(m.ageMonths));
 
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark" testID="growth-charts-screen">
@@ -262,43 +267,39 @@ export default function GrowthChartsScreen() {
               <View className="mb-4">
                 <PercentileDisplay
                   percentile={
-                    latestMeasurement
-                      ? (() => {
-                          const { calculatePercentileFromMeasurement } =
-                            require("@/utils/percentile-calculator");
-                          const result = calculatePercentileFromMeasurement(
-                            gender,
-                            latestMeasurement.ageMonths,
-                            latestMeasurement.value,
-                            activeTab as GrowthMeasurementType
-                          );
-                          return result.percentile;
-                        })()
-                      : 50
+                    calculatePercentileFromMeasurement(
+                      gender,
+                      latestMeasurement.ageMonths,
+                      latestMeasurement.value,
+                      activeTab as GrowthMeasurementType
+                    )?.percentile ?? null
                   }
                   measurementType={activeTab}
                   value={unitConverter ? unitConverter(latestMeasurement.value) : latestMeasurement.value}
                   unit={displayUnit}
                   label={getTabLabel(activeTab, selectedBaby?.birthDate, t)}
+                  noPercentileText={t("growth.percentilesUpTo24Months")}
                 />
               </View>
             )}
 
-            {/* Growth Chart */}
-            <View className="bg-surface-card dark:bg-surface-dark-card rounded-2xl p-3 mb-4">
-              <Text className="text-sm font-medium text-content-secondary dark:text-content-dark-secondary mb-2 text-center">
-                {t("growth.whoPercentiles")}
-              </Text>
-              <GrowthChart
-                gender={gender}
-                measurementType={activeTab as GrowthMeasurementType}
-                measurements={activeMeasurements}
-                width={chartWidth - 24}
-                height={280}
-                axisLabel={axisLabel}
-                unitConverter={unitConverter}
-              />
-            </View>
+            {/* Growth Chart, only when a measurement falls in its 0-24 months */}
+            {hasChartData && (
+              <View className="bg-surface-card dark:bg-surface-dark-card rounded-2xl p-3 mb-4">
+                <Text className="text-sm font-medium text-content-secondary dark:text-content-dark-secondary mb-2 text-center">
+                  {t("growth.whoPercentiles")}
+                </Text>
+                <GrowthChart
+                  gender={gender}
+                  measurementType={activeTab as GrowthMeasurementType}
+                  measurements={activeMeasurements}
+                  width={chartWidth - 24}
+                  height={280}
+                  axisLabel={axisLabel}
+                  unitConverter={unitConverter}
+                />
+              </View>
+            )}
 
             {/* Measurement History */}
             <View className="bg-surface-card dark:bg-surface-dark-card rounded-2xl p-4">

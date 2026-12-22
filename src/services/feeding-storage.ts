@@ -58,23 +58,26 @@ export interface CreateFeedingInput {
 }
 
 export interface UpdateFeedingInput {
+  // For clearable fields, null empties the stored value and undefined keeps it.
   startedAt?: Date;
   endedAt?: Date;
   durationSeconds?: number;
   leftDurationSeconds?: number;
   rightDurationSeconds?: number;
-  amountMl?: number;
-  contentType?: BottleContentType;
-  foodType?: string;
-  amount?: SolidAmount;
-  reaction?: SolidReaction;
-  notes?: string;
+  amountMl?: number | null;
+  contentType?: BottleContentType | null;
+  foodType?: string | null;
+  amount?: SolidAmount | null;
+  reaction?: SolidReaction | null;
+  notes?: string | null;
   side?: BreastSide;
 }
 
 export interface ActiveTimerData extends Partial<TimerIdentity>, TimerLockReconciliationSnapshot {
   startedAt: string;
   side?: BreastSide;
+  /** The side the feed began on; absent on timers started by older versions. */
+  firstSide?: BreastSide;
   type: FeedingType;
   leftAccumulatedSeconds?: number;
   rightAccumulatedSeconds?: number;
@@ -193,14 +196,14 @@ export const FeedingStorageService = {
         ...(input.rightDurationSeconds !== undefined && {
           rightDurationSeconds: input.rightDurationSeconds,
         }),
-        ...(input.amountMl !== undefined && { amountMl: input.amountMl }),
+        ...(input.amountMl !== undefined && { amountMl: input.amountMl ?? undefined }),
         ...(input.contentType !== undefined && {
-          contentType: input.contentType,
+          contentType: input.contentType ?? undefined,
         }),
-        ...(input.foodType !== undefined && { foodType: input.foodType }),
-        ...(input.amount !== undefined && { amount: input.amount }),
-        ...(input.reaction !== undefined && { reaction: input.reaction }),
-        ...(input.notes !== undefined && { notes: input.notes }),
+        ...(input.foodType !== undefined && { foodType: input.foodType ?? undefined }),
+        ...(input.amount !== undefined && { amount: input.amount ?? undefined }),
+        ...(input.reaction !== undefined && { reaction: input.reaction ?? undefined }),
+        ...(input.notes !== undefined && { notes: input.notes ?? undefined }),
         ...(input.side !== undefined && { side: input.side }),
         updatedAt: new Date().toISOString(),
       };

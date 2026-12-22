@@ -17,6 +17,10 @@ import {
   type ExternalTimerCommand,
 } from "@/services/external-timer-command-service";
 import { getTimerCompletion } from "@/services/timer-completion-service";
+import {
+  subscribeLongTimerQuestionClosed,
+  TIMER_KEPT,
+} from "@/services/long-timer-questions";
 
 const ACTIVITY_ROUTE_MAP: Record<string, string> = {
   feeding: "/feeding",
@@ -155,7 +159,8 @@ export function useWidgetStopHandler() {
       }
 
       const record = await stop(eventAt);
-      if (!record) {
+      // A long timer waits in the queue until the parent has answered.
+      if (!record || record === TIMER_KEPT) {
         const completion = await getTimerCompletion(
           command.babyId,
           command.activityType,
@@ -223,9 +228,13 @@ export function useWidgetStopHandler() {
     const unsubscribeCommands = subscribeExternalTimerCommands(() => {
       void processPendingStopRef.current();
     });
+    const unsubscribeQuestions = subscribeLongTimerQuestionClosed(() => {
+      void processPendingStopRef.current();
+    });
     return () => {
       appStateSubscription.remove();
       unsubscribeCommands();
+      unsubscribeQuestions();
     };
   }, [processPendingStop]);
 

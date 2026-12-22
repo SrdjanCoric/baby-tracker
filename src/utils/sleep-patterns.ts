@@ -321,6 +321,34 @@ function getDayWindowEnd(date: Date, dayStartHour: number = 6): Date {
   return end;
 }
 
+/**
+ * Seconds asleep inside one sleep day, which runs from dayStartHour on `date` to the
+ * same hour the next day. Overlapping sleeps count once, and a sleep without an end
+ * counts up to now.
+ */
+export function calculateSleepDaySeconds(
+  sleeps: readonly StoredSleepEntry[],
+  date: Date,
+  dayStartHour: number,
+  now: Date
+): number {
+  const windowStartMs = getDayWindowStart(date, dayStartHour).getTime();
+  const windowEndMs = getDayWindowEnd(date, dayStartHour).getTime();
+  const intervals = unionCompletedSleepIntervals(
+    sleeps.map((sleep) =>
+      sleep.endedAt ? sleep : { ...sleep, endedAt: now.toISOString() }
+    )
+  );
+
+  let totalSeconds = 0;
+  for (const interval of intervals) {
+    const startMs = Math.max(new Date(interval.startedAt).getTime(), windowStartMs);
+    const endMs = Math.min(new Date(interval.endedAt!).getTime(), windowEndMs);
+    if (endMs > startMs) totalSeconds += Math.floor((endMs - startMs) / 1000);
+  }
+  return totalSeconds;
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
@@ -388,7 +416,6 @@ export function buildDayViewData(
   const totalPx = HOURS_IN_DAY * pxPerHour;
 
   const dateLabel = formatDateLabel(date, now, locale);
-  const unionedSleeps = unionCompletedSleepIntervals(sleeps);
 
   const blocks: DayBlock[] = [];
   const totalWindowMs = HOURS_IN_DAY * 60 * 60 * 1000;
@@ -431,16 +458,7 @@ export function buildDayViewData(
     });
   }
 
-  const dateKey = localDateKey(date);
-  let totalSleepSeconds = 0;
-  for (const sleep of unionedSleeps) {
-    if (!sleep.endedAt) continue;
-    for (const seg of splitSleepAtDayBoundary(sleep, dayStartHour, dayEndHour)) {
-      if (seg.dateKey === dateKey) {
-        totalSleepSeconds += seg.seconds;
-      }
-    }
-  }
+  const totalSleepSeconds = calculateSleepDaySeconds(sleeps, date, dayStartHour, now);
 
   return { dateLabel, date, blocks, totalSleepSeconds };
 }

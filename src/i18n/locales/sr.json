@@ -55,6 +55,14 @@
     "keepTiming": "Nastavi merenje",
     "discard": "Odbaci"
   },
+  "longTimer": {
+    "sleep": "Ovo spavanje traje {{duration}}. Kada se završilo?",
+    "feeding": "Ovo hranjenje traje {{duration}}. Kada se završilo?",
+    "pumping": "Ova sesija izmlazanja traje {{duration}}. Kada se završila?",
+    "tummyTime": "Ovo vreme na stomaku traje {{duration}}. Kada se završilo?",
+    "chooseEnd": "Izaberi vreme završetka",
+    "correct": "Tačno je, sačuvaj"
+  },
   "timerConflict": {
     "title": "Sukob tajmera je rešen",
     "body": "Tajmer korisnika {{name}} se prvi povezao. Vaš tajmer je zaustavljen i sačuvan na vremenskoj liniji."
@@ -140,6 +148,7 @@
     "napTimeAgo": "Vreme dremke pre {{time}}",
     "bedtimeAgo": "Vreme spavanja pre {{time}}",
     "driftBedtimeTitle": "Vreme spavanja deluje ranije",
+    "driftBedtimeLaterTitle": "Vreme spavanja deluje kasnije",
     "driftBedtimeBody": "U poslednjih 5 dana, vreme spavanja je bilo oko {{time}}",
     "driftBedtimeUpdate": "Ažuriraj na {{time}}",
     "driftBedtimeKeep": "Zadrži {{time}}",
@@ -600,6 +609,7 @@
     "charts": "Grafikoni rasta",
     "viewCharts": "Pogledaj grafikone",
     "whoPercentiles": "WHO percentili rasta",
+    "percentilesUpTo24Months": "Percentili i grafikoni se prikazuju od rođenja do 24 meseca. Kasnija merenja su navedena ispod, bez percentila.",
     "monthsOld": "meseci starosti",
     "months": "meseci",
     "measurementHistory": "Istorija merenja",
@@ -731,8 +741,8 @@
     "tapToChange": "Dodirnite količinu da je promenite",
     "reset": "Vrati podrazumevane vrednosti",
     "deviceHint": "Količine u ml i oz čuvaju se odvojeno. Čuvaju se samo na ovom telefonu.",
-    "invalidMl": "Unesite ceo broj od 1 do 500 ml.",
-    "invalidOz": "Unesite od 0,5 do 16 oz u koracima od 0,5.",
+    "invalidMl": "Unesite ceo broj od 1 do {{max}} ml.",
+    "invalidOz": "Unesite od 0,5 do {{max}} oz u koracima od 0,5.",
     "duplicate": "Ova količina je već na listi."
   },
   "settings": {
@@ -1874,7 +1884,7 @@
     "changeTimeRequired": "Potrebno je vreme promene",
     "changeTimeNotInFuture": "Vreme promene ne može biti u budućnosti",
     "volumePositive": "Zapremina mora biti pozitivna",
-    "volumeTooLarge500ml": "Zapremina deluje prevelika (preko 500ml)",
+    "volumeTooLarge1000ml": "Zapremina deluje prevelika (preko 1000ml)",
     "volumeRequired": "Potrebna je zapremina za ručni unos",
     "sideRequired": "Potrebna je strana",
     "invalidSide": "Nevažeća strana",

@@ -1,5 +1,8 @@
 import React from "react";
-import { render, screen } from "@testing-library/react-native";
+import { clearKeys, typeKeys } from "@/__tests__/fixtures/type-keys";
+
+const mockSetCustomGoal = jest.fn();
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -45,7 +48,7 @@ jest.mock("@/contexts", () => ({
       dayEndHour: 19,
       napContinuationMinutes: 25,
     },
-    setCustomGoal: jest.fn(),
+    setCustomGoal: (minutes: number) => mockSetCustomGoal(minutes),
     resetToAgeBasedGoal: jest.fn(),
     setCustomWakeWindows: jest.fn(),
     resetToAgeBasedWakeWindows: jest.fn(),
@@ -83,5 +86,21 @@ describe("SleepSettingsScreen", () => {
     render(<SleepSettingsScreen />);
 
     expect(screen.getByText("Recommended: 12–16 hours/day")).toBeTruthy();
+  });
+
+  it.each([
+    ["10,5", [[630]]],
+    ["10.5", [[630]]],
+    ["10,", []],
+    ["9.5.", []],
+  ])("turns a typed goal of %s into %j", (text, expected) => {
+    mockSetCustomGoal.mockClear();
+    render(<SleepSettingsScreen />);
+    const field = () => screen.getByLabelText("sleep.customHours");
+    fireEvent(field(), "focus");
+    clearKeys(field);
+    typeKeys(field, text);
+    fireEvent.press(screen.getByText("common.save"));
+    expect(mockSetCustomGoal.mock.calls).toEqual(expected);
   });
 });

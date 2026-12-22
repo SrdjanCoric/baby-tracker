@@ -55,6 +55,14 @@
     "keepTiming": "Keep timing",
     "discard": "Discard"
   },
+  "longTimer": {
+    "sleep": "This sleep is {{duration}} long. When did it end?",
+    "feeding": "This feed is {{duration}} long. When did it end?",
+    "pumping": "This pumping session is {{duration}} long. When did it end?",
+    "tummyTime": "This tummy time is {{duration}} long. When did it end?",
+    "chooseEnd": "Choose the end time",
+    "correct": "It's correct, save it"
+  },
   "timerConflict": {
     "title": "Timer conflict resolved",
     "body": "{{name}}'s timer connected first. Your timer was stopped and saved to the timeline."
@@ -132,6 +140,7 @@
     "napTimeAgo": "Nap time {{time}} ago",
     "bedtimeAgo": "Bedtime {{time}} ago",
     "driftBedtimeTitle": "Bedtime seems earlier",
+    "driftBedtimeLaterTitle": "Bedtime seems later",
     "driftBedtimeBody": "Over the last 5 days, bedtime has been around {{time}}",
     "driftBedtimeUpdate": "Update to {{time}}",
     "driftBedtimeKeep": "Keep {{time}}",
@@ -591,6 +600,7 @@
     "charts": "Growth Charts",
     "viewCharts": "View Charts",
     "whoPercentiles": "WHO Growth Percentiles",
+    "percentilesUpTo24Months": "Percentiles and charts are shown from birth to 24 months. Later measurements are listed below without a percentile.",
     "monthsOld": "months old",
     "months": "months",
     "measurementHistory": "Measurement History",
@@ -710,8 +720,8 @@
     "tapToChange": "Tap an amount to change it",
     "reset": "Reset to defaults",
     "deviceHint": "ml and oz amounts are saved separately. Saved on this phone only.",
-    "invalidMl": "Enter a whole number from 1 to 500 ml.",
-    "invalidOz": "Enter 0.5 to 16 oz in steps of 0.5.",
+    "invalidMl": "Enter a whole number from 1 to {{max}} ml.",
+    "invalidOz": "Enter 0.5 to {{max}} oz in steps of 0.5.",
     "duplicate": "This amount is already in the list."
   },
   "settings": {
@@ -1795,7 +1805,7 @@
     "changeTimeRequired": "Change time is required",
     "changeTimeNotInFuture": "Change time cannot be in the future",
     "volumePositive": "Volume must be positive",
-    "volumeTooLarge500ml": "Volume seems too large (over 500ml)",
+    "volumeTooLarge1000ml": "Volume seems too large (over 1000ml)",
     "volumeRequired": "Volume is required for manual entry",
     "sideRequired": "Side is required",
     "invalidSide": "Invalid side",

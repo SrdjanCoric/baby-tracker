@@ -15,6 +15,7 @@ import { COMMON_MEDICATION_KEYS, COMMON_VACCINE_KEYS, SYMPTOM_OPTIONS, MEASUREME
 import { CDC_VACCINE_SCHEDULE, getNextDoseNumber } from "@/constants/vaccine-schedule";
 import { ACTIVITY, TEXT } from "@/constants/colors";
 import { getFeverStatus, getFeverColor, QUICK_TEMPS_CELSIUS, DEFAULT_TEMP_CELSIUS, TEMP_RANGE_CELSIUS, celsiusToFahrenheit } from "@/utils/temperature";
+import { parseDosageInput } from "@/utils/decimal-input";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { SEMIBOLD_FONT_WEIGHT } from "@/constants/typography";
 const HEALTH_ACCENT = ACTIVITY.health.accent;
@@ -122,6 +123,10 @@ export default function ManualHealthScreen() {
     if (selectedType === "medication") {
       const finalMedicationName = medicationName === "custom" ? customMedicationName : medicationName;
       if (!finalMedicationName) return;
+      if (customDosage.trim() && !dosageAmount) {
+        Alert.alert(t("health.dosage"), t("validation.invalidAmount"));
+        return;
+      }
       base.medicationName = finalMedicationName;
       if (dosageAmount) {
         base.dosageAmount = dosageAmount;
@@ -169,7 +174,7 @@ export default function ManualHealthScreen() {
       isSavingRef.current = false;
       setIsSaving(false);
     }
-  }, [selectedBaby, selectedType, medicationName, customMedicationName, dosageAmount, dosageUnit, temperatureCelsius, measurementMethod, vaccineName, customVaccineName, doseNumber, selectedSymptoms, notes, loggedAt, addHealth, onboardingActivity, router, getCompletedVaccinations, t]);
+  }, [selectedBaby, selectedType, medicationName, customMedicationName, dosageAmount, customDosage, dosageUnit, temperatureCelsius, measurementMethod, vaccineName, customVaccineName, doseNumber, selectedSymptoms, notes, loggedAt, addHealth, onboardingActivity, router, getCompletedVaccinations, t]);
 
   const formatDate = (date: Date) => {
     return date.toLocaleDateString(undefined, {
@@ -500,12 +505,7 @@ export default function ManualHealthScreen() {
                 value={customDosage}
                 onChangeText={(text) => {
                   setCustomDosage(text);
-                  const val = parseFloat(text);
-                  if (!isNaN(val) && val > 0) {
-                    setDosageAmount(val);
-                  } else {
-                    setDosageAmount(null);
-                  }
+                  setDosageAmount(parseDosageInput(text, dosageUnit) || null);
                 }}
                 placeholder={t("health.customDosage")}
                 keyboardType="decimal-pad"

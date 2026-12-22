@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useFeeding, useBaby, useUnits } from "@/contexts";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
 import { useNotificationIntegration } from "@/hooks";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
@@ -62,8 +63,8 @@ export default function BottleFeedingScreen() {
 
   const handleInputChange = useCallback((text: string) => {
     setInputValue(text);
-    const value = parseFloat(text);
-    if (!isNaN(value) && value > 0) {
+    const value = parseDecimalInput(text);
+    if (value) {
       if (unit === "oz") {
         setAmountMl(ozToMl(value));
       } else {
@@ -78,7 +79,7 @@ export default function BottleFeedingScreen() {
   const handleUnitToggle = useCallback(() => {
     if (amountMl !== null) {
       if (unit === "oz") {
-        setInputValue(Math.round(amountMl).toString());
+        setInputValue(amountMl.toString());
       } else {
         setInputValue(mlToOz(amountMl).toString());
       }
@@ -116,6 +117,7 @@ export default function BottleFeedingScreen() {
 
   const validationMessage = useMemo(() => {
     if (!showValidation) return null;
+    if (parseDecimalInput(inputValue) === null) return t("validation.invalidAmount");
     if (!contentType && (!amountMl || amountMl <= 0)) {
       return t("feeding.selectContentAndAmount");
     }
@@ -128,7 +130,7 @@ export default function BottleFeedingScreen() {
     const amountError = validateBottleAmount(amountMl, "bottle");
     if (amountError) return te(t, amountError);
     return null;
-  }, [showValidation, contentType, amountMl, t]);
+  }, [showValidation, contentType, amountMl, inputValue, t]);
 
   if (!selectedBaby) {
     return <NoBabyScreen />;

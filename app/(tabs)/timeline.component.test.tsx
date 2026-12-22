@@ -126,6 +126,7 @@ const emptySleepState = () => ({
   babyBinding: { babyId: "baby-1", status: "bound" } as Record<string, unknown>,
 });
 let mockSleepState = emptySleepState();
+let mockDiapers: Record<string, unknown>[] = [];
 
 let mockRangeStatus: "unverified" | "loading" | "loaded" | "error" = "unverified";
 // The binding every activity provider reports, so a test can show data still loading
@@ -153,7 +154,7 @@ jest.mock("@/contexts", () => ({
     getSleepRangeStatus: mockGetRangeStatus,
   }),
   useDiaper: () => ({
-    diapers: [],
+    diapers: mockDiapers,
     isLoading: false,
     refreshDiapers: jest.fn(async () => {}),
     loadDiaperRange: mockRangeLoaders.diaper,
@@ -563,6 +564,23 @@ describe("Timeline daily summary wiring", () => {
     const subtitle = screen.getByTestId("timeline-item-subtitle").props.children;
     expect(subtitle).toContain("20m");
     expect(subtitle).not.toContain("30m");
+  });
+
+  it("shows a stool colour on dirty and mixed diapers only", () => {
+    const stamp = new Date().toISOString();
+    mockDiapers = ["wet", "dry", "dirty", "mixed"].map((type) => ({
+      id: type, babyId: "baby-1", type, stoolColor: "green", changedAt: stamp, createdAt: stamp, updatedAt: stamp,
+    }));
+    try {
+      render(<TimelineScreen />);
+      expect(
+        screen.getAllByTestId("timeline-item-subtitle").map((item) => item.props.children).sort()
+      ).toEqual([
+        "diaper.dirty · stoolColors.green", "diaper.dry", "diaper.mixed · stoolColors.green", "diaper.wet",
+      ]);
+    } finally {
+      mockDiapers = [];
+    }
   });
 
   it("shows the amount and side of an untimed pumping entry", () => {

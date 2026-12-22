@@ -8,12 +8,15 @@ import {
 import { formatPercentile } from "@/utils/growth-helpers";
 
 interface PercentileDisplayProps {
-  percentile: number;
+  /** null when there is no percentile for this age */
+  percentile: number | null;
   measurementType: "weight" | "height" | "head";
   value: number;
   unit: string;
   compact?: boolean;
   label?: string;
+  /** Shown in place of the percentile when it is null */
+  noPercentileText?: string;
 }
 
 const CLASSIFICATION_COLORS: Record<
@@ -59,14 +62,11 @@ export function PercentileDisplay({
   unit,
   compact = false,
   label: customLabel,
+  noPercentileText,
 }: PercentileDisplayProps) {
   if (value == null || !Number.isFinite(value)) {
     return null;
   }
-
-  const classification = classifyPercentile(percentile);
-  const colors = CLASSIFICATION_COLORS[classification];
-  const classificationLabel = getPercentileClassificationLabel(classification);
 
   const measurementLabel = customLabel ?? (
     measurementType === "weight"
@@ -75,6 +75,41 @@ export function PercentileDisplay({
         ? "Height"
         : "Head"
   );
+
+  const valueRow = (
+    <>
+      <Text className="text-sm text-content-secondary dark:text-content-dark-secondary mb-1">
+        {measurementLabel}
+      </Text>
+
+      <View className="flex-row items-baseline mb-2">
+        <Text className="text-3xl font-bold text-content-primary dark:text-content-dark-primary">
+          {value.toFixed(3)}
+        </Text>
+        <Text className="text-lg text-content-secondary dark:text-content-dark-secondary ml-1">
+          {unit}
+        </Text>
+      </View>
+    </>
+  );
+
+  if (percentile === null) {
+    if (compact) return null;
+    return (
+      <View className="bg-surface-card dark:bg-surface-dark-card rounded-2xl p-4">
+        {valueRow}
+        {noPercentileText && (
+          <Text className="text-sm text-content-secondary dark:text-content-dark-secondary">
+            {noPercentileText}
+          </Text>
+        )}
+      </View>
+    );
+  }
+
+  const classification = classifyPercentile(percentile);
+  const colors = CLASSIFICATION_COLORS[classification];
+  const classificationLabel = getPercentileClassificationLabel(classification);
 
   if (compact) {
     return (
@@ -92,18 +127,7 @@ export function PercentileDisplay({
 
   return (
     <View className="bg-surface-card dark:bg-surface-dark-card rounded-2xl p-4">
-      <Text className="text-sm text-content-secondary dark:text-content-dark-secondary mb-1">
-        {measurementLabel}
-      </Text>
-
-      <View className="flex-row items-baseline mb-2">
-        <Text className="text-3xl font-bold text-content-primary dark:text-content-dark-primary">
-          {value.toFixed(3)}
-        </Text>
-        <Text className="text-lg text-content-secondary dark:text-content-dark-secondary ml-1">
-          {unit}
-        </Text>
-      </View>
+      {valueRow}
 
       <View className="flex-row items-center justify-between">
         <View

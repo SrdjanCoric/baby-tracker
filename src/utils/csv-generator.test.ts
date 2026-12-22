@@ -493,6 +493,15 @@ describe("formatDiapersAsCSV", () => {
     },
   ];
 
+  it("leaves out a colour kept on a wet or dry diaper", () => {
+    const stale = [
+      { ...mockDiapers[1], type: "wet" as const },
+      { ...mockDiapers[1], type: "dry" as const },
+    ];
+    expect(formatDiapersAsCSV(stale, true)).not.toContain("yellow");
+    expect(formatDiapersAsCSV(mockDiapers, true)).toContain("yellow");
+  });
+
   it("should include header row", () => {
     const csv = formatDiapersAsCSV(mockDiapers, true);
     const lines = csv.split("\n");

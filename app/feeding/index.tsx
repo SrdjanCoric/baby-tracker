@@ -16,6 +16,7 @@ import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/dat
 import { useFeeding, useBaby, useUnits, useAuth, useTimeFormat, useActiveTimers } from "@/contexts";
 import type { CreateFeedingInput, StoredFeedingEntry } from "@/services/feeding-storage";
 import { formatDuration, formatTime } from "@/utils/time";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
 import { getLastFeedingType, feedingTypeToTab } from "@/utils/feeding";
 import { COMMON_FOODS } from "@/constants/foods";
@@ -25,6 +26,7 @@ import { useColorScheme } from "nativewind";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { exitModal } from "@/navigation";
+import { TIMER_KEPT } from "@/services/long-timer-questions";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
 import { TimerNoteRow } from "@/components/TimerNoteRow";
@@ -149,7 +151,7 @@ export default function FeedingScreen() {
     if (isStoppingRef.current) return;
     isStoppingRef.current = true;
     try {
-      await stopBreastfeeding();
+      if ((await stopBreastfeeding()) === TIMER_KEPT) return;
       exitModal(router);
     } finally {
       isStoppingRef.current = false;
@@ -810,8 +812,8 @@ function BottleForm({ selectedBaby, addFeeding, feedings, onLogPast, onComplete,
 
   const handleInputChange = useCallback((text: string) => {
     setInputValue(text);
-    const value = parseFloat(text);
-    if (!isNaN(value) && value > 0) {
+    const value = parseDecimalInput(text);
+    if (value) {
       setAmountMl(unit === "oz" ? ozToMl(value) : value);
       setShowValidation(false);
     } else {
@@ -821,7 +823,7 @@ function BottleForm({ selectedBaby, addFeeding, feedings, onLogPast, onComplete,
 
   const handleUnitToggle = useCallback(() => {
     if (amountMl !== null) {
-      setInputValue(unit === "oz" ? Math.round(amountMl).toString() : mlToOz(amountMl).toString());
+      setInputValue(unit === "oz" ? amountMl.toString() : mlToOz(amountMl).toString());
     }
     setUnit((prev) => (prev === "oz" ? "ml" : "oz"));
   }, [unit, amountMl]);
@@ -869,13 +871,14 @@ function BottleForm({ selectedBaby, addFeeding, feedings, onLogPast, onComplete,
 
   const validationMessage = useMemo(() => {
     if (!showValidation) return null;
+    if (parseDecimalInput(inputValue) === null) return t("validation.invalidAmount");
     if (!contentType && (!amountMl || amountMl <= 0)) return t("feeding.selectContentAndAmount");
     if (!contentType) return t("feeding.selectContentType");
     if (!amountMl || amountMl <= 0) return t("feeding.enterAmountValidation");
     const amountError = validateBottleAmount(amountMl, "bottle");
     if (amountError) return te(t, amountError);
     return null;
-  }, [showValidation, contentType, amountMl, t]);
+  }, [showValidation, contentType, amountMl, inputValue, t]);
 
   return (
     <>

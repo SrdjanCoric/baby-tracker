@@ -1,3 +1,6 @@
+import { useOpenedEntry } from "@/hooks/useOpenedEntry";
+import { editedField } from "@/utils/entry-edit";
+import { visibleStoolColor } from "@/utils/stool-color";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -24,9 +27,7 @@ export default function EditDiaperScreen() {
   const { timeFormat } = useTimeFormat();
   const { diapers, updateDiaper, deleteDiaper } = useDiaper();
 
-  const diaper = useMemo(() => {
-    return diapers.find((d) => d.id === id) ?? null;
-  }, [diapers, id]);
+  const diaper = useOpenedEntry(diapers, id);
 
   const [diaperType, setDiaperType] = useState<DiaperType>("wet");
   const [stoolColor, setStoolColor] = useState<StoolColor | undefined>(undefined);
@@ -37,7 +38,7 @@ export default function EditDiaperScreen() {
   useEffect(() => {
     if (diaper && !isInitialized) {
       setDiaperType(diaper.type);
-      setStoolColor(diaper.stoolColor);
+      setStoolColor(visibleStoolColor(diaper));
       setNotes(diaper.notes ?? "");
       setIsInitialized(true);
     }
@@ -50,7 +51,7 @@ export default function EditDiaperScreen() {
 
     return (
       diaperType !== diaper.type ||
-      stoolColor !== diaper.stoolColor ||
+      stoolColor !== visibleStoolColor(diaper) ||
       notes !== originalNotes
     );
   }, [diaper, isInitialized, diaperType, stoolColor, notes]);
@@ -76,9 +77,15 @@ export default function EditDiaperScreen() {
     setIsSaving(true);
     try {
       await updateDiaper(diaper.id, {
-        type: diaperType,
-        stoolColor: diaperType === "wet" || diaperType === "dry" ? undefined : stoolColor,
-        notes: notes || undefined,
+        type: editedField(diaper.type, diaperType) ?? undefined,
+        stoolColor:
+          diaperType !== diaper.type || stoolColor !== visibleStoolColor(diaper)
+            ? editedField(
+                diaper.stoolColor,
+                visibleStoolColor({ type: diaperType, stoolColor })
+              )
+            : undefined,
+        notes: editedField(diaper.notes, notes),
       });
       setIsInitialized(false);
       exitModal(router);

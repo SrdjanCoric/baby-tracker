@@ -73,7 +73,10 @@ import {
   syncObservedOwnedTimerLock,
   stopRemoteTimerLifecycle,
 } from "@/services/timer-lifecycle";
+import { moveFeedingTimerStart, resolveFirstSide } from "@/utils/feeding-side-time";
 import { createFeedingTimerAdapter } from "@/services/timer-adapters/feeding-timer-adapter";
+import { useLongTimerStop } from "@/hooks/useLongTimerStop";
+import type { TimerKept } from "@/services/long-timer-questions";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
 import type {
   ActivityRangeLoadOptions,
@@ -87,6 +90,7 @@ export interface ActiveTimer extends TimerIdentity {
   isPaused: boolean;
   startTime: Date;
   side?: BreastSide;
+  firstSide?: BreastSide;
   leftAccumulatedSeconds: number;
   rightAccumulatedSeconds: number;
   currentSideStartedAt: Date;
@@ -125,12 +129,17 @@ export type FeedingAction =
         currentSideStartedAt: Date;
         leftAccumulatedSeconds: number;
         rightAccumulatedSeconds: number;
+        firstSide?: BreastSide;
       };
     }
   | { type: "STOP_TIMER" }
   | {
       type: "UPDATE_TIMER_SIDE";
-      payload: { side: BreastSide; accumulatedSeconds: number };
+      payload: {
+        side: BreastSide;
+        accumulatedSeconds: number;
+        firstSide?: BreastSide;
+      };
     }
   | {
       type: "PAUSE_TIMER";
@@ -155,6 +164,7 @@ export type FeedingAction =
         leftAccumulatedSeconds: number;
         rightAccumulatedSeconds: number;
         currentSideStartedAt: Date;
+        firstSide?: BreastSide;
       };
     }
   | { type: "REMOTE_INSERT"; payload: StoredFeedingEntry }
@@ -219,6 +229,7 @@ export function feedingReducer(
           timerInstanceId: action.payload.timerInstanceId,
           activityId: action.payload.activityId,
           side: action.payload.side,
+          firstSide: action.payload.side,
           leftAccumulatedSeconds: 0,
           rightAccumulatedSeconds: 0,
           currentSideStartedAt: action.payload.startTime,
@@ -242,6 +253,7 @@ export function feedingReducer(
           currentSideStartedAt: action.payload.currentSideStartedAt,
           leftAccumulatedSeconds: action.payload.leftAccumulatedSeconds,
           rightAccumulatedSeconds: action.payload.rightAccumulatedSeconds,
+          firstSide: action.payload.firstSide,
         },
       };
 
@@ -270,6 +282,7 @@ export function feedingReducer(
         activeTimer: {
           ...state.activeTimer,
           side,
+          firstSide: action.payload.firstSide,
           leftAccumulatedSeconds: leftAccumulated,
           rightAccumulatedSeconds: rightAccumulated,
           currentSideStartedAt: new Date(),
@@ -337,6 +350,7 @@ export function feedingReducer(
           leftAccumulatedSeconds: action.payload.leftAccumulatedSeconds,
           rightAccumulatedSeconds: action.payload.rightAccumulatedSeconds,
           currentSideStartedAt: action.payload.currentSideStartedAt,
+          firstSide: action.payload.firstSide,
         },
       };
 
@@ -383,11 +397,11 @@ interface FeedingContextValue extends FeedingState {
   ) => Promise<TimerLockResult>;
   stopBreastfeeding: (
     requestedEndTime?: Date
-  ) => Promise<StoredFeedingEntry | null>;
+  ) => Promise<StoredFeedingEntry | null | TimerKept>;
   discardBreastfeeding: () => Promise<boolean>;
   stopRemoteBreastfeeding: (
     requestedEndTime?: Date
-  ) => Promise<StoredFeedingEntry | null>;
+  ) => Promise<StoredFeedingEntry | null | TimerKept>;
   editBreastfeedingStartTime: (startedAt: Date) => Promise<void>;
   changeSide: (side: BreastSide) => void;
   pauseBreastfeeding: (requestedPauseTime?: Date) => Promise<void>;
@@ -691,6 +705,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
       ) => {
         if (!babyId) return;
         const { leftAccumulatedSeconds, rightAccumulatedSeconds } = payload;
+        const firstSide = payload.firstSide ?? activeTimer.firstSide;
         const currentSideStartedAt = new Date(payload.currentSideStartedAt);
         dispatch({
           type: "SYNC_TIMER_PAUSE",
@@ -702,6 +717,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
             leftAccumulatedSeconds,
             rightAccumulatedSeconds,
             currentSideStartedAt,
+            firstSide,
           },
         });
         if (liveActivityIdRef.current) {
@@ -717,6 +733,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
           activityId: activeTimer.activityId,
           startedAt: activeTimer.startTime.toISOString(),
           side: activeTimer.side,
+          firstSide,
           type: "breast",
           leftAccumulatedSeconds,
           rightAccumulatedSeconds,
@@ -770,6 +787,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
             {
               ...identity,
               side,
+              firstSide: side,
               type: "breast",
               leftAccumulatedSeconds: 0,
               rightAccumulatedSeconds: 0,
@@ -813,6 +831,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         ...identity,
         startedAt: startTime.toISOString(),
         side,
+        firstSide: side,
         type: "breast",
         leftAccumulatedSeconds: 0,
         rightAccumulatedSeconds: 0,
@@ -829,19 +848,20 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
   const completeBreastfeedingTimer = useCallback(
     async (
       requestedEndTime?: Date,
-      discard = false
+      discard = false,
+      askedTimer?: ActiveTimer
     ): Promise<StoredFeedingEntry | null | true> => {
-      if (!selectedBaby || !state.activeTimer) return null;
-      if (discard) {
+      const activeTimer = askedTimer ?? state.activeTimer;
+      if (!selectedBaby || !activeTimer) return null;
+      if (discard && !askedTimer) {
         const lock = getLockForActivity(selectedBaby.id, "feeding");
-        if (!isTimerStarter(lock, state.activeTimer.lockState, user?.id)) return null;
+        if (!isTimerStarter(lock, activeTimer.lockState, user?.id)) return null;
       }
       if (isStoppingRef.current) return null;
       isStoppingRef.current = true;
       stoppingBabyIdRef.current = selectedBaby.id;
       setIsStopping(true);
       stopVersionRef.current++;
-      const activeTimer = state.activeTimer;
       // After a switch to another baby the ref belongs to that baby; this
       // stop ends only the Live Activity it had when it began.
       const stopLiveActivityId = liveActivityIdRef.current;
@@ -949,6 +969,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
             timerInstanceId: activeTimer.timerInstanceId,
             activityId: completion.activityId,
             side: activeTimer.side,
+            firstSide: activeTimer.firstSide,
             type: "breast",
             leftAccumulatedSeconds: activeTimer.leftAccumulatedSeconds,
             rightAccumulatedSeconds: activeTimer.rightAccumulatedSeconds,
@@ -1005,23 +1026,16 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
     [isBabySelected, selectedBaby, state.activeTimer, user?.householdId, user?.id, getLockForActivity]
   );
 
-  const stopBreastfeeding = useCallback(
-    async (requestedEndTime?: Date): Promise<StoredFeedingEntry | null> => {
-      const result = await completeBreastfeedingTimer(requestedEndTime);
-      return result === true ? null : result;
-    },
-    [completeBreastfeedingTimer]
-  );
   const discardBreastfeeding = useCallback(
     async (): Promise<boolean> =>
       (await completeBreastfeedingTimer(undefined, true)) === true,
     [completeBreastfeedingTimer]
   );
 
-  const stopRemoteBreastfeeding = useCallback(
-    async (requestedEndTime?: Date): Promise<StoredFeedingEntry | null> => {
+  const completeRemoteTimer = useCallback(
+    async (requestedEndTime?: Date, askedLock?: ServerActiveTimerLock): Promise<StoredFeedingEntry | null> => {
       if (!selectedBaby || !user?.id || !user.householdId) return null;
-      const lock = getLockForActivity(selectedBaby.id, "feeding");
+      const lock = askedLock ?? getLockForActivity(selectedBaby.id, "feeding");
       if (!lock || lock.startedBy === user.id || isStoppingRef.current) return null;
       isStoppingRef.current = true;
       stoppingBabyIdRef.current = selectedBaby.id;
@@ -1058,6 +1072,18 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
     [isBabySelected, getLockForActivity, refreshLocks, selectedBaby, user?.householdId, user?.id]
   );
 
+  const { stop: stopBreastfeeding, stopRemote: stopRemoteBreastfeeding } = useLongTimerStop({
+    activityType: "feeding",
+    babyId: selectedBaby?.id,
+    userId: user?.id,
+    timer: selectedBabyActiveTimer,
+    records: state.feedings,
+    getLockForActivity,
+    refreshLocks,
+    complete: completeBreastfeedingTimer,
+    completeRemote: completeRemoteTimer,
+  });
+
   const changeSide = useCallback(
     (side: BreastSide) => {
       if (!state.activeTimer) return;
@@ -1069,9 +1095,14 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
           1000
       );
 
+      const firstSide = resolveFirstSide(
+        state.activeTimer,
+        state.activeTimer.startTime
+      );
+
       dispatch({
         type: "UPDATE_TIMER_SIDE",
-        payload: { side, accumulatedSeconds },
+        payload: { side, accumulatedSeconds, firstSide },
       });
 
       if (selectedBaby) {
@@ -1093,6 +1124,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
           activityId: state.activeTimer.activityId,
           startedAt: state.activeTimer.startTime.toISOString(),
           side,
+          firstSide,
           type: "breast",
           leftAccumulatedSeconds: leftAccumulated,
           rightAccumulatedSeconds: rightAccumulated,
@@ -1123,6 +1155,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
               timerInstanceId: state.activeTimer.timerInstanceId,
               activityId: state.activeTimer.activityId,
               side,
+              firstSide,
               type: "breast",
               leftAccumulatedSeconds: leftAccumulated,
               rightAccumulatedSeconds: rightAccumulated,
@@ -1155,41 +1188,12 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
           dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
         },
       });
-      const movedPastCurrentSide =
-        startedAt.getTime() >= activeTimer.currentSideStartedAt.getTime();
-      const currentSideStartedAt = movedPastCurrentSide
-        ? startedAt
-        : activeTimer.currentSideStartedAt.getTime() ===
-            activeTimer.startTime.getTime()
-          ? startedAt
-          : activeTimer.currentSideStartedAt;
-      let leftAccumulatedSeconds = movedPastCurrentSide
-        ? 0
-        : activeTimer.leftAccumulatedSeconds;
-      let rightAccumulatedSeconds = movedPastCurrentSide
-        ? 0
-        : activeTimer.rightAccumulatedSeconds;
-      if (
-        !movedPastCurrentSide &&
-        activeTimer.currentSideStartedAt.getTime() !==
-          activeTimer.startTime.getTime()
-      ) {
-        const shiftedSeconds = Math.floor(
-          (startedAt.getTime() - activeTimer.startTime.getTime()) / 1000
-        );
-        if (activeTimer.side === "right" || activeTimer.side === "both") {
-          leftAccumulatedSeconds = Math.max(
-            0,
-            leftAccumulatedSeconds - shiftedSeconds
-          );
-        }
-        if (activeTimer.side === "left" || activeTimer.side === "both") {
-          rightAccumulatedSeconds = Math.max(
-            0,
-            rightAccumulatedSeconds - shiftedSeconds
-          );
-        }
-      }
+      const {
+        leftAccumulatedSeconds,
+        rightAccumulatedSeconds,
+        currentSideStartedAt,
+        firstSide,
+      } = moveFeedingTimerStart(activeTimer, activeTimer.startTime, startedAt);
 
       await editRunningTimerStartTime({
         adapter,
@@ -1200,6 +1204,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
           activityId: activeTimer.activityId,
           startedAt: activeTimer.startTime.toISOString(),
           side: activeTimer.side,
+          firstSide,
           type: "breast",
           leftAccumulatedSeconds,
           rightAccumulatedSeconds,
@@ -1214,7 +1219,8 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         payload: {
           timerInstanceId: activeTimer.timerInstanceId,
           activityId: activeTimer.activityId,
-          side: activeTimer.side ?? "left",
+          side: activeTimer.side,
+          firstSide,
           type: "breast",
           leftAccumulatedSeconds,
           rightAccumulatedSeconds,
@@ -1234,6 +1240,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
               currentSideStartedAt,
               leftAccumulatedSeconds,
               rightAccumulatedSeconds,
+              firstSide,
             },
           });
         },
@@ -1283,6 +1290,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         activityId: state.activeTimer.activityId,
         startedAt: state.activeTimer.startTime.toISOString(),
         side: state.activeTimer.side,
+        firstSide: state.activeTimer.firstSide,
         type: "breast",
         leftAccumulatedSeconds: leftAccumulated,
         rightAccumulatedSeconds: rightAccumulated,
@@ -1313,6 +1321,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
             totalPausedMs: state.activeTimer.totalPausedMs,
             lastResumedAt: state.activeTimer.lastResumedAt?.toISOString(),
             side: state.activeTimer.side,
+            firstSide: state.activeTimer.firstSide,
             type: "breast",
             leftAccumulatedSeconds: leftAccumulated,
             rightAccumulatedSeconds: rightAccumulated,
@@ -1413,6 +1422,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
         activityId: state.activeTimer.activityId,
         startedAt: state.activeTimer.startTime.toISOString(),
         side: state.activeTimer.side,
+        firstSide: state.activeTimer.firstSide,
         type: "breast",
         leftAccumulatedSeconds: leftAccumulated,
         rightAccumulatedSeconds: rightAccumulated,
@@ -1439,6 +1449,7 @@ export function FeedingProvider({ children }: { children: React.ReactNode }) {
             totalPausedMs: newTotalPausedMs,
             lastResumedAt: now.toISOString(),
             side: state.activeTimer.side,
+            firstSide: state.activeTimer.firstSide,
             type: "breast",
             leftAccumulatedSeconds: leftAccumulated,
             rightAccumulatedSeconds: rightAccumulated,
@@ -1597,7 +1608,7 @@ export function useFeeding(): FeedingContextValue {
   return context;
 }
 
-function transformFeedingFromRemote(
+export function transformFeedingFromRemote(
   data: Record<string, unknown>
 ): StoredFeedingEntry {
   return {
@@ -1615,7 +1626,7 @@ function transformFeedingFromRemote(
     amountMl: data.amount_ml as number | undefined,
     contentType: data.content_type as BottleContentType | undefined,
     foodType: data.food_type as string | undefined,
-    amount: data.amount as SolidAmount | undefined,
+    amount: data.solid_amount as SolidAmount | undefined,
     reaction: data.reaction as SolidReaction | undefined,
     notes: data.notes as string | undefined,
     loggedBy: data.logged_by as string | undefined,

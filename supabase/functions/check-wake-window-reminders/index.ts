@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getFcmAccessToken, sendFcmNotification, isFcmTokenInvalid } from "../_shared/fcm.ts";
 import { loadTokenLanguages, reminderLanguage, wakeWindowReminderText } from "../_shared/reminder-text.ts";
 
@@ -23,6 +23,25 @@ interface ReminderRow {
   day_end_hour: number;
   nap_continuation_minutes: number;
   timezone: string | null;
+}
+
+/** A nap or bedtime from the app's prediction card, one row per device. */
+interface PredictionRow {
+  baby_id: string;
+  kind: "nap" | "bedtime";
+  predicted_at: string;
+  device_token: string;
+  is_sandbox: boolean;
+}
+
+interface BabyReminder {
+  babyId: string;
+  isBedtime: boolean;
+  devices: { device_token: string; is_sandbox: boolean }[];
+  /** Records the reminder as sent before sending it. False when another run was first. */
+  claim: () => Promise<boolean>;
+  /** Nothing was delivered, so let the next run try again. */
+  release?: () => Promise<void>;
 }
 
 function isNightTimeForTimezone(
@@ -136,6 +155,55 @@ async function sendApnsAlert(
   return { success: response.status === 200, status: response.status };
 }
 
+function groupByBaby<T extends { baby_id: string }>(rows: T[]): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) groups.set(row.baby_id, [...(groups.get(row.baby_id) ?? []), row]);
+  return [...groups.values()];
+}
+
+// Reminders at the time the app shows. An error, such as a database without predictions, must not
+// stop the reminders of older apps.
+async function loadPredictionReminders(supabase: SupabaseClient): Promise<BabyReminder[]> {
+  const { data, error } = await supabase.rpc("get_due_sleep_prediction_reminders");
+  if (error) {
+    console.error("Failed to query due sleep predictions:", error);
+    return [];
+  }
+
+  return groupByBaby((data ?? []) as PredictionRow[]).map((devices) => {
+    const { baby_id: babyId, kind, predicted_at } = devices[0];
+    const prediction = { p_baby_id: babyId, p_predicted_at: predicted_at };
+    return {
+      babyId,
+      isBedtime: kind === "bedtime",
+      devices,
+      claim: async () => {
+        const result = await supabase.rpc("claim_sleep_prediction_reminder", prediction);
+        if (result.error) console.error(`Failed to claim prediction for baby ${babyId}:`, result.error);
+        return result.data === true;
+      },
+      release: async () => {
+        const result = await supabase.rpc("release_sleep_prediction_reminder", prediction);
+        if (result.error) console.error(`Failed to release prediction for baby ${babyId}:`, result.error);
+      },
+    };
+  });
+}
+
+// Only one of several overlapping runs can match, because the first one moves last_notified_at
+// past the wake-up.
+async function claimWakeWindow(supabase: SupabaseClient, reminder: ReminderRow): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("wake_window_preferences")
+    .update({ last_notified_at: new Date().toISOString() })
+    .eq("baby_id", reminder.baby_id)
+    .or(`last_notified_at.is.null,last_notified_at.lt."${reminder.last_sleep_ended_at}"`)
+    .select("baby_id");
+
+  if (error) console.error(`Failed to update last_notified_at for baby ${reminder.baby_id}:`, error);
+  return (data ?? []).length > 0;
+}
+
 serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -174,7 +242,9 @@ serve(async (req) => {
       );
     }
 
-    if (!dueReminders || dueReminders.length === 0) {
+    const predictionReminders = await loadPredictionReminders(supabase);
+
+    if ((!dueReminders || dueReminders.length === 0) && predictionReminders.length === 0) {
       console.log("No wake window reminders due");
       return new Response(
         JSON.stringify({ message: "No reminders due", sent: 0 }),
@@ -182,7 +252,9 @@ serve(async (req) => {
       );
     }
 
-    console.log(`Found ${dueReminders.length} potential wake window reminder(s)`);
+    console.log(
+      `Found ${dueReminders?.length ?? 0} potential wake window reminder(s), ${predictionReminders.length} due prediction(s)`
+    );
 
     const apnsTopic = "com.sofibaby.app";
     const jwt = await createApnsJwt(apnsTeamId, apnsKeyId, apnsAuthKey);
@@ -193,8 +265,8 @@ serve(async (req) => {
 
     const MAX_AGE_MS = 15 * 60 * 1000;
 
-    const babyReminders = new Map<string, ReminderRow[]>();
-    for (const reminder of dueReminders as ReminderRow[]) {
+    const wakeWindowRows: ReminderRow[] = [];
+    for (const reminder of (dueReminders ?? []) as ReminderRow[]) {
       if (isNightTimeForTimezone(reminder.timezone, reminder.day_start_hour, reminder.day_end_hour)) {
         console.log(`Skipping baby ${reminder.baby_id}: nighttime in ${reminder.timezone}`);
         continue;
@@ -228,17 +300,25 @@ serve(async (req) => {
         continue;
       }
 
-      const existing = babyReminders.get(reminder.baby_id) || [];
-      existing.push(reminder);
-      babyReminders.set(reminder.baby_id, existing);
+      wakeWindowRows.push(reminder);
     }
 
-    const allDeviceTokens: string[] = [];
-    for (const reminders of babyReminders.values()) {
-      for (const r of reminders) {
-        if (r.device_token) allDeviceTokens.push(r.device_token);
-      }
-    }
+    const babyReminders: BabyReminder[] = groupByBaby(wakeWindowRows).map((devices) => {
+      const [first] = devices;
+      const slots = first.wake_window_slots;
+      const slot = slots[Math.min(Number(first.naps_since_night_sleep), slots.length - 1)];
+      return {
+        babyId: first.baby_id,
+        isBedtime: slot.label === "bedtime",
+        devices,
+        claim: () => claimWakeWindow(supabase, first),
+      };
+    });
+    babyReminders.push(...predictionReminders);
+
+    const allDeviceTokens = babyReminders.flatMap(({ devices }) =>
+      devices.map((device) => device.device_token).filter(Boolean)
+    );
     const deviceTypeMap = new Map<string, string>();
     if (allDeviceTokens.length > 0) {
       const { data: tokenMeta } = await supabase
@@ -271,64 +351,50 @@ serve(async (req) => {
       console.warn("Skipping Android token(s): FCM_SERVICE_ACCOUNT_JSON not set");
     }
 
-    for (const [babyId, reminders] of babyReminders) {
-      const { error: updateError } = await supabase
-        .from("wake_window_preferences")
-        .update({ last_notified_at: new Date().toISOString() })
-        .eq("baby_id", babyId);
+    const send = async (
+      { device_token, is_sandbox }: BabyReminder["devices"][number],
+      { babyId, isBedtime }: BabyReminder
+    ): Promise<boolean> => {
+      const { title, body } = wakeWindowReminderText(
+        reminderLanguage(languageByToken.get(device_token)),
+        isBedtime
+      );
+      const data = { type: "wake_window_reminder", babyId };
 
-      if (updateError) {
-        console.error(`Failed to update last_notified_at for baby ${babyId}:`, updateError);
-        continue;
+      if (deviceTypeMap.get(device_token) === "android") {
+        if (!fcmCreds) return false;
+        const result = await sendFcmNotification({
+          accessToken: fcmCreds.accessToken,
+          projectId: fcmCreds.projectId,
+          deviceToken: device_token,
+          title,
+          body,
+          data,
+        });
+        if (!result.success && isFcmTokenInvalid(result.status, result.errorCode)) {
+          tokensToRemove.push(device_token);
+        }
+        return result.success;
       }
 
-      const slot = reminders[0].wake_window_slots[
-        Math.min(
-          Number(reminders[0].naps_since_night_sleep),
-          reminders[0].wake_window_slots.length - 1
-        )
-      ];
-      const isBedtime = slot.label === "bedtime";
+      const result = await sendApnsAlert(device_token, jwt, apnsTopic, title, body, is_sandbox, data);
+      if (result.status === 410 || result.status === 400) tokensToRemove.push(device_token);
+      return result.success;
+    };
 
-      for (const reminder of reminders) {
-        const platform = deviceTypeMap.get(reminder.device_token);
-        const { title, body } = wakeWindowReminderText(
-          reminderLanguage(languageByToken.get(reminder.device_token)),
-          isBedtime
-        );
+    for (const reminder of babyReminders) {
+      if (!(await reminder.claim())) continue;
 
-        if (platform === "android") {
-          if (!fcmCreds) continue;
-          const result = await sendFcmNotification({
-            accessToken: fcmCreds.accessToken,
-            projectId: fcmCreds.projectId,
-            deviceToken: reminder.device_token,
-            title,
-            body,
-            data: { type: "wake_window_reminder", babyId },
-          });
-          if (result.success) {
-            sentCount++;
-          } else if (isFcmTokenInvalid(result.status, result.errorCode)) {
-            tokensToRemove.push(reminder.device_token);
-          }
-        } else {
-          const result = await sendApnsAlert(
-            reminder.device_token,
-            jwt,
-            apnsTopic,
-            title,
-            body,
-            reminder.is_sandbox,
-            { type: "wake_window_reminder", babyId }
-          );
-          if (result.success) {
-            sentCount++;
-          } else if (result.status === 410 || result.status === 400) {
-            tokensToRemove.push(reminder.device_token);
-          }
+      let delivered = 0;
+      for (const device of reminder.devices) {
+        try {
+          if (await send(device, reminder)) delivered++;
+        } catch (sendError) {
+          console.error(`Failed to send reminder for baby ${reminder.babyId}:`, sendError);
         }
       }
+      sentCount += delivered;
+      if (delivered === 0) await reminder.release?.();
     }
 
     if (tokensToRemove.length > 0) {

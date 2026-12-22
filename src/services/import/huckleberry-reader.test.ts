@@ -359,7 +359,7 @@ describe("Huckleberry activity mappings", () => {
     ["Growth", "", "", "", "151 cm", "", "outsideLimits"],
     ["Growth", "", "", "", "", "61 cm", "outsideLimits"],
     ["Pump", "", "1:01", "100 ml", "", "", "outsideLimits"],
-    ["Pump", "", "", "300 ml", "", "300 ml", "outsideLimits"],
+    ["Pump", "", "", "600 ml", "", "600 ml", "outsideLimits"],
     ["Pump", "", "", "", "", "", "couldNotRead"],
     ["Meds", "", "", "2 ml", "", "", "couldNotRead"],
     ["Tummy time", "", "", "", "", "", "stillRunning"],

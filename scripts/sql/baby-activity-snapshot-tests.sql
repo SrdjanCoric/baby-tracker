@@ -103,6 +103,83 @@ $$;
 
 \echo 'PASS: baby activity snapshot uses the approved authenticated invoker contract'
 
+-- Exact contract: the oracle above compares against a re-run of 061, which cannot see a grant
+-- that 061 itself would leave in place, such as SELECT on a column 061 never listed.
+DO $$
+DECLARE
+  v_function regprocedure := 'public.get_baby_activity_snapshot(uuid,text)'::regprocedure;
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_proc AS p
+    JOIN pg_catalog.pg_language AS l ON l.oid = p.prolang
+    WHERE p.oid = v_function
+      AND l.lanname = 'sql'
+      AND pg_catalog.pg_get_function_result(p.oid) = 'jsonb'
+      AND pg_catalog.pg_get_function_arguments(p.oid) = 'p_baby_id uuid, p_timezone text'
+      AND p.provolatile = 's'
+      AND NOT p.prosecdef
+      AND p.proconfig = ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'baby activity snapshot signature, language, volatility or settings changed';
+  END IF;
+
+  IF ARRAY(
+    SELECT CASE WHEN privilege.grantee = p.proowner THEN 'owner'
+      WHEN privilege.grantee = 0 THEN 'PUBLIC'
+      ELSE privilege.grantee::regrole::text END || ':' || privilege.privilege_type
+    FROM pg_catalog.pg_proc AS p
+    CROSS JOIN LATERAL pg_catalog.aclexplode(p.proacl) AS privilege
+    WHERE p.oid = v_function
+    ORDER BY 1
+  ) IS DISTINCT FROM ARRAY['authenticated:EXECUTE', 'owner:EXECUTE'] THEN
+    RAISE EXCEPTION 'baby activity snapshot execute grants changed';
+  END IF;
+
+  IF EXISTS (
+    WITH expected AS (
+      SELECT granted.relation, pg_catalog.unnest(granted.columns) AS column_name,
+        'authenticated' AS grantee, 'SELECT' AS privilege
+      FROM (VALUES
+        ('users', ARRAY['id', 'household_id', 'display_name']),
+        ('babies', ARRAY['id', 'household_id', 'name', 'birth_date', 'deleted']),
+        ('wake_window_preferences', ARRAY['baby_id', 'enabled', 'source', 'wake_window_slots',
+          'day_start_hour', 'day_end_hour', 'nap_continuation_minutes']),
+        ('activity_goals', ARRAY['baby_id', 'goal_type', 'target_value']),
+        ('feedings', ARRAY['id', 'baby_id', 'logged_by', 'type', 'side', 'started_at',
+          'ended_at', 'deleted']),
+        ('sleep_sessions', ARRAY['id', 'baby_id', 'logged_by', 'type', 'started_at', 'ended_at',
+          'duration_seconds', 'morning_classification', 'morning_classification_version',
+          'deleted']),
+        ('diapers', ARRAY['id', 'baby_id', 'type', 'changed_at', 'deleted']),
+        ('pumping_sessions', ARRAY['id', 'baby_id', 'logged_by', 'started_at', 'amount_ml',
+          'side', 'deleted']),
+        ('growth_measurements', ARRAY['id', 'baby_id', 'measured_at', 'weight_kg', 'height_cm',
+          'head_cm', 'deleted']),
+        ('tummy_time_sessions', ARRAY['id', 'baby_id', 'logged_by', 'started_at',
+          'duration_seconds', 'deleted'])
+      ) AS granted(relation, columns)
+    ),
+    actual AS (
+      SELECT c.relname::text, a.attname::text, privilege.grantee::regrole::text,
+        privilege.privilege_type
+      FROM pg_catalog.pg_class AS c
+      JOIN pg_catalog.pg_attribute AS a ON a.attrelid = c.oid AND a.attnum > 0
+      CROSS JOIN LATERAL pg_catalog.aclexplode(a.attacl) AS privilege
+      WHERE c.relnamespace = 'public'::regnamespace
+        AND c.relname IN (SELECT DISTINCT expected.relation FROM expected)
+    )
+    (SELECT * FROM actual EXCEPT SELECT * FROM expected)
+    UNION ALL
+    (SELECT * FROM expected EXCEPT SELECT * FROM actual)
+  ) THEN
+    RAISE EXCEPTION 'snapshot column grants differ from the 061 column lists';
+  END IF;
+END
+$$;
+
+\echo 'PASS: baby activity snapshot keeps its exact signature, execute grants and 061 column grants'
+
 INSERT INTO auth.users (id, email)
 VALUES
   ('81111111-1111-1111-1111-111111111111', 'snapshot-owner@test.dev'),
@@ -676,7 +753,8 @@ BEGIN
     OR v_snapshot->'activities'->'feeding'->>'lastType' <> 'bottle'
     OR v_snapshot->'activities'->'feeding'->'lastSide' <> 'null'::jsonb
     OR v_snapshot->'activities'->'feeding'->>'lastTime' IS NULL
-    OR v_snapshot->'activities'->'sleep'->>'todayMinutes' <> '405'
+    -- Today's sleep counts from the 06:00 day start, so the night that ended then adds nothing.
+    OR v_snapshot->'activities'->'sleep'->>'todayMinutes' <> '75'
     OR v_snapshot->'activities'->'sleep'->>'goalMinutes' <> '780'
     OR v_snapshot->'activities'->'sleep'->>'lastDurationMinutes' <> '30'
     OR v_snapshot->'activities'->'sleep'->>'sleepType' <> 'nap'
@@ -887,7 +965,8 @@ BEGIN
   );
   IF pg_catalog.jsonb_array_length(v_snapshot->'activeTimers') <> 1
     OR v_snapshot->'activities'->'sleep'->>'lastDurationMinutes' <> '30'
-    OR v_snapshot->'activities'->'sleep'->>'todayMinutes' <> '405'
+    -- Home adds a saved sleep as soon as it arrives, so today's sleep does too.
+    OR v_snapshot->'activities'->'sleep'->>'todayMinutes' <> '95'
     OR v_snapshot->'activities'->'sleep'->>'napCountToday' <> '2'
   THEN
     RAISE EXCEPTION 'matching completion plus lock leaked a partial post-stop summary: %', v_snapshot;
@@ -913,7 +992,7 @@ BEGIN
     OR v_snapshot->'activeTimer' <> 'null'::jsonb
     OR v_snapshot->'activities'->'sleep'->>'isActive' <> 'false'
     OR v_snapshot->'activities'->'sleep'->>'lastDurationMinutes' <> '20'
-    OR v_snapshot->'activities'->'sleep'->>'todayMinutes' <> '425'
+    OR v_snapshot->'activities'->'sleep'->>'todayMinutes' <> '95'
     OR v_snapshot->'activities'->'sleep'->>'napCountToday' <> '3'
   THEN
     RAISE EXCEPTION 'released modern completion did not appear as one coherent post-stop snapshot: %', v_snapshot;
@@ -1150,7 +1229,10 @@ BEGIN
   FROM pg_catalog.jsonb_array_elements(actual->'activeTimers') WITH ORDINALITY;
   actual := actual || pg_catalog.jsonb_build_object(
     'activeTimers', without_pause_totals, 'activeTimer', without_pause_totals->0);
-  IF actual IS DISTINCT FROM pg_temp.snapshot_061('87000000-0000-0000-0000-000000000002','UTC') THEN
+  -- 061 left the running sleep out of today's total; snapshot-todays-sleep-tests.sql checks it.
+  IF actual #- '{activities,sleep,todayMinutes}' IS DISTINCT FROM
+    pg_temp.snapshot_061('87000000-0000-0000-0000-000000000002','UTC')
+      #- '{activities,sleep,todayMinutes}' THEN
     RAISE EXCEPTION 'the resumed-pause total changed another snapshot field: %', actual;
   END IF;
 END $$;

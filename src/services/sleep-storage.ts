@@ -6,6 +6,7 @@ import { withStorageLock } from "./activity-storage-lock";
 import { settleImportJournal } from "./import/import-journal";
 import type { SleepType } from "@/constants/activities";
 import type { WakeWindowConfig } from "@/types/wake-windows";
+import { localDateKey } from "@/utils/sleep-patterns";
 import { getUserScopedKey } from "./storage-prefix";
 import { TimerNoteStorage } from "./timer-note-storage";
 import type { TimerIdentity } from "./timer-completion-service";
@@ -54,10 +55,11 @@ export interface CreateSleepInput {
 }
 
 export interface UpdateSleepInput {
+  // For clearable fields, null empties the stored value and undefined keeps it.
   startedAt?: Date;
   endedAt?: Date;
   durationSeconds?: number;
-  notes?: string;
+  notes?: string | null;
   type?: SleepType;
   morningClassification?: MorningClassificationState | null;
   morningClassificationVersion?: number | null;
@@ -213,7 +215,7 @@ export const SleepStorageService = {
         ...(input.durationSeconds !== undefined && {
           durationSeconds: input.durationSeconds,
         }),
-        ...(input.notes !== undefined && { notes: input.notes }),
+        ...(input.notes !== undefined && { notes: input.notes ?? undefined }),
         ...(input.type !== undefined && { type: input.type }),
         ...(input.morningClassification !== undefined && {
           morningClassification: input.morningClassification,
@@ -392,7 +394,13 @@ export const SleepStorageService = {
     if (!val) return null;
     try {
       const parsed = JSON.parse(val);
-      if (parsed.date !== new Date().toISOString().slice(0, 10)) return null;
+      const now = new Date();
+      // Earlier app versions saved the UTC date as "date". Such a value keeps that rule,
+      // so a pick made just before the update is not lost; it runs out within a day.
+      const isFromToday = parsed.localDate !== undefined
+        ? parsed.localDate === localDateKey(now)
+        : parsed.date === now.toISOString().slice(0, 10);
+      if (!isFromToday) return null;
       return parsed.count;
     } catch {
       return null;
@@ -400,7 +408,7 @@ export const SleepStorageService = {
   },
 
   async setSelectedNapCount(babyId: string, count: number): Promise<void> {
-    const data = JSON.stringify({ count, date: new Date().toISOString().slice(0, 10) });
+    const data = JSON.stringify({ count, localDate: localDateKey(new Date()) });
     await AsyncStorage.setItem(getSelectedNapCountKey(babyId), data);
   },
 

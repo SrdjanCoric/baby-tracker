@@ -31,6 +31,7 @@ import {
   toggleBothSidesAtOnce,
   type SideDurationForm,
 } from "@/utils/side-duration-form";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
 import { ACTIVITY } from "@/constants/colors";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
@@ -86,6 +87,7 @@ export default function ManualPumpingScreen() {
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
   const { amounts: quickAmounts } = useQuickAmounts("pumping", unit);
   const [volumeInput, setVolumeInput] = useState("");
+  const volumeUnclear = parseDecimalInput(volumeInput) === null;
 
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -94,8 +96,8 @@ export default function ManualPumpingScreen() {
 
   const handleVolumeChange = useCallback((text: string) => {
     setVolumeInput(text);
-    const value = parseFloat(text);
-    if (!isNaN(value) && value > 0) {
+    const value = parseDecimalInput(text);
+    if (value) {
       if (unit === "oz") {
         setVolumeMl(ozToMl(value));
       } else {
@@ -121,7 +123,7 @@ export default function ManualPumpingScreen() {
   const handleUnitToggle = useCallback(() => {
     if (volumeMl !== null) {
       if (unit === "oz") {
-        setVolumeInput(Math.round(volumeMl).toString());
+        setVolumeInput(volumeMl.toString());
       } else {
         setVolumeInput(mlToOz(volumeMl).toString());
       }
@@ -159,7 +161,9 @@ export default function ManualPumpingScreen() {
     });
 
     if (!validation.isValid) {
-      setErrors(validation.errors);
+      setErrors(volumeUnclear
+        ? { ...validation.errors, volumeMl: "validation.invalidAmount" }
+        : validation.errors);
       return;
     }
 
@@ -212,6 +216,7 @@ export default function ManualPumpingScreen() {
     leftSeconds,
     rightSeconds,
     volumeMl,
+    volumeUnclear,
     notes,
     addPumping,
     pumpings,
@@ -237,8 +242,7 @@ export default function ManualPumpingScreen() {
     durationMs <= MAXIMUM_PUMPING_MS &&
     startTime <= now &&
     endTime <= now &&
-    volumeMl !== null &&
-    volumeMl > 0;
+    (volumeUnclear || (volumeMl !== null && volumeMl > 0));
   // Nothing typed yet is not an error.
   const durationErrorKey = sides.changed && !emptyDuration
     ? validateManualPumpingDuration(enteredDurationSeconds) ??

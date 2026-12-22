@@ -9,6 +9,7 @@ import {
   type SleepPrediction,
   type SleepPredictionModel,
 } from "@/utils/sleepPredictions";
+import { withoutSleepsInsideOthers } from "@/utils/sleep-intervals";
 import { isUnderTwoMonths } from "@/utils/sleepGoals";
 
 export type SleepPredictionCardState =
@@ -61,35 +62,6 @@ export interface SleepPredictionPresentation {
   widgetState: SleepWidgetPrediction;
   /** True while time alone can still change the state — a blank payload can become nighttime. */
   needsClockRefresh: boolean;
-}
-
-/**
- * Drops finished sleeps that lie entirely inside another finished sleep, such as a night
- * waking saved as its own sleep within the night. Such an entry starts after the night does
- * but ends long before the baby woke, so it must never count as the latest sleep or the
- * last wake-up. Exact duplicates and partial overlaps are kept. A running sleep is never
- * dropped and never hides another one.
- */
-export function withoutSleepsInsideOthers<T extends Pick<StoredSleepEntry, "startedAt" | "endedAt">>(
-  sleeps: readonly T[]
-): T[] {
-  const finished = sleeps
-    .filter((sleep) => sleep.endedAt)
-    .map((sleep) => ({
-      start: new Date(sleep.startedAt).getTime(),
-      end: new Date(sleep.endedAt as string).getTime(),
-    }));
-  return sleeps.filter((sleep) => {
-    if (!sleep.endedAt) return true;
-    const start = new Date(sleep.startedAt).getTime();
-    const end = new Date(sleep.endedAt).getTime();
-    return !finished.some(
-      (other) =>
-        other.start <= start &&
-        other.end >= end &&
-        (other.start < start || other.end > end)
-    );
-  });
 }
 
 function latestSleep(sleeps: readonly StoredSleepEntry[]): StoredSleepEntry | null {

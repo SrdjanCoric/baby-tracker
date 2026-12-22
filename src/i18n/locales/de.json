@@ -55,6 +55,14 @@
     "keepTiming": "Weiter messen",
     "discard": "Verwerfen"
   },
+  "longTimer": {
+    "sleep": "Dieser Schlaf ist {{duration}} lang. Wann war er zu Ende?",
+    "feeding": "Diese Fütterung ist {{duration}} lang. Wann war sie zu Ende?",
+    "pumping": "Diese Abpump-Sitzung ist {{duration}} lang. Wann war sie zu Ende?",
+    "tummyTime": "Diese Bauchlage ist {{duration}} lang. Wann war sie zu Ende?",
+    "chooseEnd": "Endzeit wählen",
+    "correct": "Stimmt so, speichern"
+  },
   "timerConflict": {
     "title": "Timerkonflikt gelöst",
     "body": "Der Timer von {{name}} wurde zuerst verbunden. Dein Timer wurde gestoppt und in der Zeitleiste gespeichert."
@@ -132,6 +140,7 @@
     "napTimeAgo": "Nickerchenzeit vor {{time}}",
     "bedtimeAgo": "Schlafenszeit vor {{time}}",
     "driftBedtimeTitle": "Schlafenszeit scheint früher",
+    "driftBedtimeLaterTitle": "Schlafenszeit scheint später",
     "driftBedtimeBody": "In den letzten 5 Tagen war die Schlafenszeit gegen {{time}}",
     "driftBedtimeUpdate": "Auf {{time}} aktualisieren",
     "driftBedtimeKeep": "{{time}} beibehalten",
@@ -591,6 +600,7 @@
     "charts": "Wachstumskurven",
     "viewCharts": "Kurven anzeigen",
     "whoPercentiles": "WHO-Wachstumsperzentilen",
+    "percentilesUpTo24Months": "Perzentilen und Kurven werden von der Geburt bis 24 Monate angezeigt. Spätere Messungen stehen unten ohne Perzentile.",
     "monthsOld": "Monate alt",
     "months": "Monate",
     "measurementHistory": "Messhistorie",
@@ -710,8 +720,8 @@
     "tapToChange": "Tippe auf eine Menge, um sie zu ändern",
     "reset": "Auf Standardwerte zurücksetzen",
     "deviceHint": "Mengen in ml und oz werden getrennt gespeichert. Die Werte werden nur auf diesem Telefon gespeichert.",
-    "invalidMl": "Gib eine ganze Zahl zwischen 1 und 500 ml ein.",
-    "invalidOz": "Gib eine Menge von 0,5 bis 16 oz in Schritten von 0,5 ein.",
+    "invalidMl": "Gib eine ganze Zahl zwischen 1 und {{max}} ml ein.",
+    "invalidOz": "Gib eine Menge von 0,5 bis {{max}} oz in Schritten von 0,5 ein.",
     "duplicate": "Diese Menge steht bereits in der Liste."
   },
   "settings": {
@@ -1795,7 +1805,7 @@
     "changeTimeRequired": "Wechselzeit ist erforderlich",
     "changeTimeNotInFuture": "Wechselzeit kann nicht in der Zukunft liegen",
     "volumePositive": "Menge muss positiv sein",
-    "volumeTooLarge500ml": "Menge scheint zu groß (über 500ml)",
+    "volumeTooLarge1000ml": "Menge scheint zu groß (über 1000ml)",
     "volumeRequired": "Menge ist für manuelle Eingabe erforderlich",
     "sideRequired": "Seite ist erforderlich",
     "invalidSide": "Ungültige Seite",

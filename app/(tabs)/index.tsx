@@ -279,6 +279,7 @@ export default function HomeScreen() {
       return t("common.now");
     }
 
+    void timeTick; // The total also moves with the clock.
     const totalMinutes = getTodaysTotalSleepMinutes();
     const goalHours = Math.round(dailyGoalMinutes / 60);
     const totalHours = Math.floor(totalMinutes / 60);
@@ -294,7 +295,7 @@ export default function HomeScreen() {
     }
 
     return progress;
-  }, [sleepActiveTimer, getTodaysTotalSleepMinutes, dailyGoalMinutes, t]);
+  }, [sleepActiveTimer, getTodaysTotalSleepMinutes, dailyGoalMinutes, t, timeTick]);
 
   const sleepSecondaryInfo = useMemo(() => {
     if (sleepActiveTimer?.isRunning) return undefined;
@@ -470,8 +471,9 @@ export default function HomeScreen() {
   }, [getTummyTimeDailyProgress]);
 
   const sleepProgress = useMemo(() => {
+    void timeTick;
     return getSleepDailyProgress();
-  }, [getSleepDailyProgress]);
+  }, [getSleepDailyProgress, timeTick]);
 
   const handleAddFeeding = useCallback(() => {
     safeNavigate("/feeding");

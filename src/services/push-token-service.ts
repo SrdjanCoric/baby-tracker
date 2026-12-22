@@ -198,6 +198,14 @@ export async function fetchWakeWindowPreference(
   return { data: data as WakeWindowPreferenceRow | null, error: null };
 }
 
+/**
+ * The server only takes whole hours and refuses the whole save otherwise. A phone can still hold
+ * a half hour from a suggestion accepted in an earlier app version.
+ */
+function toWholeHour(hour: number): number {
+  return Math.min(Math.round(hour), 23);
+}
+
 export async function upsertWakeWindowPreference(
   babyId: string,
   enabled: boolean,
@@ -226,8 +234,8 @@ export async function upsertWakeWindowPreference(
         nap_count: napCount,
         wake_window_slots: slots,
         source,
-        day_start_hour: dayStartHour ?? 6,
-        day_end_hour: dayEndHour ?? 19,
+        day_start_hour: toWholeHour(dayStartHour ?? 6),
+        day_end_hour: toWholeHour(dayEndHour ?? 19),
         nap_continuation_minutes: napContinuationMinutes ?? 25,
         drift_dismissed: driftDismissed ?? null,
         timezone,

@@ -1,3 +1,5 @@
+import { useOpenedEntry } from "@/hooks/useOpenedEntry";
+import { editedField } from "@/utils/entry-edit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Keyboard, Pressable, ScrollView, Text, TextInput, View, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -30,9 +32,7 @@ export default function EditTummyTimeScreen() {
   const { tummyTimes, updateTummyTime, deleteTummyTime } = useTummyTime();
   const { checkAndConfirmTummyTime } = useDuplicateCheck();
 
-  const tummyTime = useMemo(() => {
-    return tummyTimes.find((tt) => tt.id === id) ?? null;
-  }, [tummyTimes, id]);
+  const tummyTime = useOpenedEntry(tummyTimes, id);
 
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [initialDurationSeconds, setInitialDurationSeconds] = useState(0);
@@ -145,7 +145,7 @@ export default function EditTummyTimeScreen() {
     setIsSaving(true);
     try {
       const input: UpdateTummyTimeInput = {
-        notes: notes || undefined,
+        notes: editedField(tummyTime.notes, notes),
       };
       if (timeChanged) {
         input.startedAt = startTime;

@@ -10,11 +10,20 @@
 - [ ] [Bug] Today the edit screen lets a bottle be saved with no type. (Found by reading code.)
 - [x] [Today] Sleep: nap or night, by timer or manual entry. — test: app/sleep/manual.component.test.tsx
 - [ ] [Today] Diaper: wet, dirty, mixed or dry, with stool color. — weak: src/services/import/huckleberry-reader.test.ts
-- [x] [Today] Pumping: timer, volume up to 500 ml. — test: src/validators/pumping.test.ts
+- [x] [Today] Pumping: timer, volume up to 1,000 ml. — test: src/validators/pumping.test.ts
 - [ ] [Today] Tummy time: timer, daily goal. — weak: src/services/timer-adapters/tummy-time-timer-adapter.test.ts
-- [ ] [Today] Growth: weight, height and head size, with WHO percentile charts. — weak: src/validators/growth.test.ts
+- [ ] [Today] Growth: weight, height and head size, with WHO percentile charts up to 24 months. — weak: src/validators/growth.test.ts
 - [ ] [Today] Health: medication with dose, temperature with method, vaccination, symptoms.
+- [x] [Today] "Same as last" names the last medicine and its amount, and fills that amount in. — test: src/__tests__/health-number-entry.integration.test.tsx
 - [ ] [Today] Milestones: checklist by age.
+
+## Typed numbers
+
+- [x] [Today] Every typed amount accepts a decimal comma or a decimal point: "2,5", "2.5" and ",5" all work. — test: src/__tests__/health-number-entry.integration.test.tsx, src/__tests__/volume-number-entry.integration.test.tsx
+- [x] [Today] Unclear text ("2,", "2.5.1", "1,000", letters, a minus sign) is refused with an error and nothing is saved. "1,000" is unclear because it can mean one or one thousand. Growth fields do accept three decimals, because scales show grams. — test: src/utils/decimal-input.test.ts
+- [x] [Today] A medicine amount is optional, but zero is refused. Emptying it on the edit screen removes it. — test: src/__tests__/health-number-entry.integration.test.tsx
+- [x] [Today] A temperature typed on the edit screen must be 35–42 °C (95–107.6 °F). Anything else is refused, not moved to the nearest limit. — test: src/__tests__/health-number-entry.integration.test.tsx
+- [x] [Today] Saving an edit without touching the number keeps the stored number exactly. — test: src/__tests__/health-number-entry.integration.test.tsx
 
 ## Manual entries
 
@@ -40,6 +49,7 @@
 
 ## Editing and deleting
 
+- [x] [Today] Saving an edit changes only what the parent changed. An emptied note, amount or other field stays empty on every device. Making a diaper wet or dry removes its stool color. — test: src/__tests__/edit-keeps-other-fields.integration.test.tsx
 - [x] [Today] Changing only the notes doesn't change the duration. — test: app/edit/sleep.component.test.tsx
 - [x] [Today] Two people editing the same entry at once: changes merge field by field, last write wins per field. — test: src/services/sync/crdt-merge.test.ts
 - [x] [Today] Deleting hides the entry everywhere. It can be restored by sync logic (soft delete). — test: src/services/sync/tombstone.test.ts

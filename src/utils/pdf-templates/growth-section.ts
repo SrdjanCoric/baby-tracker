@@ -8,6 +8,7 @@ import { formatDate, getPercentileClass } from "./base-template";
 import {
   generatePercentileLine,
   getPercentileValue,
+  isAgeCoveredByGrowthData,
 } from "@/utils/percentile-calculator";
 import { PERCENTILE_LINES } from "@/types/growth-chart";
 import { PERCENTILE_COLORS_HEX } from "@/constants/report";
@@ -30,6 +31,7 @@ function generateGrowthChartSvg(
   gender: Gender
 ): string {
   const measurements = stats.measurements.filter((m) => {
+    if (!isAgeCoveredByGrowthData(m.ageMonths)) return false;
     if (measurementType === "weight") return m.weight != null;
     if (measurementType === "height") return m.height != null;
     return m.headCircumference != null;
@@ -163,6 +165,10 @@ export function renderGrowthSection(
 
   const showCharts = includeCharts && babyGender && hasMeasurements;
 
+  const weightChart = showCharts ? generateGrowthChartSvg(stats, "weight", babyGender) : "";
+  const heightChart = showCharts ? generateGrowthChartSvg(stats, "height", babyGender) : "";
+  const headChart = showCharts ? generateGrowthChartSvg(stats, "head", babyGender) : "";
+
   const fmtWeight = (kg: number) => {
     if (weightUnit === "lbs") return (kg / 0.453592).toFixed(1);
     return kg.toFixed(3);
@@ -255,29 +261,29 @@ export function renderGrowthSection(
       </div>
       ` : ""}
 
-      ${showCharts && hasWeight ? `
+      ${weightChart ? `
       <div class="card">
         <h3 style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">WHO ${t("reports.pdf.weight")}</h3>
         <div class="chart-container">
-          ${generateGrowthChartSvg(stats, "weight", babyGender!)}
+          ${weightChart}
         </div>
       </div>
       ` : ""}
 
-      ${showCharts && hasHeight ? `
+      ${heightChart ? `
       <div class="card">
         <h3 style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">WHO ${t("reports.pdf.height")}</h3>
         <div class="chart-container">
-          ${generateGrowthChartSvg(stats, "height", babyGender!)}
+          ${heightChart}
         </div>
       </div>
       ` : ""}
 
-      ${showCharts && hasHead ? `
+      ${headChart ? `
       <div class="card">
         <h3 style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">WHO ${t("reports.pdf.headCircumference")}</h3>
         <div class="chart-container">
-          ${generateGrowthChartSvg(stats, "head", babyGender!)}
+          ${headChart}
         </div>
       </div>
       ` : ""}

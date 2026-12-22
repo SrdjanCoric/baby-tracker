@@ -15,6 +15,7 @@ import {
 import { ActivityFilterTabs, DailySummaryCard, type FilterType } from "@/components/timeline";
 import { useFeeding, useSleep, useDiaper, usePumping, useGrowth, useTummyTime, useHealth, useHousehold, useTimeFormat, useBaby, useUnits } from "@/contexts";
 import { formatTime, formatDuration, formatDayHeader } from "@/utils/time";
+import { visibleStoolColor } from "@/utils/stool-color";
 import { formatVolume } from "@/utils/volume";
 import { formatWeight, formatHeight } from "@/utils/growth";
 import { formatDualSideDuration } from "@/utils/feeding";
@@ -410,9 +411,8 @@ export default function TimelineScreen() {
 
     const title = t("diaper.title");
     const typeLabel = typeLabels[diaper.type] || diaper.type;
-    const colorLabel = diaper.stoolColor
-      ? t(`stoolColors.${diaper.stoolColor}`)
-      : "";
+    const stoolColor = visibleStoolColor(diaper);
+    const colorLabel = stoolColor ? t(`stoolColors.${stoolColor}`) : "";
     const subtitle = colorLabel ? `${typeLabel} · ${colorLabel}` : typeLabel;
 
     return {

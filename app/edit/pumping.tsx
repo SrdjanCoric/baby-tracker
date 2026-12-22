@@ -1,3 +1,5 @@
+import { useOpenedEntry } from "@/hooks/useOpenedEntry";
+import { editedField } from "@/utils/entry-edit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,6 +12,7 @@ import { useBaby, useTimeFormat } from "@/contexts";
 import { exitModal } from "@/navigation";
 import { StartEndTimeSection } from "@/components/StartEndTimeSection";
 import { BreastSideMinutesFields } from "@/components/BreastSideMinutesFields";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { CursorAtEndTextInput } from "@/components/CursorAtEndTextInput";
 import {
   validateManualPumpingDuration,
@@ -42,9 +45,7 @@ export default function EditPumpingScreen() {
   const { pumpings, updatePumping, deletePumping } = usePumping();
   const { checkAndConfirmPumping } = useDuplicateCheck();
 
-  const pumping = useMemo(() => {
-    return pumpings.find((p) => p.id === id) ?? null;
-  }, [pumpings, id]);
+  const pumping = useOpenedEntry(pumpings, id);
 
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [initialDurationSeconds, setInitialDurationSeconds] = useState(0);
@@ -168,9 +169,17 @@ export default function EditPumpingScreen() {
     if (!selectedBaby || !pumping || !startTime || !endTime) return;
 
     setErrors({});
-    const parsedVolume = volumeMl ? parseInt(volumeMl, 10) : undefined;
+    const storedVolumeText = pumping.volumeMl ? String(pumping.volumeMl) : "";
+    const parsedVolume = volumeMl === storedVolumeText
+      ? pumping.volumeMl || undefined
+      : parseDecimalInput(volumeMl);
+    if (parsedVolume === null) {
+      setErrors({ volumeMl: "validation.invalidAmount" });
+      return;
+    }
     const volumeError = amountOnly && parsedVolume === undefined
-      ? "validation.volumeRequired" : validatePumpingVolume(parsedVolume);
+      ? "validation.volumeRequired"
+      : volumeMl === storedVolumeText ? null : validatePumpingVolume(parsedVolume);
     if (volumeError) {
       setErrors({ volumeMl: volumeError });
       return;
@@ -212,9 +221,9 @@ export default function EditPumpingScreen() {
     setIsSaving(true);
     try {
       const input: UpdatePumpingInput = {
-        side,
-        volumeMl: parsedVolume,
-        notes: notes || undefined,
+        side: sides?.changed ? side : undefined,
+        volumeMl: volumeMl === storedVolumeText ? undefined : parsedVolume ?? null,
+        notes: editedField(pumping.notes, notes),
       };
       // Storage marks the sides not tracked on a time edit that does not resupply them.
       if (sidesChanged || timeChanged) {
@@ -234,7 +243,7 @@ export default function EditPumpingScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, pumping, amountOnly, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sidesChanged, leftSeconds, rightSeconds, side, volumeMl, notes, checkAndConfirmPumping, pumpings, updatePumping, router]);
+  }, [selectedBaby, pumping, amountOnly, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sides?.changed, sidesChanged, leftSeconds, rightSeconds, side, volumeMl, notes, checkAndConfirmPumping, pumpings, updatePumping, router]);
 
   const handleDelete = useCallback(() => {
     if (!pumping) return;
@@ -404,7 +413,7 @@ export default function EditPumpingScreen() {
               value={volumeMl}
               onChangeText={setVolumeMl}
               placeholder="0"
-              keyboardType="number-pad"
+              keyboardType="decimal-pad"
               className="h-14 px-4 bg-surface-secondary dark:bg-surface-dark-secondary rounded-button-lg text-lg text-content-primary dark:text-content-dark-primary"
               placeholderTextColor="#999"
             />

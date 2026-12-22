@@ -91,8 +91,10 @@ describe("feeding timer adapter", () => {
   });
 
   it("does not add current-side elapsed time while paused", () => {
-    expect(build({ side: "left", isPaused: true })).toMatchObject({
-      leftDurationSeconds: 10,
+    expect(
+      build({ side: "left", isPaused: true, leftAccumulatedSeconds: 40 })
+    ).toMatchObject({
+      leftDurationSeconds: 40,
       rightDurationSeconds: 20,
     });
   });
@@ -107,7 +109,7 @@ describe("feeding timer adapter", () => {
     ).toMatchObject({
       side: "left",
       lastFinishedSide: "left",
-      leftDurationSeconds: 30,
+      leftDurationSeconds: 60,
       rightDurationSeconds: undefined,
     });
     expect(
@@ -134,7 +136,7 @@ describe("feeding timer adapter", () => {
       })
     ).toMatchObject({
       side: "left",
-      leftDurationSeconds: undefined,
+      leftDurationSeconds: 60,
       rightDurationSeconds: undefined,
     });
   });
@@ -223,9 +225,14 @@ describe("feeding timer adapter", () => {
     "adds no resumed pause to the %s side",
     (side) => {
       expect(
-        build({ side, isPaused: true, totalPausedMs: 10_000 })
+        build({
+          side,
+          isPaused: true,
+          totalPausedMs: 10_000,
+          leftAccumulatedSeconds: 30,
+        })
       ).toMatchObject({
-        leftDurationSeconds: 10,
+        leftDurationSeconds: 30,
         rightDurationSeconds: 20,
       });
     }

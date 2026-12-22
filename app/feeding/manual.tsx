@@ -19,6 +19,7 @@ import { FeedingStartPicker } from "@/components/FeedingStartPicker";
 import { useColorScheme } from "nativewind";
 import { useFeeding, useBaby, useUnits, useTimeFormat } from "@/contexts";
 import { useNotificationIntegration } from "@/hooks";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
 import { te } from "@/utils/translate-errors";
 import {
@@ -100,6 +101,7 @@ export default function ManualFeedingScreen() {
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
   const { amounts: quickAmounts } = useQuickAmounts("feeding", unit);
   const [amountInput, setAmountInput] = useState("");
+  const amountUnclear = parseDecimalInput(amountInput) === null;
 
   // Solid food state
   const [foodType, setFoodType] = useState("");
@@ -123,8 +125,8 @@ export default function ManualFeedingScreen() {
   const handleAmountChange = useCallback(
     (text: string) => {
       setAmountInput(text);
-      const value = parseFloat(text);
-      if (!isNaN(value) && value > 0) {
+      const value = parseDecimalInput(text);
+      if (value) {
         if (unit === "oz") {
           setAmountMl(ozToMl(value));
         } else {
@@ -155,7 +157,7 @@ export default function ManualFeedingScreen() {
   const handleUnitToggle = useCallback(() => {
     if (amountMl !== null) {
       if (unit === "oz") {
-        setAmountInput(Math.round(amountMl).toString());
+        setAmountInput(amountMl.toString());
       } else {
         setAmountInput(mlToOz(amountMl).toString());
       }
@@ -295,7 +297,9 @@ export default function ManualFeedingScreen() {
       });
 
       if (!validation.isValid) {
-        setErrors(validation.errors);
+        setErrors(amountUnclear
+          ? { ...validation.errors, amountMl: "validation.invalidAmount" }
+          : validation.errors);
         return;
       }
 
@@ -379,6 +383,7 @@ export default function ManualFeedingScreen() {
     side,
     contentType,
     amountMl,
+    amountUnclear,
     foodType,
     reaction,
     notes,
@@ -409,7 +414,7 @@ export default function ManualFeedingScreen() {
         startTime <= now &&
         endTime <= now
       : activeTab === "bottle"
-        ? contentType !== null && amountMl !== null && amountMl > 0
+        ? contentType !== null && (amountUnclear || (amountMl !== null && amountMl > 0))
         : foodType.trim().length > 0;
 
   // Nothing typed yet is not an error.

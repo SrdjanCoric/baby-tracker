@@ -102,7 +102,7 @@ Manual entry and completed-record editing use start and end clock times, with du
 from the interval. Pumping sessions must span from one minute through one hour, while tummy-time
 sessions may span up to two hours. Neither time can be in the future. Saving a time change replaces
 the stored duration with the new interval, while changing only notes or pumping volume preserves the
-stored timestamps and duration. Pumping volume stays editable with a 500 ml maximum.
+stored timestamps and duration. Pumping volume stays editable with a 1,000 ml maximum.
 Logging a past pumping or tummy-time session, or changing a saved session, warns when the proposed
 interval overlaps a completed record of the same activity type. Caregivers can cancel or keep both
 entries.

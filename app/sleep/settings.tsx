@@ -21,6 +21,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useNotifications } from "@/contexts/notification-context";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import { NapReminderWarningModal } from "@/components/NapReminderWarningModal";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { formatHourValue, formatDurationShort, type TranslateFn } from "@/utils/time";
 import { formatSleepHoursRange, getPresetPillsForAge, generateSlotsForNapCount, getDefaultWakeWindowConfig, isUnderTwoMonths } from "@/utils/sleepGoals";
 
@@ -128,8 +129,8 @@ export default function SleepSettingsScreen() {
   }, [resetToAgeBasedGoal, confirmHouseholdChange, goalConfirmOptions]);
 
   const handleSetCustomGoal = useCallback(() => {
-    const hours = parseFloat(customHours);
-    if (isNaN(hours) || hours < 8 || hours > 20) {
+    const hours = parseDecimalInput(customHours);
+    if (hours === undefined || hours === null || hours < 8 || hours > 20) {
       return;
     }
     confirmHouseholdChange(async () => {

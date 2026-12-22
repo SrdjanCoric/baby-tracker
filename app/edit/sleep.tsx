@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useOpenedEntry } from "@/hooks/useOpenedEntry";
+import { editedField } from "@/utils/entry-edit";
+import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Keyboard,
@@ -42,10 +44,7 @@ export default function EditSleepScreen() {
   const { sleeps, updateSleep, deleteSleep, wakeWindowConfig } = useSleep();
   const { checkAndConfirmSleep } = useDuplicateCheck();
 
-  const sleep = useMemo(
-    () => sleeps.find((candidate) => candidate.id === id) ?? null,
-    [sleeps, id]
-  );
+  const sleep = useOpenedEntry(sleeps, id);
 
   const [sleepType, setSleepType] = useState<SleepType>("nap");
   const [startTime, setStartTime] = useState<Date | null>(null);
@@ -171,7 +170,7 @@ export default function EditSleepScreen() {
     setIsSaving(true);
     try {
       const input: UpdateSleepInput = {
-        notes: notes || undefined,
+        notes: editedField(sleep.notes, notes),
       };
       if (sleepType !== sleep.type || timeChanged) {
         input.type = sleepType;

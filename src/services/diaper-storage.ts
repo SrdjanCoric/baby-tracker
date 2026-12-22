@@ -30,10 +30,11 @@ export interface CreateDiaperInput {
 }
 
 export interface UpdateDiaperInput {
+  // For clearable fields, null empties the stored value and undefined keeps it.
   type?: DiaperType;
-  stoolColor?: StoolColor;
+  stoolColor?: StoolColor | null;
   changedAt?: Date;
-  notes?: string;
+  notes?: string | null;
 }
 
 export interface DiaperCounts {
@@ -125,11 +126,11 @@ export const DiaperStorageService = {
       const updatedDiaper: StoredDiaperEntry = {
         ...diapers[index],
         ...(input.type !== undefined && { type: input.type }),
-        ...(input.stoolColor !== undefined && { stoolColor: input.stoolColor }),
+        ...(input.stoolColor !== undefined && { stoolColor: input.stoolColor ?? undefined }),
         ...(input.changedAt !== undefined && {
           changedAt: input.changedAt.toISOString(),
         }),
-        ...(input.notes !== undefined && { notes: input.notes }),
+        ...(input.notes !== undefined && { notes: input.notes ?? undefined }),
         updatedAt: new Date().toISOString(),
       };
 

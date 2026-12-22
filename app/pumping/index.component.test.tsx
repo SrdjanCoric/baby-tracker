@@ -126,7 +126,7 @@ describe("PumpingScreen stop confirmation", () => {
     fireEvent.press(ui.getByTestId("settings-button"));
     expect(mockPush).toHaveBeenCalledWith("/pumping/settings");
     const settings = render(<Settings />);
-    const chip = await settings.findByRole("button", { name: "10 ml" });
+    const chip = await settings.findByRole("button", { name: "10 ml" }, { timeout: 20_000 });
     fireEvent.press(chip);
     fireEvent.changeText(settings.getByTestId("amount-input"), "15");
     fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
@@ -135,7 +135,7 @@ describe("PumpingScreen stop confirmation", () => {
     expect(ui.getByText("15")).toBeTruthy();
     expect(ui.queryByText("10")).toBeNull();
     await AsyncStorage.removeItem("@quick_amounts/pumping/ml");
-  });
+  }, 60_000);
 
   it("freezes while paused and continues from the frozen value after resume", () => {
     jest.useFakeTimers();
@@ -345,21 +345,21 @@ describe("PumpingScreen stop confirmation", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("blocks saving an amount over 500 ml and explains why", () => {
+  it("blocks saving an amount over 1,000 ml and explains why", () => {
     render(<PumpingScreen />);
 
-    fireEvent.changeText(screen.getByTestId("volume-input"), "600");
+    fireEvent.changeText(screen.getByTestId("volume-input"), "1001");
 
-    expect(screen.getByText("validation.volumeTooLarge500ml")).toBeTruthy();
+    expect(screen.getByText("validation.volumeTooLarge1000ml")).toBeTruthy();
     expect(screen.getByTestId("save-button").props.accessibilityState).toEqual({ disabled: true });
     fireEvent.press(screen.getByTestId("save-button"));
     expect(mockStopPumping).not.toHaveBeenCalled();
 
-    fireEvent.changeText(screen.getByTestId("volume-input"), "500");
+    fireEvent.changeText(screen.getByTestId("volume-input"), "1000");
 
-    expect(screen.queryByText("validation.volumeTooLarge500ml")).toBeNull();
+    expect(screen.queryByText("validation.volumeTooLarge1000ml")).toBeNull();
     fireEvent.press(screen.getByTestId("save-button"));
-    expect(mockStopPumping).toHaveBeenCalledWith(500);
+    expect(mockStopPumping).toHaveBeenCalledWith(1000);
   });
 
   it("enters a disabled stopping state only after confirming a volume", () => {

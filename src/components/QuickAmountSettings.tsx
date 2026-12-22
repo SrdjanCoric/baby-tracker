@@ -12,10 +12,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
 import { useTranslation } from "react-i18next";
 import { useUnits } from "@/contexts";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { ACTIVITY } from "@/constants/colors";
 import {
   defaultAmounts,
   isQuickAmount,
+  maxQuickAmounts,
   useQuickAmounts,
   type AmountActivity,
   type AmountUnit,
@@ -58,10 +60,13 @@ export function QuickAmountSettings({ activity }: { activity: AmountActivity }) 
     }
   }
   function submit() {
-    const text = draft.trim().replace(",", ".");
-    const value = Number(text);
-    if (!/^\d*\.?\d+$/.test(text) || !isQuickAmount(value, unit)) {
-      setError(t(unit === "ml" ? "quickAmounts.invalidMl" : "quickAmounts.invalidOz"));
+    const value = parseDecimalInput(draft);
+    if (value === undefined || value === null || !isQuickAmount(value, unit, activity)) {
+      setError(
+        t(unit === "ml" ? "quickAmounts.invalidMl" : "quickAmounts.invalidOz", {
+          max: maxQuickAmounts[activity][unit],
+        })
+      );
     } else if (value !== editing && amounts.includes(value)) {
       setError(t("quickAmounts.duplicate"));
     } else {

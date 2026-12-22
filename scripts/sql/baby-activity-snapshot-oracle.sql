@@ -1,4 +1,5 @@
--- Use the immutable 061 body as the oracle, with the candidate restored before tests.
+-- Use the immutable 061 body as the oracle, with the candidate restored before tests. Everything
+-- must equal 061 except today's sleep, which later follows the app's Home card instead.
 CREATE TEMP TABLE snapshot_candidate AS
 SELECT pg_catalog.pg_get_functiondef(p.oid) AS ddl,
        p.prorettype, p.proargtypes, p.proargnames, p.provolatile, p.prosecdef,
@@ -48,6 +49,13 @@ DECLARE actual jsonb; expected jsonb;
 BEGIN
   actual := public.get_baby_activity_snapshot(baby, zone);
   expected := pg_temp.snapshot_061(baby, zone);
+  -- Today's sleep is the one value that no longer follows 061. The tests that call this check the
+  -- number themselves, and snapshot-todays-sleep-tests.sql covers its rules.
+  IF pg_catalog.jsonb_typeof(actual #> '{activities,sleep,todayMinutes}') = 'number'
+    AND pg_catalog.jsonb_typeof(expected #> '{activities,sleep,todayMinutes}') = 'number' THEN
+    expected := pg_catalog.jsonb_set(expected, '{activities,sleep,todayMinutes}',
+      actual #> '{activities,sleep,todayMinutes}');
+  END IF;
   IF actual IS DISTINCT FROM expected THEN
     RAISE EXCEPTION 'snapshot differs from 061 for baby %, zone %: actual %, expected %',
       baby, zone, actual, expected;

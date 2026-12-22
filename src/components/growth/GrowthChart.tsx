@@ -14,6 +14,7 @@ import Svg, {
 import {
   generatePercentileLine,
   calculatePercentileFromMeasurement,
+  isAgeCoveredByGrowthData,
 } from "@/utils/percentile-calculator";
 import { formatPercentile } from "@/utils/growth-helpers";
 import type {
@@ -62,7 +63,7 @@ const DEFAULT_HEIGHT = 280;
 export function GrowthChart({
   gender,
   measurementType,
-  measurements,
+  measurements: allMeasurements,
   width = DEFAULT_WIDTH,
   height = DEFAULT_HEIGHT,
   showLabels = true,
@@ -72,6 +73,12 @@ export function GrowthChart({
 }: GrowthChartProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
+
+  // The WHO lines end at 24 months, so later measurements have no place here
+  const measurements = useMemo(
+    () => allMeasurements.filter((m) => isAgeCoveredByGrowthData(m.ageMonths)),
+    [allMeasurements]
+  );
 
   const convert = useMemo(
     () => unitConverter ?? ((value: number) => value),
@@ -166,13 +173,14 @@ export function GrowthChart({
   const measurementPoints: GrowthChartPoint[] = useMemo(() => {
     return measurements
       .filter((m) => m.value != null && Number.isFinite(m.value))
-      .map((m) => {
+      .flatMap((m) => {
         const result = calculatePercentileFromMeasurement(
           gender,
           m.ageMonths,
           m.value,
           measurementType
         );
+        if (!result) return [];
         return {
           ageMonths: m.ageMonths,
           value: m.value,

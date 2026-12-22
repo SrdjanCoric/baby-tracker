@@ -13,6 +13,7 @@ import {
   getQualifyingDayCount,
   predictNextSleep,
   detectBedtimeDrift,
+  isDriftDismissed,
   detectMorningDrift,
   getAgeFallbackModel,
   groupSleepsByDay,
@@ -1157,6 +1158,15 @@ describe("predictNextSleep", () => {
     expect(result!.predictedTime).toEqual(ld(2026, 4, 27, 6, 1));
   });
 
+  it.each([
+    ["no other waits", {}],
+    ["waits from days with more naps", { "0": 150 }],
+  ])("keeps a one-nap baby's usual wait when waking before dayStart: %s", (_, startRelativeWakeWindows) => {
+    const oneNap = { ...baseModel, startRelativeWakeWindows, penultimateWakeWindow: 330 };
+    const result = predictNextSleep(oneNap, 1, 0, ld(2026, 4, 27, 6, 40), 21, 7);
+    expect(result).toEqual({ type: "nap", predictedTime: ld(2026, 4, 27, 12, 10) });
+  });
+
   it("uses normal WW[0] when waking after dayStart", () => {
     // Wake at 7:30 AM, dayStart=7 → normal position 0 = 87m
     const result = predictNextSleep(baseModel, 4, 0, ld(2026, 4, 27, 7, 30), 21, 7);
@@ -1546,6 +1556,30 @@ describe("detectBedtimeDrift", () => {
     expect(result!.currentHour).toBe(20);
   });
 
+  it("counts bedtimes after midnight as late ones when finding the usual bedtime", () => {
+    const night = (day: number, hour: number, minutes: number): ProcessedSleep => {
+      const startedAt = new Date(2026, 5, day);
+      startedAt.setMinutes(Math.round(hour * 60));
+      return {
+        startedAt,
+        endedAt: new Date(startedAt.getTime() + minutes * 60_000),
+        durationMinutes: minutes,
+        type: "night",
+      } as ProcessedSleep;
+    };
+    const suggest = (bedtimes: number[]) => {
+      const sleeps = [night(0, 22, 540)];
+      bedtimes.forEach((bedtime, index) => sleeps.push(
+        night(index + 1, 11, 60),
+        night(index + 1, 15, 60),
+        night(index + 1, bedtime, Math.round((31 - bedtime) * 60))
+      ));
+      return detectBedtimeDrift(sleeps, 7, 20)?.suggestedHour;
+    };
+    expect(suggest([22.4, 22.4, 23.9, 24.1, 24.2])).toBe(23);
+    expect(suggest([22.4, 23.9, 24.1, 24.2, 24.3])).toBeUndefined();
+  });
+
   it("no drift when bedtimes are close to dayEndHour", () => {
     expect(detectBedtimeDrift(buildDaysWithBedtimes([18.5, 18.5, 18.5, 18.5, 18.5]), 7, 19)).toBeNull();
   });
@@ -1554,7 +1588,7 @@ describe("detectBedtimeDrift", () => {
     const result = detectBedtimeDrift(buildDaysWithBedtimes([20.5, 20.5, 20.5, 20.5, 20.5]), 7, 19);
     expect(result).not.toBeNull();
     expect(result!.type).toBe("bedtime");
-    expect(result!.suggestedHour).toBe(20.5);
+    expect(result!.suggestedHour).toBe(21);
     expect(result!.currentHour).toBe(19);
   });
 
@@ -1599,6 +1633,48 @@ describe("detectBedtimeDrift", () => {
     expect(result).not.toBeNull();
     expect(result!.suggestedHour).toBe(18);
   });
+
+  it.each([
+    [20.25, 20],
+    [20.49, 20],
+    [20.5, 21],
+    [20.75, 21],
+    [23.25, 23],
+    [23.5, 23],
+    [23.8, 23],
+  ])("suggests a whole hour for a usual bedtime of %s", (bedtime, suggestedHour) => {
+    const result = detectBedtimeDrift(buildDaysWithBedtimes(Array(5).fill(bedtime)), 7, 19);
+    expect(result).toMatchObject({ type: "bedtime", suggestedHour, currentHour: 19 });
+    expect(result!.exactHour).toBeCloseTo(bedtime, 1);
+  });
+
+  it.each([24, 24.5, 28.5])("never suggests a bedtime after midnight (%s)", (bedtime) => {
+    expect(detectBedtimeDrift(buildDaysWithBedtimes(Array(5).fill(bedtime)), 7, 21)).toBeNull();
+  });
+
+  it("never suggests 01:30, even when the day starts at 00:00", () => {
+    const sleeps = [21, 22, 23, 24, 25, 26].flatMap((day) => [
+      ps(ld(2026, 4, day, 1, 30), ld(2026, 4, day, 9, 0)),
+      ps(ld(2026, 4, day, 12, 0), ld(2026, 4, day, 13, 0)),
+      ps(ld(2026, 4, day, 22, 40), ld(2026, 4, day, 23, 50)),
+    ]);
+    expect(detectBedtimeDrift(sleeps, 0, 21)).toBeNull();
+  });
+
+  it("never suggests a bedtime at or before the day start", () => {
+    const sleeps = buildDaysWithBedtimes(Array(5).fill(18));
+    expect(detectBedtimeDrift(sleeps, 7, 20)?.suggestedHour).toBe(18);
+    expect(detectBedtimeDrift(sleeps, 18, 20)).toBeNull();
+  });
+
+  it.each([17.5, 18, 20, 20.5, 21.5, 22.99, 23.5, 23.95])(
+    "says nothing more once the suggestion for %s is accepted",
+    (bedtime) => {
+      const sleeps = buildDaysWithBedtimes(Array(5).fill(bedtime));
+      const accepted = detectBedtimeDrift(sleeps, 7, 19)!.suggestedHour;
+      expect(detectBedtimeDrift(sleeps, 7, accepted)).toBeNull();
+    }
+  );
 });
 
 describe("detectMorningDrift", () => {
@@ -1646,9 +1722,35 @@ describe("detectMorningDrift", () => {
 
     expect(result).toEqual({
       type: "morning",
-      suggestedHour: 6.5,
+      suggestedHour: 7,
+      exactHour: 6.5,
       currentHour: 9,
     });
+  });
+
+  it.each([
+    [6.25, 6],
+    [6.5, 7],
+    [6.75, 7],
+    [7.9, 8],
+  ])("suggests a whole hour for a usual wake of %s, once", (wake, suggestedHour) => {
+    const detect = (dayStartHour: number) =>
+      detectMorningDrift(
+        buildMorningHistory(Array(7).fill(wake)),
+        dayStartHour,
+        19,
+        ld(2025, 2, 1, 0),
+        ld(2026, 4, 28, 0)
+      );
+    expect(detect(9)).toMatchObject({ type: "morning", suggestedHour, currentHour: 9 });
+    expect(detect(suggestedHour)).toBeNull();
+  });
+
+  it("never suggests a day start at or after the day end", () => {
+    const history = buildMorningHistory(Array(7).fill(6.5));
+    expect(
+      detectMorningDrift(history, 9, 7, ld(2025, 2, 1, 0), ld(2026, 4, 28, 0))
+    ).toBeNull();
   });
 
   it("does not pull an older qualifying morning into a sparse seven-morning history", () => {
@@ -1672,7 +1774,7 @@ describe("detectMorningDrift", () => {
       ld(2026, 4, 26, 0)
     );
 
-    expect(result?.suggestedHour).toBe(6.5);
+    expect(result?.suggestedHour).toBe(7);
   });
 
   it("does not count an early wake followed by resumed night sleep", () => {
@@ -1747,45 +1849,57 @@ describe("detectMorningDrift", () => {
   });
 });
 
+describe("isDriftDismissed", () => {
+  const bedtime = (exactHour: number) => ({
+    type: "bedtime" as const,
+    suggestedHour: Math.min(Math.round(exactHour), 23),
+    exactHour,
+    currentHour: 19,
+  });
+
+  it.each([
+    // [stored by the app, usual bedtime now, still dismissed]
+    [20.5, 20.3, true],
+    [20.5, 20.5, true],
+    [20.5, 20.7, true],
+    [20.5, 21.6, false],
+    [20.5, 19.4, false],
+    [23.5, 23.6, true],
+    [21, 21.2, true],
+    [21, 22, false],
+    // Just under and over the half hour is the same bedtime.
+    [20.51, 20.49, true],
+    [20.49, 20.51, true],
+  ])("after dismissing %s, a usual bedtime of %s gives %s", (stored, now, expected) => {
+    expect(isDriftDismissed(bedtime(now), { type: "bedtime", suggestedHour: stored })).toBe(expected);
+  });
+
+  it("keeps an old morning dismissal with minutes in it", () => {
+    const morning = { type: "morning" as const, suggestedHour: 7, exactHour: 6.55, currentHour: 8 };
+    expect(isDriftDismissed(morning, { type: "morning", suggestedHour: 6.425 })).toBe(true);
+    expect(isDriftDismissed(morning, { type: "bedtime", suggestedHour: 6.425 })).toBe(false);
+    expect(isDriftDismissed(morning, null)).toBe(false);
+  });
+});
+
 describe("getAgeFallbackModel", () => {
-  it("returns the newborn model until the 3-month birthday", () => {
-    const model = getAgeFallbackModel(new Date("2026-01-27"), new Date("2026-04-26"));
-    expect(model).not.toBeNull();
-    expect(model!.primaryNapCount).toBe(5);
-    expect(model!.secondaryNapCount).toBeNull();
-  });
-
-  it("returns model for a 4-month-old (3-5 months group)", () => {
-    const model = getAgeFallbackModel(new Date("2025-12-27"), new Date("2026-04-27"));
-    expect(model).not.toBeNull();
-    expect(model!.primaryNapCount).toBe(4);
-  });
-
-  it("returns model for a 7-month-old (6-8 months group)", () => {
-    const model = getAgeFallbackModel(new Date("2025-09-27"), new Date("2026-04-27"));
-    expect(model).not.toBeNull();
-    expect(model!.primaryNapCount).toBe(3);
-  });
-
-  it("returns model for a 10-month-old (9-12 months group)", () => {
-    const model = getAgeFallbackModel(new Date("2025-06-27"), new Date("2026-04-27"));
-    expect(model).not.toBeNull();
-    expect(model!.primaryNapCount).toBe(2);
-    expect(model!.bedtimeWakeWindow).toBe(210);
-  });
-
-  it("returns model for a 15-month-old (13-18 months group)", () => {
-    const model = getAgeFallbackModel(new Date("2025-01-27"), new Date("2026-04-27"));
-    expect(model).not.toBeNull();
-    expect(model!.primaryNapCount).toBe(2);
-    expect(model!.bedtimeWakeWindow).toBe(240);
-  });
-
-  it("returns model for a 24-month-old (19+ months group)", () => {
-    const model = getAgeFallbackModel(new Date("2024-04-27"), new Date("2026-04-27"));
-    expect(model).not.toBeNull();
-    expect(model!.primaryNapCount).toBe(1);
-    expect(model!.bedtimeWakeWindow).toBe(360);
+  it.each([
+    ["2 months, a day before turning 3", "2026-01-28", 5, { "0": 80, "1": 85, "2": 90, "3": 90 }, 90, 105],
+    ["3 months", "2026-01-27", 4, { "0": 90, "1": 100, "2": 100 }, 100, 125],
+    ["4 months", "2025-12-27", 4, { "0": 105, "1": 115, "2": 120 }, 115, 145],
+    ["6 months", "2025-10-27", 3, { "0": 130, "1": 155 }, 155, 180],
+    ["9 months", "2025-07-27", 2, { "0": 175 }, 195, 240],
+    ["13 months", "2025-03-27", 2, { "0": 230 }, 220, 270],
+    ["15 months", "2025-01-27", 1, {}, 290, 330],
+    ["19 months", "2024-09-27", 1, {}, 300, 370],
+  ])("starts from typical waits at %s", (_, birthDate, naps, waits, lastNapWait, bedtimeWait) => {
+    const model = getAgeFallbackModel(new Date(birthDate), new Date("2026-04-27"))!;
+    expect(model.primaryNapCount).toBe(naps);
+    expect(model.secondaryNapCount).toBeNull();
+    // The wait before the last nap is kept apart from the earlier ones.
+    expect(model.penultimateWakeWindow).toBe(lastNapWait);
+    expect(model.bedtimeWakeWindow).toBe(bedtimeWait);
+    expect(model.startRelativeWakeWindows).toMatchObject(waits);
   });
 
   it("returns null for future birth date", () => {

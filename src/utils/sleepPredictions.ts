@@ -8,6 +8,7 @@ import { zonedWallTime } from "./zoned-time";
 import {
   WAKE_WINDOW_PROGRESSIONS,
   getSleepAgeGroupForBaby,
+  getStarterWakeWindows,
 } from "./sleepGoals";
 
 export const SLEEP_MERGE_THRESHOLD_MINUTES = 25;
@@ -49,7 +50,10 @@ export interface SleepPrediction {
 
 export interface DriftDetectionResult {
   type: "bedtime" | "morning";
+  /** A whole hour from 0 to 23, the only kind the settings can save. */
   suggestedHour: number;
+  /** The usual time behind the suggestion, as a fractional hour. Kept with a dismissal. */
+  exactHour: number;
   currentHour: number;
 }
 
@@ -629,7 +633,7 @@ export function computeSleepModel(
   const allNapDurations: number[] = [];
   const napCountDist: Record<number, number> = {};
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getDayKey(new Date());
 
   for (const day of last7) {
     const isToday = day.date === todayStr;
@@ -711,7 +715,7 @@ export function computeSleepModel(
     primaryNapCount = napCounts[0].count;
   }
 
-  const medianBedtimeStart = computeMedianBedtimeStart(sleeps, last7, dayEndHour);
+  const medianBedtimeStart = computeMedianBedtimeStart(sleeps, last7, dayStartHour, dayEndHour);
 
   const localToday = getDayKey(new Date());
   const pastWeek = qualifyingDays.filter((d) => d.date !== localToday).slice(-STABLE_NAP_COUNT_DAYS);
@@ -812,7 +816,12 @@ export function predictNextSleep(
   const position = completedNapsToday;
   let wakeWindowMinutes: number;
 
-  if (position === 0 && dayStartHour !== undefined && isBeforeDayStart(lastWakeTime, dayStartHour)) {
+  // A one-nap baby keeps the usual wait: there is no shorter one to use after an early waking.
+  const isShortWaitAfterEarlyWake = position === 0
+    && selectedNapCount > 1
+    && dayStartHour !== undefined
+    && isBeforeDayStart(lastWakeTime, dayStartHour);
+  if (isShortWaitAfterEarlyWake) {
     wakeWindowMinutes = getShortestWakeWindow(model);
   } else if (position === selectedNapCount - 1) {
     wakeWindowMinutes = model.penultimateWakeWindow;
@@ -884,6 +893,7 @@ const TIER2_MAX_BEFORE_MINUTES = 90;
 const MIN_DAYS_FOR_MEDIAN_BEDTIME = 3;
 const DRIFT_TIER_BEFORE_MINUTES = 120;
 const DRIFT_TIER_MIN_DURATION_MINUTES = 180;
+const LATEST_HOUR = 23;
 
 export function findFirstQualifyingNightSleep(
   sleeps: ProcessedSleep[],
@@ -912,21 +922,29 @@ export function findFirstQualifyingNightSleep(
 function computeMedianBedtimeStart(
   sleeps: ProcessedSleep[],
   days: ProcessedDay[],
+  dayStartHour: number,
   dayEndHour: number
 ): number | null {
   const bedtimeStartHours: number[] = [];
 
   for (const day of days) {
-    const sleepsAfterMorning = sleeps.filter(
-      s => s.startedAt.getTime() > day.morningWakeTime.getTime()
-    );
-
     const refDate = new Date(day.morningWakeTime);
     refDate.setHours(0, 0, 0, 0);
+    const nextDate = new Date(refDate);
+    nextDate.setDate(nextDate.getDate() + 1);
+    // From the next morning window on, a sleep belongs to the next day.
+    const searchEnd = getMorningWindow(nextDate, dayStartHour).start.getTime();
+
+    const sleepsAfterMorning = sleeps.filter(
+      s => s.startedAt.getTime() > day.morningWakeTime.getTime()
+        && s.startedAt.getTime() < searchEnd
+    );
 
     const nightSleep = findFirstQualifyingNightSleep(sleepsAfterMorning, dayEndHour, refDate);
     if (nightSleep) {
-      bedtimeStartHours.push(dateToFractionalHour(nightSleep.startedAt));
+      const hour = dateToFractionalHour(nightSleep.startedAt);
+      // A bedtime after midnight counts on from 24, so 00:15 is 24.25.
+      bedtimeStartHours.push(nightSleep.startedAt.getTime() >= nextDate.getTime() ? hour + 24 : hour);
     }
   }
 
@@ -987,6 +1005,42 @@ function isBeforeDayStart(time: Date, dayStartHour: number): boolean {
   return hour < dayStartHour;
 }
 
+/** The suggestion for a usual time, or null when the settings would refuse it. */
+function buildDriftSuggestion(
+  type: DriftDetectionResult["type"],
+  exactHour: number,
+  dayStartHour: number,
+  dayEndHour: number
+): DriftDetectionResult | null {
+  // A bedtime after midnight, counted on from 24, cannot be a day end.
+  if (type === "bedtime" && (exactHour < 12 || exactHour >= 24)) return null;
+
+  // 23:30 and later stays 23:00. A day start that late is refused below.
+  const suggestedHour = Math.min(Math.round(exactHour), LATEST_HOUR);
+  const currentHour = type === "bedtime" ? dayEndHour : dayStartHour;
+  const newDayStart = type === "bedtime" ? dayStartHour : suggestedHour;
+  const newDayEnd = type === "bedtime" ? suggestedHour : dayEndHour;
+  if (suggestedHour === currentHour || newDayStart >= newDayEnd) return null;
+
+  return { type, suggestedHour, exactHour, currentHour };
+}
+
+/**
+ * True when the caregiver already said no to this suggestion. Dismissals saved by earlier app
+ * versions hold a half hour, or a time with minutes, so the usual times are compared too: one
+ * that only rounds to another hour is not a new suggestion.
+ */
+export function isDriftDismissed(
+  drift: DriftDetectionResult,
+  dismissed: { type: string; suggestedHour: number } | null
+): boolean {
+  if (!dismissed || dismissed.type !== drift.type) return false;
+  return (
+    Math.round(dismissed.suggestedHour) === drift.suggestedHour ||
+    Math.abs(dismissed.suggestedHour - drift.exactHour) < 0.5
+  );
+}
+
 export function detectBedtimeDrift(
   sleeps: ProcessedSleep[],
   dayStartHour: number,
@@ -1031,19 +1085,15 @@ export function detectBedtimeDrift(
     }
     if (!nightSleep) return null;
 
-    bedtimeHours.push(dateToFractionalHour(nightSleep.startedAt));
+    const hour = dateToFractionalHour(nightSleep.startedAt);
+    // A bedtime after midnight counts on from 24, so 00:15 is 24.25.
+    bedtimeHours.push(getDayKey(nightSleep.startedAt) === getDayKey(refDate) ? hour : hour + 24);
   }
 
   const allDrifted = bedtimeHours.every((h) => Math.abs(dayEndHour - h) >= 1);
   if (!allDrifted) return null;
 
-  const medianBedtime = median(bedtimeHours);
-
-  return {
-    type: "bedtime",
-    suggestedHour: Math.round(medianBedtime * 2) / 2,
-    currentHour: dayEndHour,
-  };
+  return buildDriftSuggestion("bedtime", median(bedtimeHours), dayStartHour, dayEndHour);
 }
 
 function getRecordedMorningDays(
@@ -1130,21 +1180,19 @@ export function detectMorningDrift(
 
   if (qualifyingWakeHours.length < 5) return null;
 
-  return {
-    type: "morning",
-    suggestedHour: median(qualifyingWakeHours),
-    currentHour: dayStartHour,
-  };
+  return buildDriftSuggestion(
+    "morning",
+    median(qualifyingWakeHours),
+    dayStartHour,
+    dayEndHour
+  );
 }
 
 export function getAgeFallbackModel(
   birthDate: Date,
   now: Date = new Date()
 ): SleepPredictionModel | null {
-  const ageGroup = getSleepAgeGroupForBaby(birthDate, now);
-  if (!ageGroup) return null;
-
-  const progression = WAKE_WINDOW_PROGRESSIONS[ageGroup.label];
+  const progression = getStarterWakeWindows(birthDate, now);
   if (!progression) return null;
 
   const startRelativeWakeWindows: Record<string, number> = {};

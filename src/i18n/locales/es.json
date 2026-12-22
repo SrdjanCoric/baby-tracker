@@ -55,6 +55,14 @@
     "keepTiming": "Seguir contando",
     "discard": "Descartar"
   },
+  "longTimer": {
+    "sleep": "Este sueño dura {{duration}}. ¿Cuándo terminó?",
+    "feeding": "Esta toma dura {{duration}}. ¿Cuándo terminó?",
+    "pumping": "Esta sesión de extracción dura {{duration}}. ¿Cuándo terminó?",
+    "tummyTime": "Este tiempo boca abajo dura {{duration}}. ¿Cuándo terminó?",
+    "chooseEnd": "Elegir la hora de finalización",
+    "correct": "Es correcto, guardar"
+  },
   "timerConflict": {
     "title": "Conflicto de temporizador resuelto",
     "body": "El temporizador de {{name}} se conectó primero. El tuyo se detuvo y se guardó en la cronología."
@@ -136,6 +144,7 @@
     "napTimeAgo": "Hora de siesta hace {{time}}",
     "bedtimeAgo": "Hora de dormir hace {{time}}",
     "driftBedtimeTitle": "La hora de dormir parece más temprana",
+    "driftBedtimeLaterTitle": "La hora de dormir parece más tardía",
     "driftBedtimeBody": "En los últimos 5 días, la hora de dormir ha sido alrededor de las {{time}}",
     "driftBedtimeUpdate": "Actualizar a {{time}}",
     "driftBedtimeKeep": "Mantener {{time}}",
@@ -595,6 +604,7 @@
     "charts": "Gráficos de crecimiento",
     "viewCharts": "Ver gráficos",
     "whoPercentiles": "Percentiles de crecimiento OMS",
+    "percentilesUpTo24Months": "Los percentiles y gráficos se muestran desde el nacimiento hasta los 24 meses. Las mediciones posteriores aparecen abajo sin percentil.",
     "monthsOld": "meses de edad",
     "months": "meses",
     "measurementHistory": "Historial de mediciones",
@@ -714,8 +724,8 @@
     "tapToChange": "Toca una cantidad para cambiarla",
     "reset": "Restablecer valores predeterminados",
     "deviceHint": "Las cantidades en ml y oz se guardan por separado y solo en este teléfono.",
-    "invalidMl": "Ingresa un número entero entre 1 y 500 ml.",
-    "invalidOz": "Ingresa entre 0,5 y 16 oz en incrementos de 0,5.",
+    "invalidMl": "Ingresa un número entero entre 1 y {{max}} ml.",
+    "invalidOz": "Ingresa entre 0,5 y {{max}} oz en incrementos de 0,5.",
     "duplicate": "Esta cantidad ya está en la lista."
   },
   "settings": {
@@ -1799,7 +1809,7 @@
     "changeTimeRequired": "Se requiere hora de cambio",
     "changeTimeNotInFuture": "La hora de cambio no puede estar en el futuro",
     "volumePositive": "El volumen debe ser positivo",
-    "volumeTooLarge500ml": "El volumen parece demasiado grande (más de 500ml)",
+    "volumeTooLarge1000ml": "El volumen parece demasiado grande (más de 1000ml)",
     "volumeRequired": "Se requiere volumen para entrada manual",
     "sideRequired": "Se requiere lado",
     "invalidSide": "Lado inválido",

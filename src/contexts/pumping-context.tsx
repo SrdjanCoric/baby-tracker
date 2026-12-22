@@ -66,6 +66,9 @@ import {
   stopRemoteTimerLifecycle,
 } from "@/services/timer-lifecycle";
 import { createPumpingTimerAdapter } from "@/services/timer-adapters/pumping-timer-adapter";
+import { useLongTimerStop } from "@/hooks/useLongTimerStop";
+import type { TimerKept } from "@/services/long-timer-questions";
+import { moveFeedingTimerStart } from "@/utils/feeding-side-time";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
 import type {
   ActivityRangeLoadOptions,
@@ -335,11 +338,11 @@ interface PumpingContextValue extends PumpingState {
   stopPumping: (
     volumeMl: number,
     requestedEndTime?: Date
-  ) => Promise<StoredPumpingEntry | null>;
+  ) => Promise<StoredPumpingEntry | null | TimerKept>;
   discardPumping: () => Promise<boolean>;
   stopRemotePumping: (
     requestedEndTime?: Date
-  ) => Promise<StoredPumpingEntry | null>;
+  ) => Promise<StoredPumpingEntry | null | TimerKept>;
   editPumpingStartTime: (startedAt: Date) => Promise<void>;
   changePumpingSide: (side: BreastSide) => void;
   pausePumping: (requestedPauseTime?: Date) => Promise<void>;
@@ -774,19 +777,20 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
     async (
       volumeMl: number,
       requestedEndTime?: Date,
-      discard = false
+      discard = false,
+      askedTimer?: ActivePumpingTimer
     ): Promise<StoredPumpingEntry | null | true> => {
-      if (!selectedBaby || !state.activeTimer) return null;
-      if (discard) {
+      const activeTimer = askedTimer ?? state.activeTimer;
+      if (!selectedBaby || !activeTimer) return null;
+      if (discard && !askedTimer) {
         const lock = getLockForActivity(selectedBaby.id, "pumping");
-        if (!isTimerStarter(lock, state.activeTimer.lockState, user?.id)) return null;
+        if (!isTimerStarter(lock, activeTimer.lockState, user?.id)) return null;
       }
       if (isStoppingRef.current) return null;
       isStoppingRef.current = true;
       stoppingBabyIdRef.current = selectedBaby.id;
       setIsStopping(true);
       stopVersionRef.current++;
-      const activeTimer = state.activeTimer;
       // After a switch to another baby the ref belongs to that baby; this
       // stop ends only the Live Activity it had when it began.
       const stopLiveActivityId = liveActivityIdRef.current;
@@ -951,23 +955,16 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
     [isBabySelected, selectedBaby, state.activeTimer, user?.householdId, user?.id, getLockForActivity]
   );
 
-  const stopPumping = useCallback(
-    async (volumeMl: number, requestedEndTime?: Date): Promise<StoredPumpingEntry | null> => {
-      const result = await completePumpingTimer(volumeMl, requestedEndTime);
-      return result === true ? null : result;
-    },
-    [completePumpingTimer]
-  );
   const discardPumping = useCallback(
     async (): Promise<boolean> =>
       (await completePumpingTimer(0, undefined, true)) === true,
     [completePumpingTimer]
   );
 
-  const stopRemotePumping = useCallback(
-    async (requestedEndTime?: Date): Promise<StoredPumpingEntry | null> => {
+  const completeRemoteTimer = useCallback(
+    async (requestedEndTime?: Date, askedLock?: ServerActiveTimerLock): Promise<StoredPumpingEntry | null> => {
       if (!selectedBaby || !user?.id || !user.householdId) return null;
-      const lock = getLockForActivity(selectedBaby.id, "pumping");
+      const lock = askedLock ?? getLockForActivity(selectedBaby.id, "pumping");
       if (!lock || lock.startedBy === user.id || isStoppingRef.current) return null;
       isStoppingRef.current = true;
       stoppingBabyIdRef.current = selectedBaby.id;
@@ -1002,6 +999,28 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [isBabySelected, getLockForActivity, refreshLocks, selectedBaby, user?.householdId, user?.id]
+  );
+
+  const completePumpingWithVolume = useCallback(
+    (requestedEndTime: Date | undefined, discard: boolean, askedTimer: ActivePumpingTimer | undefined, volumeMl: number = 0) =>
+      completePumpingTimer(volumeMl, requestedEndTime, discard, askedTimer),
+    [completePumpingTimer]
+  );
+  const { stop: stopPumpingTimer, stopRemote: stopRemotePumping } = useLongTimerStop({
+    activityType: "pumping",
+    babyId: selectedBaby?.id,
+    userId: user?.id,
+    timer: selectedBabyActiveTimer,
+    records: state.pumpings,
+    getLockForActivity,
+    refreshLocks,
+    complete: completePumpingWithVolume,
+    completeRemote: completeRemoteTimer,
+  });
+  const stopPumping = useCallback(
+    (volumeMl: number, requestedEndTime?: Date) =>
+      stopPumpingTimer(requestedEndTime, volumeMl),
+    [stopPumpingTimer]
   );
 
   const changePumpingSide = useCallback(
@@ -1079,42 +1098,8 @@ export function PumpingProvider({ children }: { children: React.ReactNode }) {
           dispatch({ type: "RESTORE_TIMER", payload: restoredTimer });
         },
       });
-      const movedPastCurrentSide =
-        startedAt.getTime() >= activeTimer.currentSideStartedAt.getTime();
-      const currentSideStartedAt = movedPastCurrentSide
-        ? startedAt
-        : activeTimer.currentSideStartedAt.getTime() ===
-            activeTimer.startTime.getTime()
-          ? startedAt
-          : activeTimer.currentSideStartedAt;
-      let leftAccumulatedSeconds = movedPastCurrentSide
-        ? 0
-        : activeTimer.leftAccumulatedSeconds;
-      let rightAccumulatedSeconds = movedPastCurrentSide
-        ? 0
-        : activeTimer.rightAccumulatedSeconds;
-      if (
-        !movedPastCurrentSide &&
-        activeTimer.currentSideStartedAt.getTime() !==
-          activeTimer.startTime.getTime()
-      ) {
-        // The shifted span belongs to the side used before the latest switch.
-        const shiftedSeconds = Math.floor(
-          (startedAt.getTime() - activeTimer.startTime.getTime()) / 1000
-        );
-        if (activeTimer.side === "right" || activeTimer.side === "both") {
-          leftAccumulatedSeconds = Math.max(
-            0,
-            leftAccumulatedSeconds - shiftedSeconds
-          );
-        }
-        if (activeTimer.side === "left" || activeTimer.side === "both") {
-          rightAccumulatedSeconds = Math.max(
-            0,
-            rightAccumulatedSeconds - shiftedSeconds
-          );
-        }
-      }
+      const { leftAccumulatedSeconds, rightAccumulatedSeconds, currentSideStartedAt } =
+        moveFeedingTimerStart(activeTimer, activeTimer.startTime, startedAt);
       const sideSeconds = {
         leftAccumulatedSeconds,
         rightAccumulatedSeconds,

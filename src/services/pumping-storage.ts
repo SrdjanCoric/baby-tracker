@@ -45,14 +45,15 @@ export interface CreatePumpingInput {
 }
 
 export interface UpdatePumpingInput {
+  // For clearable fields, null empties the stored value and undefined keeps it.
   startedAt?: Date;
   endedAt?: Date;
   durationSeconds?: number;
   /** `null` marks the side not tracked. */
   leftDurationSeconds?: number | null;
   rightDurationSeconds?: number | null;
-  volumeMl?: number;
-  notes?: string;
+  volumeMl?: number | null;
+  notes?: string | null;
   side?: BreastSide;
 }
 
@@ -200,8 +201,8 @@ export const PumpingStorageService = {
         ...(input.rightDurationSeconds !== undefined && {
           rightDurationSeconds: input.rightDurationSeconds ?? undefined,
         }),
-        ...(input.volumeMl !== undefined && { volumeMl: input.volumeMl }),
-        ...(input.notes !== undefined && { notes: input.notes }),
+        ...(input.volumeMl !== undefined && { volumeMl: input.volumeMl ?? undefined }),
+        ...(input.notes !== undefined && { notes: input.notes ?? undefined }),
         ...(input.side !== undefined && { side: input.side }),
         updatedAt: new Date().toISOString(),
       };

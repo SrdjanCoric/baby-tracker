@@ -3,6 +3,7 @@
  * Functions for generating CSV content from tracking data
  */
 
+import { visibleStoolColor } from "./stool-color";
 import type { StoredFeedingEntry } from "@/services/feeding-storage";
 import type { StoredSleepEntry } from "@/services/sleep-storage";
 import type { StoredDiaperEntry } from "@/services/diaper-storage";
@@ -193,7 +194,7 @@ export function formatDiapersAsCSV(
       formatCSVDate(diaper.changedAt),
       formatCSVTime(diaper.changedAt),
       diaper.type,
-      diaper.stoolColor || "",
+      visibleStoolColor(diaper) ?? "",
       ...(includeNotes ? [diaper.notes || ""] : []),
       diaper.loggedBy || "",
     ];

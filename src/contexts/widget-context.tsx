@@ -32,9 +32,12 @@ import {
 import { registerPushToStart } from "@/services/live-activity-service";
 import type { BreastSide, DiaperType, SleepType } from "@/constants/activities";
 import type { TimerActivityType } from "@/services/active-timer-service";
+import { isStoppedLongTimer } from "@/services/long-timer-questions";
 import { deriveSleepPredictionPresentation } from "@/utils/sleep-prediction-presentation";
+import { calculateTodaysSleepMinutes } from "@/utils/todays-sleep";
 import { useTimeRefresh } from "@/hooks/useTimeRefresh";
 import { calculateRunningTimerSeconds, excludesResumedPauses } from "@/utils/timer-duration";
+import { useSavedSleepPrediction } from "@/hooks/useSavedSleepPrediction";
 
 interface WidgetContextValue {
   refreshWidgetData: () => Promise<void>;
@@ -85,6 +88,7 @@ export function WidgetProvider({ children }: { children: React.ReactNode }) {
     pendingMorningConfirmations,
     sleepPredictionModel,
     isComputingModel,
+    isLoading: isSleepLoading,
     qualifyingDayCount,
     predictionBannerDismissed,
     selectedNapCount,
@@ -159,6 +163,17 @@ export function WidgetProvider({ children }: { children: React.ReactNode }) {
     setPredictionRefreshEnabled(sleepPredictionPresentation.needsClockRefresh);
   }, [sleepPredictionPresentation.needsClockRefresh]);
 
+  useSavedSleepPrediction({
+    presentation: sleepPredictionPresentation,
+    userId: user?.householdId ? user.id : null,
+    babyId: selectedBaby?.id ?? null,
+    sleeps,
+    isReady: !isSleepLoading
+      && selectedNapCountLoaded
+      && sleepBabyBinding.status === "ready"
+      && sleepBabyBinding.babyId === selectedBaby?.id,
+  });
+
   const lastUpdateRef = useRef<string>("");
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -172,10 +187,13 @@ export function WidgetProvider({ children }: { children: React.ReactNode }) {
       f => new Date(f.startedAt) >= startOfDay
     );
 
-    const todaySleeps = sleeps.filter(s => new Date(s.startedAt) >= startOfDay);
-    const todaySleepMinutes = todaySleeps.reduce((acc, s) => {
-      return acc + Math.floor((s.durationSeconds || 0) / 60);
-    }, 0);
+    const todaySleepMinutes = calculateTodaysSleepMinutes({
+      sleeps,
+      timer: sleepTimer,
+      babyId: selectedBaby.id,
+      wakeWindowConfig,
+      now: new Date(),
+    });
     const lastSleep = [...sleeps]
       .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())[0];
 
@@ -221,7 +239,9 @@ export function WidgetProvider({ children }: { children: React.ReactNode }) {
           todayMinutes: todaySleepMinutes,
           goalMinutes: sleepGoal,
           lastDurationMinutes: lastSleep ? Math.floor((lastSleep.durationSeconds || 0) / 60) : null,
-          isActive: sleepTimer?.isRunning || false,
+          isActive: Boolean(
+            sleepTimer?.isRunning && !isStoppedLongTimer(sleepTimer.timerInstanceId)
+          ),
           sleepType: (lastSleep?.type as SleepType) || null,
           wakeWindowMinutes: currentSlot?.durationMinutes ?? null,
           wakeWindowSlotLabel: currentSlot?.label ?? null,
@@ -347,7 +367,11 @@ export function WidgetProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    const activeTimer = activeTimers.length > 0 ? activeTimers[0] : null;
+    // A stop waiting for the parent's answer is not a running timer.
+    const runningTimers = activeTimers.filter(
+      timer => !isStoppedLongTimer(timer.timerInstanceId)
+    );
+    const activeTimer = runningTimers.length > 0 ? runningTimers[0] : null;
 
     const localAsOf = new Date().toISOString();
 
@@ -358,7 +382,7 @@ export function WidgetProvider({ children }: { children: React.ReactNode }) {
       sleepPrediction: sleepPredictionPresentation.widgetState,
       activities,
       activeTimer,
-      activeTimers,
+      activeTimers: runningTimers,
       localAsOf,
       updatedAt: localAsOf,
     };
@@ -370,6 +394,7 @@ export function WidgetProvider({ children }: { children: React.ReactNode }) {
     sleeps,
     sleepTimer,
     sleepGoal,
+    wakeWindowConfig,
     getCurrentNapSlot,
     getCompletedNapsSinceNightSleep,
     pendingMorningConfirmations,

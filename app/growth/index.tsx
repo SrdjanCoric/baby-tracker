@@ -11,6 +11,7 @@ import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { te } from "@/utils/translate-errors";
 import { validateGrowthMeasurement } from "@/validators/growth";
 import { formatTime as formatTimeUtil } from "@/utils/time";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { lbsToKg, inchesToCm } from "@/utils/growth";
 import { isUnderTwoYears } from "@/utils/growth-helpers";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
@@ -84,20 +85,22 @@ export default function GrowthScreen() {
     []
   );
 
-  const parseDecimal = (value: string): number | undefined => {
-    if (!value) return undefined;
-    const normalized = value.replace(",", ".");
-    const parsed = parseFloat(normalized);
-    return isNaN(parsed) ? undefined : parsed;
-  };
-
   const handleSave = useCallback(async () => {
     if (isSavingRef.current) return;
     if (!selectedBaby) return;
 
-    const weightInput = parseDecimal(weightValue);
-    const heightInput = parseDecimal(heightValue);
-    const headInput = parseDecimal(headCircumferenceValue);
+    // Scales show grams, so three decimals are normal here.
+    const weightInput = parseDecimalInput(weightValue, { threeDecimals: "accept" });
+    const heightInput = parseDecimalInput(heightValue, { threeDecimals: "accept" });
+    const headInput = parseDecimalInput(headCircumferenceValue, { threeDecimals: "accept" });
+    if (weightInput === null || heightInput === null || headInput === null) {
+      setErrors({
+        ...(weightInput === null && { weightKg: "validation.invalidAmount" }),
+        ...(heightInput === null && { heightCm: "validation.invalidAmount" }),
+        ...(headInput === null && { headCircumferenceCm: "validation.invalidAmount" }),
+      });
+      return;
+    }
 
     const weightKg = weightInput !== undefined
       ? (weightUnit === "lbs" ? lbsToKg(weightInput) : weightInput)

@@ -14,6 +14,7 @@ import { COMMON_MEDICATION_KEYS, COMMON_VACCINE_KEYS, SYMPTOM_OPTIONS, MEASUREME
 import { CDC_VACCINE_SCHEDULE, getNextDoseNumber } from "@/constants/vaccine-schedule";
 import { ACTIVITY, TEXT, SURFACE } from "@/constants/colors";
 import { getFeverStatus, getFeverColor, QUICK_TEMPS_CELSIUS, DEFAULT_TEMP_CELSIUS, TEMP_RANGE_CELSIUS, celsiusToFahrenheit } from "@/utils/temperature";
+import { parseDosageInput } from "@/utils/decimal-input";
 import { getHealthDisplayName } from "@/utils/health-display";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { exitModal } from "@/navigation";
@@ -62,6 +63,13 @@ export default function HealthScreen() {
       .sort((a, b) => new Date(b.loggedAt).getTime() - new Date(a.loggedAt).getTime())[0] ?? null;
   }, [healthEntries]);
 
+  const lastDosage = useMemo(() => {
+    if (!lastMedication?.dosageAmount) return "";
+    const amount = lastMedication.dosageAmount;
+    const unitLabels = { ml: t("health.unitMl"), mg: t("health.unitMg"), drops: t("health.unitDrops", { count: amount }), tsp: t("health.unitTsp") } as const;
+    return `${amount} ${unitLabels[lastMedication.dosageUnit || "ml"]}`;
+  }, [lastMedication, t]);
+
   const handleTypeSelect = useCallback((type: HealthType) => {
     setSelectedType(type);
     setMedicationName("");
@@ -105,6 +113,10 @@ export default function HealthScreen() {
     if (selectedType === "medication") {
       const finalMedicationName = medicationName === "custom" ? customMedicationName : medicationName;
       if (!finalMedicationName) return;
+      if (customDosage.trim() && !dosageAmount) {
+        Alert.alert(t("health.dosage"), t("validation.invalidAmount"));
+        return;
+      }
       base.medicationName = finalMedicationName;
       if (dosageAmount) {
         base.dosageAmount = dosageAmount;
@@ -152,7 +164,7 @@ export default function HealthScreen() {
       isSavingRef.current = false;
       setIsSaving(false);
     }
-  }, [selectedBaby, selectedType, medicationName, customMedicationName, dosageAmount, dosageUnit, temperatureCelsius, measurementMethod, vaccineName, customVaccineName, doseNumber, selectedSymptoms, notes, addHealth, onboardingActivity, router, getCompletedVaccinations, t]);
+  }, [selectedBaby, selectedType, medicationName, customMedicationName, dosageAmount, customDosage, dosageUnit, temperatureCelsius, measurementMethod, vaccineName, customVaccineName, doseNumber, selectedSymptoms, notes, addHealth, onboardingActivity, router, getCompletedVaccinations, t]);
 
   const canSave = selectedType !== null && !isSaving && (
     (selectedType === "medication" && (medicationName === "custom" ? customMedicationName : medicationName)) ||
@@ -345,13 +357,17 @@ export default function HealthScreen() {
                   onPress={() => {
                     setMedicationName(lastMedication.medicationName || "");
                     setDosageAmount(lastMedication.dosageAmount || null);
+                    setCustomDosage(lastMedication.dosageAmount ? lastMedication.dosageAmount.toString() : "");
                     setDosageUnit(lastMedication.dosageUnit || "ml");
                   }}
                   className="py-3 px-4 border border-dashed mb-4 rounded-button-lg"
                   style={{ borderColor: accentColor }}
                 >
                   <Text className="text-sm text-center" style={{ color: accentColor }}>
-                    {t("health.sameAsLast")}: {getHealthDisplayName(lastMedication.medicationName || "", "medication", t)}
+                    {t("health.sameAsLast", {
+                      name: getHealthDisplayName(lastMedication.medicationName || "", "medication", t),
+                      dosage: lastDosage,
+                    }).trim()}
                   </Text>
                 </Pressable>
               )}
@@ -436,12 +452,7 @@ export default function HealthScreen() {
                 value={customDosage}
                 onChangeText={(text) => {
                   setCustomDosage(text);
-                  const val = parseFloat(text);
-                  if (!isNaN(val) && val > 0) {
-                    setDosageAmount(val);
-                  } else {
-                    setDosageAmount(null);
-                  }
+                  setDosageAmount(parseDosageInput(text, dosageUnit) || null);
                 }}
                 placeholder={t("health.customDosage")}
                 keyboardType="decimal-pad"

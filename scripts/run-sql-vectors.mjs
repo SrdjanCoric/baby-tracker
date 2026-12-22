@@ -184,10 +184,32 @@ function runBabyActivitySnapshotTests() {
   }
 }
 
+function runSnapshotTodaysSleepTests() {
+  const file = join(ROOT, "scripts/sql/snapshot-todays-sleep-tests.sql");
+  try {
+    const out = psql(["-f", file]);
+    return { ok: true, out };
+  } catch (err) {
+    return { ok: false, out: (err.stdout || "") + (err.stderr || "") };
+  }
+}
+
 function runBabyActivitySnapshotCostTests() {
   const file = join(ROOT, "scripts/sql/baby-activity-snapshot-cost-tests.sql");
   try {
     const out = psql(["-f", file]);
+    return { ok: true, out };
+  } catch (err) {
+    return { ok: false, out: (err.stdout || "") + (err.stderr || "") };
+  }
+}
+
+function runSnapshotTimezoneLookupTests() {
+  const file = join(ROOT, "scripts/sql/snapshot-timezone-lookup-tests.sql");
+  // The tests read migration text, which psql can only find through an explicit folder.
+  const migrationsDir = join(ROOT, "supabase/migrations");
+  try {
+    const out = psql(["-v", `migrations_dir=${migrationsDir}`, "-f", file]);
     return { ok: true, out };
   } catch (err) {
     return { ok: false, out: (err.stdout || "") + (err.stderr || "") };
@@ -685,6 +707,14 @@ for (const [file, description] of [
     "pumping-side-seconds-tests.sql",
     "pumping side seconds: columns and server-side pause banking",
   ],
+  [
+    "feeding-reminder-tests.sql",
+    "feeding reminders: one per feed, overlapping runs, settings changes and starting values",
+  ],
+  [
+    "sleep-prediction-reminder-tests.sql",
+    "nap and bedtime reminders: saved predictions, older apps, repeats and access",
+  ],
 ]) {
   console.log("");
   try {
@@ -735,6 +765,18 @@ if (babyActivitySnapshot.ok) {
 }
 
 console.log("");
+const snapshotTodaysSleep = runSnapshotTodaysSleepTests();
+if (snapshotTodaysSleep.ok) {
+  console.log(
+    `${GREEN}✓${RESET} baby activity snapshot: today's sleep follows the Home card`
+  );
+} else {
+  console.log(`${RED}✗ snapshot today's sleep tests failed${RESET}`);
+  process.stdout.write(snapshotTodaysSleep.out);
+  hardFail = true;
+}
+
+console.log("");
 const snapshotCost = runBabyActivitySnapshotCostTests();
 if (snapshotCost.ok) {
   console.log(
@@ -744,6 +786,19 @@ if (snapshotCost.ok) {
 } else {
   console.log(`${RED}✗ baby activity snapshot cost tests failed${RESET}`);
   process.stdout.write(snapshotCost.out);
+  hardFail = true;
+}
+
+console.log("");
+const snapshotTimezoneLookup = runSnapshotTimezoneLookupTests();
+if (snapshotTimezoneLookup.ok) {
+  console.log(
+    `${GREEN}✓${RESET} snapshot time zone lookup: accepted names, access rules, 077 equivalence and rerun`
+  );
+  process.stdout.write(snapshotTimezoneLookup.out);
+} else {
+  console.log(`${RED}✗ snapshot time zone lookup tests failed${RESET}`);
+  process.stdout.write(snapshotTimezoneLookup.out);
   hardFail = true;
 }
 

@@ -731,7 +731,11 @@ const SleepPredictionCardInner = ({
     const currentTimeStr = formatHour(driftDetection.currentHour);
 
     const title = isBedtime
-      ? t("dashboard.driftBedtimeTitle")
+      ? t(
+          driftDetection.suggestedHour > driftDetection.currentHour
+            ? "dashboard.driftBedtimeLaterTitle"
+            : "dashboard.driftBedtimeTitle"
+        )
       : t("dashboard.driftMorningTitle");
     const body = isBedtime
       ? t("dashboard.driftBedtimeBody", { time: suggestedTimeStr })

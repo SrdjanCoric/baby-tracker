@@ -7,16 +7,18 @@
 - [x] [Decided] Crossing midnight alone does not split a sleep. 02:00 Tuesday belongs to Monday's sleep day. — test: src/utils/sleep-patterns.test.ts
 - [ ] [Decided] Feeds, diapers, pumping and tummy time use the calendar day (midnight to midnight), counted on the day they start. — weak: src/utils/statistics-local-dates.test.ts
 - [ ] [Decided] Every screen uses these same day rules: Home, Statistics, Timeline, widget and PDF.
-- [ ] [Bug] Today the widget counts sleep from midnight, and the PDF counts sleep by start date.
+- [ ] [Bug] Today the PDF counts sleep by start date.
 
 ## Sleep totals
 
 - [ ] [Decided] Overlapping sleeps count once, everywhere. — weak: src/utils/sleep-patterns.test.ts
-- [ ] [Bug] Today the Week view counts them twice. Home, widget and PDF don't merge them either.
+- [ ] [Bug] Today the Week view counts them twice. The PDF doesn't merge them either.
 - [ ] [Decided] The saved nap or night label wins everywhere.
 - [ ] [Bug] Today the Summary, Day and Week colors and the Timeline summary counts recalculate the label from the clock and ignore the saved one.
 - [x] [Today] A running sleep counts as ending now (or at its pause) in Statistics Day, Week and Timeline. The Summary leaves it out. — test: src/components/stats/sleep/SleepStatsContainer.component.test.tsx
-- [ ] [Decided] "Today's sleep" is the same number on every screen.
+- [x] [Decided] "Today's sleep" is the same number on the Home card, in the widget, and in the Statistics Day view. A sleep running on this phone counts up to now, or to its pause. — test: src/__tests__/todays-sleep-screens.integration.test.tsx, src/utils/todays-sleep.test.ts, scripts/sql/snapshot-todays-sleep-tests.sql (widget refreshing itself from the server)
+- [ ] [Today] A sleep timer running on another caregiver's phone is not in today's total until it is stopped.
+- [x] [Decided] "Awake for" on Home counts from the end of the night, even when a shorter sleep was saved inside it. — test: src/utils/sleep-intervals.test.ts
 
 ## Sleep Summary (7, 14 or 30 days)
 
@@ -40,6 +42,7 @@
 ## Diapers
 
 - [ ] [Today] Statistics show wet, dirty, mixed and dry separately. — weak: src/utils/statistics.test.ts
+- [x] [Decided] A stool color is shown and counted only for dirty and mixed diapers. A color still stored on a wet or dry one is ignored in the Timeline, Statistics, PDF and CSV. — test: app/(tabs)/timeline.component.test.tsx; src/utils/report-aggregator.test.ts; src/utils/csv-generator.test.ts
 - [ ] [Decided] Where a screen has a "mixed" slot, mixed stays mixed. Where it shows only wet or dirty, mixed counts toward both.
 - [ ] [Today] The Home badge shows wet count, which includes mixed.
 - [ ] [Today] 7-day average = total ÷ 7.
@@ -55,6 +58,8 @@
 ## Growth and health
 
 - [x] [Today] Growth shows the latest value per measurement, its WHO percentile, and the change since a measurement 5 to 10 days earlier. — test: src/components/stats/growth/GrowthStatsView.component.test.tsx
+- [x] [Decided] Growth percentiles come from WHO's tables: by completed day for the first 13 weeks, then by month. — test: src/data/growth/who-growth-standards.test.ts
+- [x] [Decided] Growth percentiles and charts stop after 24 months (day 730 of life), on every screen and in the PDF. Later measurements stay visible without a percentile. — test: app/growth/charts.component.test.tsx; src/components/stats/growth/GrowthStatsView.percentiles.component.test.tsx; src/utils/pdf-templates/growth-section.test.ts
 - [ ] [Today] Health shows latest temperature, medications since midnight, vaccine progress, symptoms over 30 days, and the 5 latest entries. — weak: src/components/stats/health/HealthStatsView.component.test.tsx
 
 ## Timeline

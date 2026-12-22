@@ -1,3 +1,4 @@
+import { applyEntryEdit } from "@/utils/entry-edit";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { withTableReconciliation } from "./sync/crdt-sync";
 import { withStorageLock } from "./activity-storage-lock";
@@ -53,6 +54,7 @@ export function activityCollectionKey(
 const IMPORTED_COLUMN_NAMES: Partial<
   Record<TimelineActivityTable, Record<string, string>>
 > = {
+  feedings: { amount: "solid_amount" },
   growth_measurements: { headCircumferenceCm: "head_cm" },
   pumping_sessions: { volumeMl: "amount_ml" },
 };
@@ -1007,7 +1009,7 @@ export async function createFeedingInDatabase(
               amount_ml: input.amountMl,
               content_type: input.contentType,
               food_type: input.foodType,
-              amount: input.amount,
+              solid_amount: input.amount,
               reaction: input.reaction,
               notes: input.notes,
               logged_by: userId,
@@ -1039,7 +1041,7 @@ export async function updateFeedingInDatabase(
   if (input.amountMl !== undefined) updateData.amount_ml = input.amountMl;
   if (input.contentType !== undefined) updateData.content_type = input.contentType;
   if (input.foodType !== undefined) updateData.food_type = input.foodType;
-  if (input.amount !== undefined) updateData.amount = input.amount;
+  if (input.amount !== undefined) updateData.solid_amount = input.amount;
   if (input.reaction !== undefined) updateData.reaction = input.reaction;
   if (input.notes !== undefined) updateData.notes = input.notes;
   if (input.side !== undefined) updateData.side = input.side;
@@ -1051,8 +1053,7 @@ export async function updateFeedingInDatabase(
     (feedings) => feedings.map((f) => {
         if (f.id === feedingId) {
           updatedFeeding = {
-            ...f,
-            ...input,
+            ...applyEntryEdit(f, input),
             startedAt: input.startedAt?.toISOString() ?? f.startedAt,
             endedAt: input.endedAt?.toISOString() ?? f.endedAt,
             updatedAt: now,
@@ -1107,7 +1108,7 @@ function transformFeedingFromDb(data: Record<string, unknown>): StoredFeedingEnt
     amountMl: data.amount_ml as number | undefined,
     contentType: data.content_type as StoredFeedingEntry["contentType"],
     foodType: data.food_type as string | undefined,
-    amount: data.amount as StoredFeedingEntry["amount"],
+    amount: data.solid_amount as StoredFeedingEntry["amount"],
     reaction: data.reaction as StoredFeedingEntry["reaction"],
     notes: data.notes as string | undefined,
     loggedBy: data.logged_by as string | undefined,
@@ -1197,8 +1198,7 @@ export async function updateDiaperInDatabase(
     (diapers) => diapers.map((d) => {
         if (d.id === diaperId) {
           updatedDiaper = {
-            ...d,
-            ...input,
+            ...applyEntryEdit(d, input),
             changedAt: input.changedAt?.toISOString() ?? d.changedAt,
             updatedAt: now,
           };
@@ -1361,8 +1361,10 @@ export async function updateSleepInDatabase(
     (sessions) => sessions.map((s) => {
         if (s.id === sleepId) {
           updatedSleep = {
-            ...s,
-            ...input,
+            ...applyEntryEdit(s, input),
+            // For these, null is a value of its own: an answer that was reset.
+            ...(input.morningClassification === null && { morningClassification: null }),
+            ...(input.morningClassificationVersion === null && { morningClassificationVersion: null }),
             startedAt: input.startedAt?.toISOString() ?? s.startedAt,
             endedAt: input.endedAt?.toISOString() ?? s.endedAt,
             updatedAt: now,
@@ -1539,14 +1541,9 @@ export async function updatePumpingInDatabase(
     (sessions) => sessions.map((p) => {
         if (p.id === pumpingId) {
           updatedPumping = {
-            ...p,
-            ...input,
+            ...applyEntryEdit(p, input),
             startedAt: input.startedAt?.toISOString() ?? p.startedAt,
             endedAt: input.endedAt?.toISOString() ?? p.endedAt,
-            leftDurationSeconds:
-              input.leftDurationSeconds === undefined ? p.leftDurationSeconds : input.leftDurationSeconds ?? undefined,
-            rightDurationSeconds:
-              input.rightDurationSeconds === undefined ? p.rightDurationSeconds : input.rightDurationSeconds ?? undefined,
             updatedAt: now,
           };
           return updatedPumping;
@@ -1688,8 +1685,7 @@ export async function updateGrowthInDatabase(
     (measurements) => measurements.map((g) => {
         if (g.id === growthId) {
           updatedGrowth = {
-            ...g,
-            ...input,
+            ...applyEntryEdit(g, input),
             measuredAt: input.measuredAt?.toISOString() ?? g.measuredAt,
             updatedAt: now,
           };
@@ -1854,8 +1850,7 @@ export async function updateTummyTimeInDatabase(
     (sessions) => sessions.map((t) => {
         if (t.id === tummyTimeId) {
           updatedTummyTime = {
-            ...t,
-            ...input,
+            ...applyEntryEdit(t, input),
             startedAt: input.startedAt?.toISOString() ?? t.startedAt,
             endedAt: input.endedAt?.toISOString() ?? t.endedAt,
             updatedAt: now,
@@ -2258,7 +2253,7 @@ async function syncFeedingsForBaby(oldBabyId: string, newBabyId: string, userId:
       amount_ml: feeding.amountMl,
       content_type: feeding.contentType,
       food_type: feeding.foodType,
-      amount: feeding.amount,
+      solid_amount: feeding.amount,
       reaction: feeding.reaction,
       notes: feeding.notes,
       logged_by: userId,

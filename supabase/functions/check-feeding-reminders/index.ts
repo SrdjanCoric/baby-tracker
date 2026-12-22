@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getFcmAccessToken, sendFcmNotification, isFcmTokenInvalid } from "../_shared/fcm.ts";
 import { feedingReminderText, loadTokenLanguages, reminderLanguage } from "../_shared/reminder-text.ts";
 
@@ -109,6 +109,37 @@ async function sendApnsAlert(
   return { success: response.status === 200, status: response.status };
 }
 
+// Records the feed as notified before sending, so overlapping runs cannot both send it: only one
+// update can match. last_fed_at goes back exactly as read, because Date would drop its microseconds.
+async function claimReminder(supabase: SupabaseClient, reminder: ReminderRow): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("feeding_reminder_preferences")
+    .update({
+      last_notified_fed_at: reminder.last_fed_at,
+      last_notified_at: new Date().toISOString(),
+    })
+    .eq("user_id", reminder.user_id)
+    .eq("baby_id", reminder.baby_id)
+    .eq("enabled", true)
+    .or(`last_notified_fed_at.is.null,last_notified_fed_at.lt."${reminder.last_fed_at}"`)
+    .select("user_id");
+
+  if (error) throw new Error(`Failed to claim reminder: ${error.message}`);
+  return data.length > 0;
+}
+
+// Nothing was delivered, so let the next run try this feed again.
+async function releaseReminder(supabase: SupabaseClient, reminder: ReminderRow): Promise<void> {
+  const { error } = await supabase
+    .from("feeding_reminder_preferences")
+    .update({ last_notified_fed_at: null, last_notified_at: null })
+    .eq("user_id", reminder.user_id)
+    .eq("baby_id", reminder.baby_id)
+    .eq("last_notified_fed_at", reminder.last_fed_at);
+
+  if (error) console.error("Failed to release reminder:", error);
+}
+
 serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -196,49 +227,64 @@ serve(async (req) => {
     const tokensToRemove: string[] = [];
     let sentCount = 0;
 
-    const notifiedPairs = new Set<string>();
-
+    // One person can have several devices: claim the feed once, then send to all of them.
+    const remindersByPair = new Map<string, ReminderRow[]>();
     for (const reminder of dueReminders as ReminderRow[]) {
-      const { title, body } = feedingReminderText(
-        reminderLanguage(languageByToken.get(reminder.device_token)),
-        reminder.baby_name
-      );
+      if (deviceTypeMap.get(reminder.device_token) === "android" && !fcmCreds) continue;
+      const pairKey = `${reminder.user_id}:${reminder.baby_id}`;
+      remindersByPair.set(pairKey, [...(remindersByPair.get(pairKey) ?? []), reminder]);
+    }
 
-      const platform = deviceTypeMap.get(reminder.device_token);
+    for (const reminders of remindersByPair.values()) {
+      if (!(await claimReminder(supabase, reminders[0]))) continue;
 
-      if (platform === "android") {
-        if (!fcmCreds) continue;
-        const result = await sendFcmNotification({
-          accessToken: fcmCreds.accessToken,
-          projectId: fcmCreds.projectId,
-          deviceToken: reminder.device_token,
-          title,
-          body,
-          data: { type: "feeding_reminder", babyId: reminder.baby_id },
-        });
-        if (result.success) {
-          sentCount++;
-          notifiedPairs.add(`${reminder.user_id}:${reminder.baby_id}`);
-        } else if (isFcmTokenInvalid(result.status, result.errorCode)) {
-          tokensToRemove.push(reminder.device_token);
+      let delivered = false;
+      try {
+        for (const reminder of reminders) {
+          const { title, body } = feedingReminderText(
+            reminderLanguage(languageByToken.get(reminder.device_token)),
+            reminder.baby_name
+          );
+          const data = { type: "feeding_reminder", babyId: reminder.baby_id };
+
+          let success: boolean;
+          let tokenInvalid: boolean;
+          if (fcmCreds && deviceTypeMap.get(reminder.device_token) === "android") {
+            const result = await sendFcmNotification({
+              accessToken: fcmCreds.accessToken,
+              projectId: fcmCreds.projectId,
+              deviceToken: reminder.device_token,
+              title,
+              body,
+              data,
+            });
+            success = result.success;
+            tokenInvalid = isFcmTokenInvalid(result.status, result.errorCode);
+          } else {
+            const result = await sendApnsAlert(
+              reminder.device_token,
+              jwt,
+              apnsTopic,
+              title,
+              body,
+              reminder.is_sandbox,
+              data
+            );
+            success = result.success;
+            tokenInvalid = result.status === 410 || result.status === 400;
+          }
+
+          if (success) {
+            sentCount++;
+            delivered = true;
+          } else if (tokenInvalid) {
+            tokensToRemove.push(reminder.device_token);
+          }
         }
-      } else {
-        const result = await sendApnsAlert(
-          reminder.device_token,
-          jwt,
-          apnsTopic,
-          title,
-          body,
-          reminder.is_sandbox,
-          { type: "feeding_reminder", babyId: reminder.baby_id }
-        );
-        if (result.success) {
-          sentCount++;
-          notifiedPairs.add(`${reminder.user_id}:${reminder.baby_id}`);
-        } else if (result.status === 410 || result.status === 400) {
-          tokensToRemove.push(reminder.device_token);
-        }
+      } catch (sendError) {
+        console.error("Failed to send reminder:", sendError);
       }
+      if (!delivered) await releaseReminder(supabase, reminders[0]);
     }
 
     if (tokensToRemove.length > 0) {
@@ -249,15 +295,6 @@ serve(async (req) => {
           .eq("device_token", badToken);
       }
       console.log(`Cleared ${tokensToRemove.length} invalid device tokens`);
-    }
-
-    for (const pairKey of notifiedPairs) {
-      const [userId, babyId] = pairKey.split(":");
-      await supabase
-        .from("feeding_reminder_preferences")
-        .update({ last_notified_at: new Date().toISOString() })
-        .eq("user_id", userId)
-        .eq("baby_id", babyId);
     }
 
     console.log(`Sent ${sentCount} feeding reminder(s)`);

@@ -17,7 +17,7 @@ describe("feeding quick amounts", () => {
     const chip = (value: string) => ui.getByRole("button", { name: value });
     await waitFor(() => expect(chip("30 ml")).toBeEnabled());
     press("30 ml");
-    for (const value of ["", "0", "501", "1.5", "60"]) {
+    for (const value of ["", "0", "501", "1.5", "1,000", "60"]) {
       fireEvent.changeText(field(), value);
       press("common.save");
       expect(

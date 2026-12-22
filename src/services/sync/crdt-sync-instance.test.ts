@@ -50,6 +50,21 @@ describe("AsyncStorageShadowStore", () => {
     await shadow.delete("feedings:f1");
     expect(await shadow.get("feedings:f1")).toBeNull();
   });
+
+  it("keeps a solid amount this phone recorded with an older app version", async () => {
+    const shadow = new AsyncStorageShadowStore();
+    await shadow.set("feedings:f1", { id: "f1", amount: "some", fieldClocks: { id: "c1", amount: "c1" } });
+    expect(await shadow.get("feedings:f1")).toEqual({
+      id: "f1", solid_amount: "some", fieldClocks: { id: "c1", solid_amount: "c1" },
+    });
+
+    await shadow.set("feedings:f2", {
+      id: "f2", amount: "some", solid_amount: "aLot", fieldClocks: { amount: "c1", solid_amount: "c2" },
+    });
+    expect(await shadow.get("feedings:f2")).toEqual({
+      id: "f2", solid_amount: "aLot", fieldClocks: { solid_amount: "c2" },
+    });
+  });
 });
 
 describe("getCrdtSync singleton", () => {

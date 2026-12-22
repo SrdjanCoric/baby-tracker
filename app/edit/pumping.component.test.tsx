@@ -142,7 +142,7 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect(screen.getByLabelText("feeding.left").props.value).toBe("");
     expect(screen.getByLabelText("feeding.right").props.value).toBe("");
     fireEvent.changeText(screen.getByPlaceholderText("feeding.notesPlaceholder"), "changed");
-    expect(await savedInput(screen)).toEqual({ side: "right", volumeMl: 120, notes: "changed" });
+    expect(await savedInput(screen)).toEqual({ notes: "changed" });
   });
 
   it("requires the amount until a previously untimed session gains a duration", async () => {
@@ -156,7 +156,7 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect(screen.getByText("validation.volumeRequired")).toBeTruthy();
     expect(mockUpdatePumping).not.toHaveBeenCalled();
     fireEvent.changeText(duration, "15");
-    expect(await savedInput(screen)).toMatchObject({ durationSeconds: 900, endedAt: new Date("2026-08-07T08:15:00Z"), volumeMl: undefined });
+    expect(await savedInput(screen)).toMatchObject({ durationSeconds: 900, endedAt: new Date("2026-08-07T08:15:00Z"), volumeMl: null });
   });
 
   it("shows Start, a read-only Duration, minutes per side, Both sides at once, Amount and Notes in order", async () => {
@@ -244,7 +244,6 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     expect(input).toEqual(
       expect.objectContaining({
         side: "right",
-        volumeMl: 120,
         durationSeconds: 1320,
         leftDurationSeconds: 720,
         rightDurationSeconds: 600,
@@ -262,8 +261,6 @@ describe("EditPumpingScreen duration and minutes per side", () => {
 
     expect(input).toEqual({
       side: "right",
-      volumeMl: 120,
-      notes: "morning",
       startedAt: new Date("2026-08-07T08:00:00.000Z"),
       endedAt: new Date("2026-08-07T08:20:00.000Z"),
       durationSeconds: 900,
@@ -483,7 +480,7 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     fireEvent.changeText(screen.getByPlaceholderText("feeding.notesPlaceholder"), "changed");
     const input = await savedInput(screen);
 
-    expect(input).toEqual({ side: "right", volumeMl: 120, notes: "changed" });
+    expect(input).toEqual({ notes: "changed" });
   });
 
   it("puts the whole session on the stored side when it has no side minutes", async () => {
@@ -503,7 +500,16 @@ describe("EditPumpingScreen duration and minutes per side", () => {
     fireEvent.changeText(screen.getByDisplayValue("120"), "150");
     const input = await savedInput(screen);
 
-    expect(input).toEqual({ side: "right", volumeMl: 150, notes: "morning" });
+    expect(input).toEqual({ volumeMl: 150 });
+  });
+
+  it("saves other changes to an imported session above the amount limit", async () => {
+    mockPumpings = [{ ...storySession, volumeMl: 1200 }];
+    const screen = await renderStory();
+
+    fireEvent.changeText(screen.getByPlaceholderText("feeding.notesPlaceholder"), "changed");
+
+    expect(await savedInput(screen)).toEqual({ notes: "changed" });
   });
 
   it("allows a side edit when the stored session has no volume", async () => {

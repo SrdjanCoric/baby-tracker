@@ -1,3 +1,5 @@
+import { useOpenedEntry } from "@/hooks/useOpenedEntry";
+import { editedField } from "@/utils/entry-edit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,6 +25,7 @@ import {
   type SideDurationForm,
 } from "@/utils/side-duration-form";
 import { BreastSideMinutesFields } from "@/components/BreastSideMinutesFields";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { CursorAtEndTextInput } from "@/components/CursorAtEndTextInput";
 import { te } from "@/utils/translate-errors";
 import type { StoredFeedingEntry, UpdateFeedingInput } from "@/services/feeding-storage";
@@ -43,9 +46,7 @@ export default function EditFeedingScreen() {
   const { feedings, updateFeeding, deleteFeeding } = useFeeding();
   const { checkAndConfirmFeeding } = useDuplicateCheck();
 
-  const feeding = useMemo(() => {
-    return feedings.find((f) => f.id === id) ?? null;
-  }, [feedings, id]);
+  const feeding = useOpenedEntry(feedings, id);
 
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [initialDurationSeconds, setInitialDurationSeconds] = useState(0);
@@ -193,7 +194,14 @@ export default function EditFeedingScreen() {
       }
     }
 
-    const parsedAmount = amountMl ? parseInt(amountMl, 10) : undefined;
+    const storedAmountText = feeding.amountMl ? String(feeding.amountMl) : "";
+    const parsedAmount = amountMl === storedAmountText
+      ? feeding.amountMl || undefined
+      : parseDecimalInput(amountMl);
+    if (parsedAmount === null) {
+      setErrors({ amountMl: "validation.invalidAmount" });
+      return;
+    }
     if (timeChanged) {
       const proposedFeeding: StoredFeedingEntry = {
         ...feeding,
@@ -220,17 +228,17 @@ export default function EditFeedingScreen() {
     setIsSaving(true);
     try {
       const input: UpdateFeedingInput = {
-        side,
+        side: sides?.changed ? side : undefined,
         ...(sidesChanged && {
           leftDurationSeconds: sides?.leftSeconds ?? 0,
           rightDurationSeconds: sides?.rightSeconds ?? 0,
         }),
-        amountMl: parsedAmount,
-        contentType,
-        foodType: foodType || undefined,
-        amount,
-        reaction,
-        notes: notes || undefined,
+        amountMl: amountMl === storedAmountText ? undefined : parsedAmount ?? null,
+        contentType: editedField(feeding.contentType, contentType),
+        foodType: editedField(feeding.foodType, foodType),
+        amount: editedField(feeding.amount, amount),
+        reaction: editedField(feeding.reaction, reaction),
+        notes: editedField(feeding.notes, notes),
       };
       if (timeChanged) {
         input.startedAt = startTime;
@@ -246,7 +254,7 @@ export default function EditFeedingScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, feeding, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sidesChanged, sides?.leftSeconds, sides?.rightSeconds, side, amountMl, contentType, foodType, amount, reaction, notes, checkAndConfirmFeeding, feedings, updateFeeding, router]);
+  }, [selectedBaby, feeding, pausedSeconds, startTime, endTime, writesEnd, durationSeconds, timeChanged, sides?.changed, sidesChanged, sides?.leftSeconds, sides?.rightSeconds, side, amountMl, contentType, foodType, amount, reaction, notes, checkAndConfirmFeeding, feedings, updateFeeding, router]);
 
   const handleDelete = useCallback(() => {
     if (!feeding) return;
@@ -349,10 +357,15 @@ export default function EditFeedingScreen() {
           value={amountMl}
           onChangeText={setAmountMl}
           placeholder="0"
-          keyboardType="number-pad"
+          keyboardType="decimal-pad"
           className="h-14 px-4 bg-surface-secondary dark:bg-surface-dark-secondary rounded-button-lg text-lg text-content-primary dark:text-content-dark-primary"
           placeholderTextColor="#999"
         />
+        {errors.amountMl && (
+          <Text className="text-red-500 text-sm mt-2">
+            {te(t, errors.amountMl)}
+          </Text>
+        )}
       </View>
     </View>
   );

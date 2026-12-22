@@ -12,6 +12,7 @@ import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/dat
 import { usePumping } from "@/contexts/pumping-context";
 import { useBaby, useUnits, useAuth, useTimeFormat, useActiveTimers } from "@/contexts";
 import { formatDuration, formatTime } from "@/utils/time";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { formatVolume, mlToOz, ozToMl } from "@/utils/volume";
 import { validatePumpingVolume } from "@/validators/pumping";
 import { te } from "@/utils/translate-errors";
@@ -19,6 +20,7 @@ import { useTimerAlertIntegration } from "@/hooks";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { exitModal } from "@/navigation";
+import { TIMER_KEPT } from "@/services/long-timer-questions";
 import type { BreastSide } from "@/constants/activities";
 import { getOppositeSide } from "@/constants/activities";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
@@ -87,6 +89,7 @@ export default function PumpingScreen() {
   const [volumeMl, setVolumeMl] = useState<number | null>(null);
   const [unit, setUnit] = useState<VolumeUnit>(volumeUnit);
   const [inputValue, setInputValue] = useState("");
+  const [showUnclearVolume, setShowUnclearVolume] = useState(false);
 
   useEffect(() => {
     if (!activeTimer?.isRunning || activeTimer?.isPaused) {
@@ -133,12 +136,16 @@ export default function PumpingScreen() {
 
   const isStoppingRef = useRef(false);
   const handleConfirmStop = useCallback(async () => {
+    if (parseDecimalInput(inputValue) === null) {
+      setShowUnclearVolume(true);
+      return;
+    }
     if (volumeMl === null || validatePumpingVolume(volumeMl) !== null) return;
     if (isStoppingRef.current) return;
     isStoppingRef.current = true;
     try {
       resetAlert();
-      await stopPumping(volumeMl);
+      if ((await stopPumping(volumeMl)) === TIMER_KEPT) return;
       exitModal(router);
     } catch (error) {
       console.error("[PumpingScreen] Failed to stop pumping:", error);
@@ -146,12 +153,13 @@ export default function PumpingScreen() {
     } finally {
       isStoppingRef.current = false;
     }
-  }, [resetAlert, stopPumping, volumeMl, router, t]);
+  }, [resetAlert, stopPumping, volumeMl, inputValue, router, t]);
 
   const handleCancelStop = useCallback(() => {
     setShowVolumeInput(false);
     setVolumeMl(null);
     setInputValue("");
+    setShowUnclearVolume(false);
   }, []);
 
   const handleSideChange = useCallback((side: BreastSide) => {
@@ -202,13 +210,15 @@ export default function PumpingScreen() {
       setVolumeMl(amount);
       setInputValue(amount.toString());
     }
+    setShowUnclearVolume(false);
     Keyboard.dismiss();
   }, [unit]);
 
   const handleInputChange = useCallback((text: string) => {
     setInputValue(text);
-    const value = parseFloat(text);
-    if (!isNaN(value) && value > 0) {
+    setShowUnclearVolume(false);
+    const value = parseDecimalInput(text);
+    if (value) {
       if (unit === "oz") {
         setVolumeMl(ozToMl(value));
       } else {
@@ -222,7 +232,7 @@ export default function PumpingScreen() {
   const handleUnitToggle = useCallback(() => {
     if (volumeMl !== null) {
       if (unit === "oz") {
-        setInputValue(Math.round(volumeMl).toString());
+        setInputValue(volumeMl.toString());
       } else {
         setInputValue(mlToOz(volumeMl).toString());
       }
@@ -271,6 +281,7 @@ export default function PumpingScreen() {
             volumeMl={volumeMl}
             unit={unit}
             inputValue={inputValue}
+            showUnclearVolume={showUnclearVolume}
             onInputChange={handleInputChange}
             onUnitToggle={handleUnitToggle}
             onQuickAmountSelect={handleQuickAmountSelect}
@@ -731,6 +742,7 @@ interface VolumeInputViewProps {
   volumeMl: number | null;
   unit: VolumeUnit;
   inputValue: string;
+  showUnclearVolume: boolean;
   onInputChange: (text: string) => void;
   onUnitToggle: () => void;
   onQuickAmountSelect: (amount: number) => void;
@@ -745,6 +757,7 @@ function VolumeInputView({
   volumeMl,
   unit,
   inputValue,
+  showUnclearVolume,
   onInputChange,
   onUnitToggle,
   onQuickAmountSelect,
@@ -756,8 +769,11 @@ function VolumeInputView({
   const { t } = useTranslation();
   const { selectedBaby } = useBaby();
   const { amounts: quickAmounts } = useQuickAmounts("pumping", unit);
-  const volumeError = volumeMl !== null ? validatePumpingVolume(volumeMl) : null;
-  const canSave = volumeMl !== null && volumeError === null && !isStopping;
+  const volumeError = volumeMl !== null
+    ? validatePumpingVolume(volumeMl)
+    : showUnclearVolume ? "validation.invalidAmount" : null;
+  // Unclear text keeps Save pressable, so pressing it explains what is wrong.
+  const canSave = (volumeMl !== null || parseDecimalInput(inputValue) === null) && volumeError === null && !isStopping;
 
   return (
     <View className="items-center w-full">

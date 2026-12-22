@@ -216,6 +216,25 @@ describe("SyncEngine CRDT push path", () => {
     expect(insert).toHaveBeenCalledTimes(1);
   });
 
+  it("uploads a solid amount queued by an older app version under the server's column name", async () => {
+    const engine = makeEngine();
+    engine.setOnlineForTesting(true);
+    engine.setCrdtSync({
+      stampWrite: async (_table, _id, data) => ({
+        ...Object.fromEntries(Object.keys(data).map((field) => [field, `clock-${field}`])),
+      }),
+      forget: async () => {},
+      getShadow: async () => null,
+      restoreShadow: async () => {},
+    });
+    await engine.enqueueOperation(op("UPDATE", "feedings", "f1", { amount: "some", notes: "n" }));
+    await engine.sync();
+
+    const params = rpc.mock.calls[0][1];
+    expect(params.p_record).toEqual({ id: "f1", solid_amount: "some", notes: "n" });
+    expect(params.p_field_clocks).toEqual({ solid_amount: "clock-amount", notes: "clock-notes" });
+  });
+
   it("uploads an entry with a blank amount when the amount is too large for the server", async () => {
     const engine = makeEngine();
     engine.setOnlineForTesting(true);

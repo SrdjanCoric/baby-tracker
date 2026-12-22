@@ -36,6 +36,22 @@ A confirmation changes both the classification and the visible `nap` or `night` 
 
 Changing the Nap/Night type later is an authoritative correction for an applicable morning sleep. The correction updates its confirmed classification so timeline, statistics, historical grouping, and predictions continue to agree.
 
+## First days
+
+Until a baby has five qualifying days, predictions start from a table of typical waits and nap counts by age (`STARTER_WAKE_WINDOWS`). The numbers are rounded medians from families' own logs, and rest on few babies from 13 months on. The table is only used for predictions: Sleep Settings defaults and morning suggestions keep `WAKE_WINDOW_PROGRESSIONS`. From five qualifying days on, only the baby's own medians count.
+
+A baby who wakes before day start normally gets the shortest of its usual waits before the first nap. A baby on one nap keeps its usual wait.
+
+## Usual bedtime
+
+The model learns the usual bedtime as the median start of the first long evening sleep on recent days. For each day the search starts shortly before the configured day end and stops where the next day's morning window begins, 3 hours 3 minutes before day start. A later sleep belongs to the next day, so a long morning sleep or nap after a broken evening is never taken for a bedtime. A day without a qualifying evening sleep is left out, and fewer than three bedtimes give no usual bedtime.
+
+A bedtime after midnight counts on from 24: 00:15 is 24.25. Bedtimes of 23:45 and 00:15 therefore average to midnight, not to noon.
+
+## Today
+
+"Today" is the phone's local date, both when the model leaves the unfinished day out of the learned nap counts and when a nap count picked by the caregiver expires. A pick lasts until local midnight.
+
 ## Prediction withholding
 
 Any unresolved morning suppresses sleep predictions. Unresolved mornings are also excluded from model training and bedtime or morning drift detection. Other tracking remains available while an answer is pending.
@@ -46,9 +62,21 @@ Answering or correcting a question removes its unresolved state and recomputes t
 
 Morning-boundary suggestions use final wakes from the morning resolver. The detector examines the last seven recorded mornings. A morning qualifies when its final wake is at least 60 minutes before the configured day start and its first subsequent nap begins no more than 15 minutes before the age-based first wake window. A recorded morning without a first nap remains in the seven-morning history but does not qualify.
 
-At least five mornings must qualify. The banner suggests the median qualifying final wake and leaves the boundary unchanged until the caregiver accepts the update. Dismissing the banner keeps the configured boundary.
+At least five mornings must qualify. The banner suggests the median qualifying final wake, as a whole hour, and leaves the boundary unchanged until the caregiver accepts the update. Dismissing the banner keeps the configured boundary.
 
 Morning drift uses only the first wake window and first nap. Later wake windows, the final daytime wake window, and bedtime do not affect the suggestion.
+
+## Bedtime drift
+
+The bedtime banner looks at the last five days and appears when all five bedtimes are at least an hour away from the configured night start. It suggests their median. A usual bedtime after midnight gives no suggestion, because it cannot be a day end.
+
+## Suggested hours
+
+Both banners suggest whole hours, because the saved day start and day end are whole numbers and the server refuses anything else. The usual time is rounded once, and exactly half past goes up. A bedtime from 23:30 on is suggested as 23:00. Nothing is suggested when the day start would not stay before the day end.
+
+A dismissal stores the usual time before rounding. A suggestion stays dismissed when it gives the same whole hour, or when the usual time moved by less than half an hour. That also covers dismissals saved by earlier versions, which hold half hours or minutes.
+
+A phone may still hold a half hour from a suggestion accepted in an earlier version. It keeps using it until the settings load from the server or are saved again; saving sends a whole hour.
 
 ## Shared consumers
 
@@ -70,4 +98,4 @@ Later wake-window calculations and bedtime prediction use the existing model aft
 
 ## Verification
 
-Resolver and model cases live in `src/utils/__tests__/sleepPredictions.test.ts`. Storage and sync coverage verifies versioned metadata and durable confirmation updates. Component tests cover the inline question, answer actions, timer controls, and prediction priority. Migration and SQL tests verify legacy null rows, old-client inserts, partial updates, defaults, constraints, and household RLS.
+Resolver and model cases live in `src/utils/__tests__/sleepPredictions.test.ts`. Usual-bedtime cases live in `src/utils/usual-bedtime.test.ts`, and local-date cases in `src/utils/sleep-local-today.test.ts`. Storage and sync coverage verifies versioned metadata and durable confirmation updates. Component tests cover the inline question, answer actions, timer controls, and prediction priority. Migration and SQL tests verify legacy null rows, old-client inserts, partial updates, defaults, constraints, and household RLS.

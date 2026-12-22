@@ -14,6 +14,7 @@ import { useTimerAlertIntegration } from "@/hooks";
 import { NoBabyScreen } from "@/components/NoBabyScreen";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { exitModal } from "@/navigation";
+import { TIMER_KEPT } from "@/services/long-timer-questions";
 import { MilestoneSuggestionModal } from "@/components";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
@@ -135,7 +136,7 @@ export default function TummyTimeScreen() {
     isStoppingRef.current = true;
     try {
       resetAlert();
-      await stopTummyTime();
+      if ((await stopTummyTime()) === TIMER_KEPT) return;
       exitModal(router);
     } finally {
       isStoppingRef.current = false;

@@ -31,4 +31,19 @@ describe("pumping quick amounts", () => {
     expect(reopened.queryByRole("button", { name: "25 ml" })).toBeNull();
     expect(reopened.queryByTestId("amount-input")).toBeNull();
   });
+
+  it("allows pumping amounts up to 1,000 ml", async () => {
+    const pumping = render(<PumpingSettings />);
+    await waitFor(() => expect(pumping.getByRole("button", { name: "30 ml" })).toBeEnabled());
+    fireEvent.press(pumping.getByRole("button", { name: "30 ml" }));
+    fireEvent.changeText(pumping.getByTestId("amount-input"), "1001");
+    fireEvent.press(pumping.getByRole("button", { name: "common.save" }));
+    expect(pumping.getByText("quickAmounts.invalidMl")).toBeTruthy();
+    fireEvent.changeText(pumping.getByTestId("amount-input"), "600");
+    fireEvent.press(pumping.getByRole("button", { name: "common.save" }));
+    expect(await pumping.findByRole("button", { name: "600 ml" })).toBeTruthy();
+    pumping.unmount();
+    const reopened = render(<PumpingSettings />);
+    expect(await reopened.findByRole("button", { name: "600 ml" })).toBeTruthy();
+  });
 });

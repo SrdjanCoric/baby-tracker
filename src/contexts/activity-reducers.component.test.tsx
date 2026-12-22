@@ -1,5 +1,5 @@
 import { diaperReducer, initialDiaperState } from "@/contexts/diaper-context";
-import { feedingReducer, initialFeedingState } from "@/contexts/feeding-context";
+import { feedingReducer, initialFeedingState, transformFeedingFromRemote } from "@/contexts/feeding-context";
 import { growthReducer, initialGrowthState } from "@/contexts/growth-context";
 import { healthReducer, initialHealthState } from "@/contexts/health-context";
 import { initialMilestonesState, milestonesReducer } from "@/contexts/milestones-context";
@@ -123,6 +123,13 @@ function milestoneResponse(state: "yes" | "not_sure"): StoredMilestoneResponse {
 }
 
 describe("activity acknowledgement reducers", () => {
+  it("reads the solid food amount of a live update from the server's column", () => {
+    const feeding = transformFeedingFromRemote({
+      id: "f1", baby_id: "baby-1", type: "solid", started_at: timestamp, solid_amount: "aLot",
+    });
+    expect(feeding.amount).toBe("aLot");
+  });
+
   it("keeps one diaper with the local create result when Realtime inserts first", () => {
     const afterRemote = diaperReducer(initialDiaperState, {
       type: "REMOTE_INSERT",

@@ -9,6 +9,7 @@ import type { ClockedRecord } from "./crdt";
 import type { SyncableTable } from "./types";
 import { AsyncStorageClockStorage } from "./crdt-storage";
 import { getDeviceId } from "./device-id";
+import { renameLegacyColumns } from "./legacy-columns";
 
 // One AsyncStorage key per record (`@crdt_shadow:<table>:<id>`) so a write touches only
 // its own row rather than rewriting a single monolithic blob — O(1) per sync op.
@@ -31,7 +32,9 @@ export class AsyncStorageShadowStore implements ShadowStore {
       ) {
         return null;
       }
-      return parsed as ClockedRecord;
+      const { fieldClocks, ...fields } = parsed as ClockedRecord;
+      const current = renameLegacyColumns(key.split(":")[0], fields, fieldClocks);
+      return { ...current.record, fieldClocks: current.clocks };
     } catch {
       await AsyncStorage.removeItem(`${SHADOW_KEY_PREFIX}${key}`);
       return null;

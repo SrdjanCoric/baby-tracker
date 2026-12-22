@@ -84,6 +84,36 @@ export function joinContinuedNaps<T extends { startedAt: string; endedAt?: strin
   return joined;
 }
 
+/**
+ * Drops finished sleeps that lie entirely inside another finished sleep, such as a night
+ * waking saved as its own sleep within the night. Such an entry starts after the night does
+ * but ends long before the baby woke, so it must never count as the latest sleep or the
+ * last wake-up. Exact duplicates and partial overlaps are kept. A running sleep is never
+ * dropped and never hides another one.
+ */
+export function withoutSleepsInsideOthers<
+  T extends { startedAt: string; endedAt?: string | null }
+>(sleeps: readonly T[]): T[] {
+  const finished = sleeps
+    .flatMap((sleep, index) => {
+      if (!sleep.endedAt) return [];
+      const start = new Date(sleep.startedAt).getTime();
+      const end = new Date(sleep.endedAt).getTime();
+      return Number.isNaN(start) || Number.isNaN(end) ? [] : [{ index, start, end }];
+    })
+    // The longest of those starting together comes first, so only earlier ones can hold a later one.
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+  const inside = new Set<number>();
+  let latest: { start: number; end: number } | null = null;
+  for (const sleep of finished) {
+    if (latest && latest.end >= sleep.end && (latest.start < sleep.start || latest.end > sleep.end)) {
+      inside.add(sleep.index);
+    }
+    if (!latest || sleep.end > latest.end) latest = sleep;
+  }
+  return sleeps.filter((_, index) => !inside.has(index));
+}
+
 /** A sleep shorter than this does not restart the awake time; predictions ignore it too. */
 export const MIN_AWAKE_RESET_SLEEP_MS = 5 * 60 * 1000;
 /** Near bedtime the limit is longer, again as in the predictions. */
@@ -91,14 +121,14 @@ export const MIN_AWAKE_RESET_BEDTIME_SLEEP_MS = 15 * 60 * 1000;
 
 /**
  * The sleep the current awake time is counted from: the latest-started sleep,
- * skipping finished sleeps shorter than five minutes, and shorter than fifteen
- * minutes when they start in the bedtime zone.
+ * skipping finished sleeps that lie inside another finished one, and those shorter
+ * than five minutes, or fifteen when they start in the bedtime zone.
  * bedtimeZoneStartHour is the hour of day the bedtime zone opens.
  */
 export function findLastSleepForAwakeTime<
   T extends { startedAt: string; endedAt?: string | null }
 >(sleeps: readonly T[], bedtimeZoneStartHour?: number): T | null {
-  const sorted = [...sleeps].sort(
+  const sorted = withoutSleepsInsideOthers(sleeps).sort(
     (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
   );
   for (const sleep of sorted) {

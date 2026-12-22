@@ -15,7 +15,11 @@
  * S = Coefficient of variation
  */
 
-import { getWHOData } from "@/data/growth";
+import {
+  DAILY_DATA_END_MONTHS,
+  DAYS_PER_MONTH,
+  getWHOData,
+} from "@/data/growth";
 import type {
   Gender,
   GrowthMeasurementType,
@@ -197,19 +201,19 @@ export function getLMSForAge(
   const clampedAge = Math.max(0, Math.min(24, ageMonths));
 
   // Find the surrounding data points
-  const lowerIndex = Math.floor(clampedAge);
-  const upperIndex = Math.min(lowerIndex + 1, data.length - 1);
+  const upperIndex = data.findIndex((point) => point.ageMonths >= clampedAge);
+  const upperPoint = data[upperIndex];
 
-  if (lowerIndex === upperIndex || lowerIndex >= data.length - 1) {
-    // Exact match or at boundary
-    const point = data[Math.min(lowerIndex, data.length - 1)];
-    return { L: point.L, M: point.M, S: point.S };
+  if (upperPoint.ageMonths === clampedAge) {
+    // Exact match
+    return { L: upperPoint.L, M: upperPoint.M, S: upperPoint.S };
   }
 
   // Interpolate between the two surrounding points
-  const ratio = clampedAge - lowerIndex;
-  const lowerPoint = data[lowerIndex];
-  const upperPoint = data[upperIndex];
+  const lowerPoint = data[upperIndex - 1];
+  const ratio =
+    (clampedAge - lowerPoint.ageMonths) /
+    (upperPoint.ageMonths - lowerPoint.ageMonths);
 
   return interpolateLMS(
     { L: lowerPoint.L, M: lowerPoint.M, S: lowerPoint.S },
@@ -219,24 +223,57 @@ export function getLMSForAge(
 }
 
 /**
+ * Last day covered by the data, in completed days since birth. WHO's table for
+ * children under 2 also ends on day 730; from day 731 it uses standing height.
+ */
+const LAST_COVERED_DAY = 730;
+
+/**
+ * Whether the app's WHO data covers this age (birth to 24 months)
+ *
+ * @param ageMonths Age in months
+ */
+export function isAgeCoveredByGrowthData(ageMonths: number): boolean {
+  // The small margin absorbs rounding when months are turned back into days
+  return ageMonths * DAYS_PER_MONTH < LAST_COVERED_DAY + 1 - 1e-6;
+}
+
+/**
+ * Age to look up in the WHO data. WHO's daily values are for completed days,
+ * so in the daily part a measurement counts for its whole day. Growth is so
+ * fast then that the hour could otherwise move a percentile by 3 points.
+ */
+function toLookupAge(ageMonths: number): number {
+  if (ageMonths >= DAILY_DATA_END_MONTHS) return ageMonths;
+  return Math.floor(ageMonths * DAYS_PER_MONTH + 1e-6) / DAYS_PER_MONTH;
+}
+
+/**
  * Calculate percentile for a given measurement
  *
  * @param gender The baby's gender
  * @param ageMonths Age in months
  * @param measurement The measurement value
  * @param measurementType Type of measurement
- * @returns PercentileResult with percentile, Z-score, and metadata
+ * @returns PercentileResult with percentile, Z-score, and metadata, or null
+ *   after 24 months, where the app has no WHO data to compare with
  */
 export function calculatePercentileFromMeasurement(
   gender: Gender,
   ageMonths: number,
   measurement: number,
   measurementType: GrowthMeasurementType
-): PercentileResult {
+): PercentileResult | null {
+  if (!isAgeCoveredByGrowthData(ageMonths)) return null;
+
   // Clamp age to valid range
   const clampedAge = Math.max(0, Math.min(24, ageMonths));
 
-  const lms = getLMSForAge(gender, clampedAge, measurementType);
+  const lms = getLMSForAge(
+    gender,
+    toLookupAge(clampedAge),
+    measurementType
+  );
   const zScore = calculateZScore(measurement, lms.L, lms.M, lms.S);
   const percentile = calculatePercentile(zScore);
 
@@ -283,6 +320,10 @@ export function getPercentileValue(
 /**
  * Generate percentile line data for chart rendering
  *
+ * Besides the regular steps, the line passes through every age in the WHO
+ * data, so it bends where the percentile calculation does (daily in the
+ * first 13 weeks).
+ *
  * @param gender The baby's gender
  * @param measurementType Type of measurement
  * @param percentile The percentile line to generate
@@ -299,14 +340,21 @@ export function generatePercentileLine(
   maxAge: number = 24,
   stepMonths: number = 0.5
 ): Array<{ ageMonths: number; value: number }> {
-  const points: Array<{ ageMonths: number; value: number }> = [];
+  const ages = new Set<number>();
 
   for (let age = minAge; age <= maxAge; age += stepMonths) {
-    const value = getPercentileValue(gender, age, percentile, measurementType);
-    points.push({ ageMonths: age, value });
+    ages.add(age);
+  }
+  for (const { ageMonths } of getWHOData(measurementType, gender)) {
+    if (ageMonths >= minAge && ageMonths <= maxAge) ages.add(ageMonths);
   }
 
-  return points;
+  return [...ages]
+    .sort((a, b) => a - b)
+    .map((ageMonths) => ({
+      ageMonths,
+      value: getPercentileValue(gender, ageMonths, percentile, measurementType),
+    }));
 }
 
 /**
@@ -322,7 +370,7 @@ export function calculateAgeInMonths(
 ): number {
   const diffMs = measurementDate.getTime() - birthDate.getTime();
   const diffDays = diffMs / (1000 * 60 * 60 * 24);
-  const ageMonths = diffDays / 30.4375; // Average days per month
+  const ageMonths = diffDays / DAYS_PER_MONTH;
 
   return Math.max(0, ageMonths);
 }

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { StoredSleepEntry } from "@/services/sleep-storage";
 import type { SleepPredictionModel } from "@/utils/sleepPredictions";
-import { deriveSleepPredictionPresentation, withoutSleepsInsideOthers } from "./sleep-prediction-presentation";
+import { withoutSleepsInsideOthers } from "./sleep-intervals";
+import { deriveSleepPredictionPresentation } from "./sleep-prediction-presentation";
 
 const model: SleepPredictionModel = {
   primaryNapCount: 3,

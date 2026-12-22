@@ -44,6 +44,8 @@ import { isTimerStarter } from "@/services/timer-starter";
 import { type TimerLockReconciliationState } from "@/services/timer-lock-reconciliation";
 import { editRunningTimerStartTime, restoreTimerLifecycle, stopRemoteTimerLifecycle, syncObservedOwnedTimerLock } from "@/services/timer-lifecycle";
 import { createTummyTimeTimerAdapter } from "@/services/timer-adapters/tummy-time-timer-adapter";
+import { useLongTimerStop } from "@/hooks/useLongTimerStop";
+import type { TimerKept } from "@/services/long-timer-questions";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
 import type { ActivityRangeLoadOptions, ActivityRangeStatus, UtcActivityRange } from "@/services/activity-range-loader";
 
@@ -270,9 +272,9 @@ interface TummyTimeContextValue extends TummyTimeState {
   babyBinding: BabyProviderBinding;
   isStopping: boolean;
   startTummyTime: (requestedStartTime?: Date, requestedIdentity?: TimerIdentity) => Promise<TimerLockResult>;
-  stopTummyTime: (requestedEndTime?: Date) => Promise<StoredTummyTimeEntry | null>;
+  stopTummyTime: (requestedEndTime?: Date) => Promise<StoredTummyTimeEntry | null | TimerKept>;
   discardTummyTime: () => Promise<boolean>;
-  stopRemoteTummyTime: (requestedEndTime?: Date) => Promise<StoredTummyTimeEntry | null>;
+  stopRemoteTummyTime: (requestedEndTime?: Date) => Promise<StoredTummyTimeEntry | null | TimerKept>;
   editTummyTimeStartTime: (startedAt: Date) => Promise<void>;
   pauseTummyTime: (requestedPauseTime?: Date) => Promise<void>;
   resumeTummyTime: (requestedResumeTime?: Date, widgetPauseDurationMs?: number) => Promise<void>;
@@ -703,18 +705,18 @@ export function TummyTimeProvider({ children }: { children: React.ReactNode }) {
     return { success: true };
   }, [isBabySelected, selectedBaby, user?.id]);
 
-  const completeTummyTimeTimer = useCallback(async (requestedEndTime?: Date, discard = false): Promise<StoredTummyTimeEntry | null | true> => {
-    if (!selectedBaby || !state.activeTimer) return null;
-    if (discard) {
+  const completeTummyTimeTimer = useCallback(async (requestedEndTime?: Date, discard = false, askedTimer?: ActiveTummyTimeTimer): Promise<StoredTummyTimeEntry | null | true> => {
+    const activeTimer = askedTimer ?? state.activeTimer;
+    if (!selectedBaby || !activeTimer) return null;
+    if (discard && !askedTimer) {
       const lock = getLockForActivity(selectedBaby.id, "tummy_time");
-      if (!isTimerStarter(lock, state.activeTimer.lockState, user?.id)) return null;
+      if (!isTimerStarter(lock, activeTimer.lockState, user?.id)) return null;
     }
     if (isStoppingRef.current) return null;
     isStoppingRef.current = true;
     stoppingBabyIdRef.current = selectedBaby.id;
     setIsStopping(true);
     stopVersionRef.current++;
-    const activeTimer = state.activeTimer;
     // After a switch to another baby the ref belongs to that baby; this
     // stop ends only the Live Activity it had when it began.
     const stopLiveActivityId = liveActivityIdRef.current;
@@ -839,22 +841,15 @@ export function TummyTimeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isBabySelected, selectedBaby, state.activeTimer, user?.householdId, user?.id, getLockForActivity]);
 
-  const stopTummyTime = useCallback(
-    async (requestedEndTime?: Date): Promise<StoredTummyTimeEntry | null> => {
-      const result = await completeTummyTimeTimer(requestedEndTime);
-      return result === true ? null : result;
-    },
-    [completeTummyTimeTimer]
-  );
   const discardTummyTime = useCallback(
     async (): Promise<boolean> =>
       (await completeTummyTimeTimer(undefined, true)) === true,
     [completeTummyTimeTimer]
   );
 
-  const stopRemoteTummyTime = useCallback(async (requestedEndTime?: Date): Promise<StoredTummyTimeEntry | null> => {
+  const completeRemoteTimer = useCallback(async (requestedEndTime?: Date, askedLock?: ServerActiveTimerLock): Promise<StoredTummyTimeEntry | null> => {
     if (!selectedBaby || !user?.id || !user.householdId) return null;
-    const lock = getLockForActivity(selectedBaby.id, "tummy_time");
+    const lock = askedLock ?? getLockForActivity(selectedBaby.id, "tummy_time");
     if (!lock || lock.startedBy === user.id || isStoppingRef.current) return null;
     isStoppingRef.current = true;
     stoppingBabyIdRef.current = selectedBaby.id;
@@ -887,6 +882,18 @@ export function TummyTimeProvider({ children }: { children: React.ReactNode }) {
       setIsStopping(false);
     }
   }, [isBabySelected, getLockForActivity, refreshLocks, selectedBaby, user?.householdId, user?.id]);
+
+  const { stop: stopTummyTime, stopRemote: stopRemoteTummyTime } = useLongTimerStop({
+    activityType: "tummy_time",
+    babyId: selectedBaby?.id,
+    userId: user?.id,
+    timer: selectedBabyActiveTimer,
+    records: state.tummyTimes,
+    getLockForActivity,
+    refreshLocks,
+    complete: completeTummyTimeTimer,
+    completeRemote: completeRemoteTimer,
+  });
 
   const editTummyTimeStartTime = useCallback(async (startedAt: Date) => {
     if (!selectedBaby || !state.activeTimer) return;

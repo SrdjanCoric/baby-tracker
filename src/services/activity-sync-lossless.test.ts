@@ -2176,6 +2176,56 @@ describe("lossless activity sync", () => {
     expect(secondId).not.toBe(firstId);
   });
 
+  describe("solid food amount", () => {
+    const solid = {
+      babyId: "baby-1",
+      type: "solid" as const,
+      startedAt: new Date("2026-07-14T09:00:00.000Z"),
+      foodType: "Banana",
+      amount: "some" as const,
+    };
+    const queuedData = () =>
+      (syncEngine as MockSyncEngine).enqueueOperationWithLocalMutation.mock.calls.at(-1)![0].data;
+
+    it("sends the amount under the server's column name on create and update", async () => {
+      const created = await createFeedingInDatabase(solid, "user-1");
+      expect(queuedData()).toMatchObject({ solid_amount: "some" });
+      expect(queuedData()).not.toHaveProperty("amount");
+
+      await updateFeedingInDatabase("baby-1", created.id, { amount: "aLot" });
+      expect(queuedData()).toMatchObject({ solid_amount: "aLot" });
+      expect(queuedData()).not.toHaveProperty("amount");
+    });
+
+    it("reads the amount the server stored", async () => {
+      serverRows = [{
+        id: "feeding-9", baby_id: "baby-1", type: "solid", started_at: "2026-07-14T09:00:00.000Z",
+        solid_amount: "aLittle", created_at: "2026-07-14T09:00:00.000Z",
+        updated_at: "2026-07-14T09:00:00.000Z", field_clocks: {},
+      }];
+      const [feeding] = await fetchFeedingsFromDatabase("baby-1");
+      expect(feeding.amount).toBe("aLittle");
+    });
+
+    it("sends the amount of imported and promoted guest feedings", async () => {
+      const stored = { ...localFeeding, type: "solid" as const, amount: "aLot" as const };
+      const enqueueOperationsWithLocalMutation = vi.fn(async () => {});
+      Object.assign(syncEngine!, { enqueueOperationsWithLocalMutation });
+      await createImportedActivityBatch("feedings", "baby-1", [stored], "user-1");
+      const [[imported]] = enqueueOperationsWithLocalMutation.mock.calls[0] as unknown as [
+        { data: Record<string, unknown> }[]
+      ];
+      expect(imported.data).toMatchObject({ solid_amount: "aLot" });
+      expect(imported.data).not.toHaveProperty("amount");
+
+      storage.set("@feedings:guest-baby", JSON.stringify([{ ...stored, babyId: "guest-baby" }]));
+      await syncGuestActivitiesToDatabase("user-1", new Map([["guest-baby", "server-baby-1"]]));
+      const { data } = (syncEngine as MockSyncEngine).enqueueOperation.mock.calls[0][0];
+      expect(data).toMatchObject({ solid_amount: "aLot" });
+      expect(data).not.toHaveProperty("amount");
+    });
+  });
+
   it("clears guest activity snapshots only after migration acknowledgement", async () => {
     storage.set("@feedings:guest-baby", JSON.stringify([localFeeding]));
     storage.set("@health:guest-baby", "[]");

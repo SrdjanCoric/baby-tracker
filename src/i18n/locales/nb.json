@@ -55,6 +55,14 @@
     "keepTiming": "Fortsett tidtakingen",
     "discard": "Forkast"
   },
+  "longTimer": {
+    "sleep": "Denne søvnen er {{duration}} lang. Når tok den slutt?",
+    "feeding": "Dette måltidet er {{duration}} langt. Når tok det slutt?",
+    "pumping": "Denne pumpeøkten er {{duration}} lang. Når tok den slutt?",
+    "tummyTime": "Dette mageleiet er {{duration}} langt. Når tok det slutt?",
+    "chooseEnd": "Velg sluttid",
+    "correct": "Det stemmer, lagre"
+  },
   "timerConflict": {
     "title": "Tidtakerkonflikt løst",
     "body": "Tidtakeren til {{name}} ble synkronisert først. Tidtakeren din ble stoppet og lagret på tidslinjen."
@@ -132,6 +140,7 @@
     "napTimeAgo": "Lurtid for {{time}} siden",
     "bedtimeAgo": "Leggetid for {{time}} siden",
     "driftBedtimeTitle": "Leggetiden ser ut til å være tidligere",
+    "driftBedtimeLaterTitle": "Leggetiden ser ut til å være senere",
     "driftBedtimeBody": "De siste 5 dagene har leggetiden vært rundt {{time}}",
     "driftBedtimeUpdate": "Endre til {{time}}",
     "driftBedtimeKeep": "Behold {{time}}",
@@ -591,6 +600,7 @@
     "charts": "Vekstkurver",
     "viewCharts": "Se kurver",
     "whoPercentiles": "WHOs vekstpersentiler",
+    "percentilesUpTo24Months": "Persentiler og kurver vises fra fødsel til 24 måneder. Senere målinger står nedenfor uten persentil.",
     "monthsOld": "måneder gammel",
     "months": "måneder",
     "measurementHistory": "Målehistorikk",
@@ -710,8 +720,8 @@
     "tapToChange": "Trykk på en mengde for å endre den",
     "reset": "Tilbakestill til standardverdier",
     "deviceHint": "Mengder i ml og oz lagres separat. Lagres bare på denne telefonen.",
-    "invalidMl": "Skriv inn et heltall fra 1 til 500 ml.",
-    "invalidOz": "Skriv inn 0,5 til 16 oz i trinn på 0,5.",
+    "invalidMl": "Skriv inn et heltall fra 1 til {{max}} ml.",
+    "invalidOz": "Skriv inn 0,5 til {{max}} oz i trinn på 0,5.",
     "duplicate": "Denne mengden finnes allerede i listen."
   },
   "settings": {
@@ -1795,7 +1805,7 @@
     "changeTimeRequired": "Tidspunkt for skift må fylles ut",
     "changeTimeNotInFuture": "Tidspunkt for skift kan ikke være i fremtiden",
     "volumePositive": "Volumet må være større enn null",
-    "volumeTooLarge500ml": "Volumet virker for stort (over 500 ml)",
+    "volumeTooLarge1000ml": "Volumet virker for stort (over 1000 ml)",
     "volumeRequired": "Volum må fylles ut ved manuell registrering",
     "sideRequired": "Side må velges",
     "invalidSide": "Ugyldig side",

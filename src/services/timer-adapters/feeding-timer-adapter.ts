@@ -13,11 +13,13 @@ import {
   type SharedTimerPayload,
   type TimerLifecycleAdapter,
 } from "../timer-lifecycle";
+import { settleSideSeconds } from "@/utils/feeding-side-time";
 import type { TimerIdentity } from "../timer-completion-service";
 import type { TimerLockReconciliationState } from "../timer-lock-reconciliation";
 
 export interface FeedingTimerPayload extends SharedTimerPayload {
   side?: BreastSide;
+  firstSide?: BreastSide;
   type: FeedingType;
   leftAccumulatedSeconds: number;
   rightAccumulatedSeconds: number;
@@ -30,6 +32,7 @@ export interface RestoredFeedingTimer extends TimerIdentity {
   isPaused: boolean;
   startTime: Date;
   side?: BreastSide;
+  firstSide?: BreastSide;
   leftAccumulatedSeconds: number;
   rightAccumulatedSeconds: number;
   currentSideStartedAt: Date;
@@ -78,6 +81,7 @@ export function createFeedingTimerAdapter({
           : {}),
         ...(payload.activityId ? { activityId: payload.activityId } : {}),
         ...(payload.side ? { side: payload.side } : {}),
+        ...(payload.firstSide ? { firstSide: payload.firstSide } : {}),
         type: payload.type,
         leftAccumulatedSeconds: payload.leftAccumulatedSeconds,
         rightAccumulatedSeconds: payload.rightAccumulatedSeconds,
@@ -98,6 +102,9 @@ export function createFeedingTimerAdapter({
           : {}),
         ...(decodeSide(timerData.side)
           ? { side: decodeSide(timerData.side) }
+          : {}),
+        ...(decodeSide(timerData.firstSide)
+          ? { firstSide: decodeSide(timerData.firstSide) }
           : {}),
         type: "breast",
         leftAccumulatedSeconds:
@@ -132,6 +139,9 @@ export function createFeedingTimerAdapter({
           ? { activityId: activeTimer.activityId }
           : {}),
         ...(activeTimer.side ? { side: activeTimer.side } : {}),
+        ...(activeTimer.firstSide
+          ? { firstSide: activeTimer.firstSide }
+          : {}),
         type: activeTimer.type,
         leftAccumulatedSeconds: activeTimer.leftAccumulatedSeconds ?? 0,
         rightAccumulatedSeconds: activeTimer.rightAccumulatedSeconds ?? 0,
@@ -167,6 +177,24 @@ export function createFeedingTimerAdapter({
         }
       }
 
+      const duration = calculateTimerDuration(
+        startedAt,
+        endedAt,
+        payload.totalPausedMs,
+        "feeding"
+      );
+      ({ left: leftDurationSeconds, right: rightDurationSeconds } =
+        settleSideSeconds(
+          {
+            ...payload,
+            currentSideStartedAt: new Date(payload.currentSideStartedAt),
+            pausedAt: parseTimerDate(payload.pausedAt),
+          },
+          startedAt,
+          { left: leftDurationSeconds, right: rightDurationSeconds },
+          duration.durationSeconds
+        ));
+
       const largerSide =
         leftDurationSeconds >= rightDurationSeconds ? "left" : "right";
       const side =
@@ -182,12 +210,7 @@ export function createFeedingTimerAdapter({
         lastFinishedSide: payload.side,
         startedAt,
         endedAt,
-        ...calculateTimerDuration(
-          startedAt,
-          endedAt,
-          payload.totalPausedMs,
-          "feeding"
-        ),
+        ...duration,
         leftDurationSeconds:
           leftDurationSeconds > 0 ? leftDurationSeconds : undefined,
         rightDurationSeconds:
@@ -213,6 +236,7 @@ export function createFeedingTimerAdapter({
         timerInstanceId,
         activityId,
         side: payload.side,
+        ...(payload.firstSide ? { firstSide: payload.firstSide } : {}),
         leftAccumulatedSeconds: payload.leftAccumulatedSeconds,
         rightAccumulatedSeconds: payload.rightAccumulatedSeconds,
         currentSideStartedAt:

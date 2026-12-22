@@ -5,6 +5,7 @@ import {
   validatePumpingDuration,
   validatePumping,
   validateManualPumping,
+  validateManualPumpingVolume,
   validateManualPumpingTimes,
   validateStartTimeNotInFuture,
 } from "./pumping";
@@ -33,6 +34,8 @@ describe("validatePumpingVolume", () => {
     expect(validatePumpingVolume(60)).toBeNull();
     expect(validatePumpingVolume(300)).toBeNull();
     expect(validatePumpingVolume(500)).toBeNull();
+    expect(validatePumpingVolume(1000)).toBeNull();
+    expect(validateManualPumpingVolume(1000)).toBeNull();
   });
 
   it("returns error for non-positive volume", () => {
@@ -40,9 +43,9 @@ describe("validatePumpingVolume", () => {
     expect(validatePumpingVolume(-1)).toBe("validation.volumePositive");
   });
 
-  it("returns error for volume over 500ml", () => {
-    expect(validatePumpingVolume(501)).toBe("validation.volumeTooLarge500ml");
-    expect(validatePumpingVolume(1000)).toBe("validation.volumeTooLarge500ml");
+  it("returns error for volume over 1000ml", () => {
+    expect(validatePumpingVolume(1001)).toBe("validation.volumeTooLarge1000ml");
+    expect(validateManualPumpingVolume(1001)).toBe("validation.volumeTooLarge1000ml");
   });
 });
 
@@ -171,7 +174,7 @@ describe("validatePumping", () => {
       babyId: "baby-1",
       side: "left",
       startedAt: new Date(),
-      volumeMl: 600,
+      volumeMl: 1200,
     });
     expect(result.isValid).toBe(false);
     expect(result.errors.volumeMl).toBeDefined();

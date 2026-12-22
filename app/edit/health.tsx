@@ -1,3 +1,5 @@
+import { useOpenedEntry } from "@/hooks/useOpenedEntry";
+import { editedField } from "@/utils/entry-edit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -9,6 +11,7 @@ import { useColorScheme } from "nativewind";
 import { useHealth } from "@/contexts/health-context";
 import { useBaby, useTimeFormat, useUnits } from "@/contexts";
 import { formatDate, formatTime } from "@/utils/time";
+import { parseDecimalInput, parseDosageInput } from "@/utils/decimal-input";
 import { getFeverStatus, getFeverColor, celsiusToFahrenheit, fahrenheitToCelsius, TEMP_RANGE_CELSIUS } from "@/utils/temperature";
 import type { UpdateHealthInput } from "@/services/health-storage";
 import type { HealthType, MeasurementMethod, SymptomType, DosageUnit } from "@/constants/activities";
@@ -21,6 +24,14 @@ const HEALTH_COLORS = {
   accent: { light: ACTIVITY.health.accent, dark: ACTIVITY.health.accentDark },
   muted: { light: ACTIVITY.health.muted, dark: ACTIVITY.health.mutedDark },
 };
+
+/** The typed temperature in Celsius, or null when it is not a clear number within the allowed range. */
+function parseTemperature(text: string, unit: "°C" | "°F"): number | null {
+  const value = parseDecimalInput(text);
+  if (value === undefined || value === null) return null;
+  const celsius = unit === "°F" ? fahrenheitToCelsius(value) : value;
+  return celsius >= TEMP_RANGE_CELSIUS.min && celsius <= TEMP_RANGE_CELSIUS.max ? celsius : null;
+}
 
 export default function EditHealthScreen() {
   const { t } = useTranslation();
@@ -36,16 +47,15 @@ export default function EditHealthScreen() {
   const accentColor = isDark ? HEALTH_COLORS.accent.dark : HEALTH_COLORS.accent.light;
   const mutedColor = isDark ? HEALTH_COLORS.muted.dark : HEALTH_COLORS.muted.light;
 
-  const health = useMemo(() => {
-    return healthEntries.find(h => h.id === id) ?? null;
-  }, [healthEntries, id]);
+  const health = useOpenedEntry(healthEntries, id);
 
   const [healthType, setHealthType] = useState<HealthType>("medication");
   const [medicationName, setMedicationName] = useState("");
-  const [dosageAmount, setDosageAmount] = useState<number | undefined>(undefined);
+  // What was typed, exactly as typed. Null until the field is touched, so an untouched number is saved unchanged.
+  const [typedDosage, setTypedDosage] = useState<string | null>(null);
+  const [typedTemperature, setTypedTemperature] = useState<string | null>(null);
   const [dosageUnit, setDosageUnit] = useState<DosageUnit>("ml");
   const [doseNumber, setDoseNumber] = useState<number | undefined>(undefined);
-  const [temperatureCelsius, setTemperatureCelsius] = useState<number>(36.5);
   const [measurementMethod, setMeasurementMethod] = useState<MeasurementMethod | undefined>(undefined);
   const [vaccineName, setVaccineName] = useState("");
   const [symptoms, setSymptoms] = useState<SymptomType[]>([]);
@@ -61,10 +71,10 @@ export default function EditHealthScreen() {
     if (health && !isInitialized) {
       setHealthType(health.type);
       setMedicationName(health.medicationName ?? "");
-      setDosageAmount(health.dosageAmount);
+      setTypedDosage(null);
+      setTypedTemperature(null);
       setDosageUnit(health.dosageUnit ?? "ml");
       setDoseNumber(health.doseNumber);
-      setTemperatureCelsius(health.temperatureCelsius ?? 36.5);
       setMeasurementMethod(health.measurementMethod);
       setVaccineName(health.vaccineName ?? "");
       setSymptoms(health.symptoms ?? []);
@@ -74,15 +84,31 @@ export default function EditHealthScreen() {
     }
   }, [health, isInitialized]);
 
+  const formatForField = (celsius: number) =>
+    (temperatureUnit === "°F" ? celsiusToFahrenheit(celsius) : celsius).toFixed(1);
+
+  const storedDosageText = health?.dosageAmount ? health.dosageAmount.toString() : "";
+  const dosageText = typedDosage ?? storedDosageText;
+  const dosageChanged = dosageText !== storedDosageText;
+
+  const storedTemperature = health?.temperatureCelsius ?? 36.5;
+  const storedTemperatureText = formatForField(storedTemperature);
+  const temperatureText = typedTemperature ?? storedTemperatureText;
+  const temperatureChanged = temperatureText.replace(",", ".") !== storedTemperatureText;
+  // Null while the typed text is not a clear temperature within the allowed range.
+  const temperatureCelsius = temperatureChanged
+    ? parseTemperature(temperatureText, temperatureUnit)
+    : storedTemperature;
+
   const hasChanges = useMemo(() => {
     if (!health || !isInitialized) return false;
 
     if (healthType !== health.type) return true;
     if (medicationName !== (health.medicationName ?? "")) return true;
-    if (dosageAmount !== health.dosageAmount) return true;
+    if (dosageChanged) return true;
     if (dosageUnit !== (health.dosageUnit ?? "ml")) return true;
     if (doseNumber !== health.doseNumber) return true;
-    if (temperatureCelsius !== (health.temperatureCelsius ?? 36.5)) return true;
+    if (temperatureChanged) return true;
     if (measurementMethod !== health.measurementMethod) return true;
     if (vaccineName !== (health.vaccineName ?? "")) return true;
     if (JSON.stringify(symptoms) !== JSON.stringify(health.symptoms ?? [])) return true;
@@ -90,7 +116,7 @@ export default function EditHealthScreen() {
     if (loggedAt.toISOString() !== health.loggedAt) return true;
 
     return false;
-  }, [health, isInitialized, healthType, medicationName, dosageAmount, dosageUnit, doseNumber, temperatureCelsius, measurementMethod, vaccineName, symptoms, notes, loggedAt]);
+  }, [health, isInitialized, healthType, medicationName, dosageChanged, dosageUnit, doseNumber, temperatureChanged, measurementMethod, vaccineName, symptoms, notes, loggedAt]);
 
   usePreventRemove(hasChanges, ({ data }) => {
     Alert.alert(
@@ -146,36 +172,61 @@ export default function EditHealthScreen() {
   const handleSave = useCallback(async () => {
     if (!selectedBaby || !health) return;
 
+    const typedAmount = parseDosageInput(dosageText, dosageUnit);
+    if (healthType === "medication" && dosageChanged && (typedAmount === null || typedAmount === 0)) {
+      Alert.alert(t("health.dosage"), t("validation.invalidAmount"));
+      return;
+    }
+    if (healthType === "temperature" && temperatureCelsius === null) {
+      const [min, max] = [TEMP_RANGE_CELSIUS.min, TEMP_RANGE_CELSIUS.max].map((celsius) =>
+        temperatureUnit === "°F" ? celsiusToFahrenheit(celsius) : celsius
+      );
+      Alert.alert(t("health.temperature"), `${t("validation.invalidAmount")} (${min}–${max} ${temperatureUnit})`);
+      return;
+    }
+
     setIsSaving(true);
     try {
+      const typeChanged = healthType !== health.type;
       const updateData: UpdateHealthInput = {
-        type: healthType,
-        medicationName: null,
-        dosageAmount: null,
-        dosageUnit: null,
-        temperatureCelsius: null,
-        measurementMethod: null,
-        vaccineName: null,
-        doseNumber: null,
-        symptoms: null,
+        type: typeChanged ? healthType : undefined,
+        notes: editedField(health.notes, notes),
+        loggedAt:
+          loggedAt.getTime() === new Date(health.loggedAt).getTime() ? undefined : loggedAt,
       };
-
-      if (healthType === "medication") {
-        updateData.medicationName = medicationName || undefined;
-        updateData.dosageAmount = dosageAmount;
-        updateData.dosageUnit = dosageUnit;
-      } else if (healthType === "temperature") {
-        updateData.temperatureCelsius = Math.min(TEMP_RANGE_CELSIUS.max, Math.max(TEMP_RANGE_CELSIUS.min, temperatureCelsius));
-        updateData.measurementMethod = measurementMethod;
-      } else if (healthType === "vaccination") {
-        updateData.vaccineName = vaccineName || undefined;
-        updateData.doseNumber = doseNumber;
-      } else if (healthType === "symptom") {
-        updateData.symptoms = symptoms.length > 0 ? symptoms : undefined;
+      // Details of the previous type no longer apply.
+      if (typeChanged) {
+        Object.assign(updateData, {
+          medicationName: null,
+          dosageAmount: null,
+          dosageUnit: null,
+          temperatureCelsius: null,
+          measurementMethod: null,
+          vaccineName: null,
+          doseNumber: null,
+          symptoms: null,
+        });
       }
 
-      updateData.notes = notes || undefined;
-      updateData.loggedAt = loggedAt;
+      if (healthType === "medication") {
+        updateData.medicationName = editedField(health.medicationName, medicationName);
+        // Null removes the stored amount when the field was emptied.
+        updateData.dosageAmount = dosageChanged ? typedAmount ?? null : undefined;
+        if (typeChanged || dosageChanged || dosageUnit !== (health.dosageUnit ?? "ml")) {
+          updateData.dosageUnit = editedField(health.dosageUnit, dosageUnit);
+        }
+      } else if (healthType === "temperature") {
+        if (typeChanged || temperatureChanged) {
+          updateData.temperatureCelsius = temperatureCelsius;
+        }
+        updateData.measurementMethod = editedField(health.measurementMethod, measurementMethod);
+      } else if (healthType === "vaccination") {
+        updateData.vaccineName = editedField(health.vaccineName, vaccineName);
+        updateData.doseNumber = editedField(health.doseNumber, doseNumber);
+      } else if (healthType === "symptom") {
+        const symptomsChanged = JSON.stringify(symptoms) !== JSON.stringify(health.symptoms ?? []);
+        updateData.symptoms = symptomsChanged ? symptoms : undefined;
+      }
 
       await updateHealth(health.id, updateData);
       setIsInitialized(false);
@@ -183,7 +234,7 @@ export default function EditHealthScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, health, healthType, medicationName, dosageAmount, dosageUnit, doseNumber, temperatureCelsius, measurementMethod, vaccineName, symptoms, notes, loggedAt, updateHealth, router]);
+  }, [selectedBaby, health, healthType, medicationName, dosageText, dosageChanged, dosageUnit, doseNumber, temperatureChanged, temperatureCelsius, temperatureUnit, measurementMethod, vaccineName, symptoms, notes, loggedAt, updateHealth, router, t]);
 
   const canSave = !isSaving && hasChanges && (
     (healthType === "medication" && !!medicationName) ||
@@ -222,12 +273,9 @@ export default function EditHealthScreen() {
     );
   }
 
-  const displayTemperature = temperatureUnit === "°F"
-    ? celsiusToFahrenheit(temperatureCelsius)
-    : temperatureCelsius;
-
-  const feverStatus = getFeverStatus(temperatureCelsius, measurementMethod);
-  const feverColor = getFeverColor(feverStatus);
+  const feverColor = temperatureCelsius === null
+    ? HEALTH_COLORS.muted
+    : getFeverColor(getFeverStatus(temperatureCelsius, measurementMethod));
 
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark">
@@ -434,8 +482,8 @@ export default function EditHealthScreen() {
                   {t("health.dosage")} ({t("common.optional")})
                 </Text>
                 <TextInput
-                  value={dosageAmount ? dosageAmount.toString() : ""}
-                  onChangeText={(text) => setDosageAmount(text ? parseFloat(text) : undefined)}
+                  value={dosageText}
+                  onChangeText={setTypedDosage}
                   placeholder={t("health.dosagePlaceholder")}
                   keyboardType="decimal-pad"
                   className="px-4 py-3 bg-surface-secondary dark:bg-surface-dark-secondary rounded-button-lg text-base text-content-primary dark:text-content-dark-primary"
@@ -456,7 +504,7 @@ export default function EditHealthScreen() {
                   <Text className="text-4xl">🌡️</Text>
                 </View>
                 <Text className="text-3xl font-bold text-content-primary dark:text-content-dark-primary">
-                  {displayTemperature.toFixed(1)}°
+                  {temperatureCelsius === null ? "—" : `${formatForField(temperatureCelsius)}°`}
                 </Text>
               </View>
 
@@ -465,13 +513,9 @@ export default function EditHealthScreen() {
                   {t("health.temperature")} ({temperatureUnit})
                 </Text>
                 <TextInput
-                  value={displayTemperature.toFixed(1)}
-                  onChangeText={(text) => {
-                    const val = parseFloat(text);
-                    if (!isNaN(val)) {
-                      setTemperatureCelsius(temperatureUnit === "°F" ? fahrenheitToCelsius(val) : val);
-                    }
-                  }}
+                  testID="temperature-input"
+                  value={temperatureText}
+                  onChangeText={setTypedTemperature}
                   keyboardType="decimal-pad"
                   className="px-4 py-3 bg-surface-secondary dark:bg-surface-dark-secondary rounded-button-lg text-base text-content-primary dark:text-content-dark-primary"
                 />

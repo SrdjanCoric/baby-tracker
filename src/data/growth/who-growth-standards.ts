@@ -1,7 +1,11 @@
 /**
  * WHO Growth Standards LMS data for 0-24 months
- * Source: World Health Organization Child Growth Standards
- * https://www.who.int/tools/child-growth-standards
+ * Source: World Health Organization Child Growth Standards, monthly z-score
+ * tables: weight-for-age (0 to 5 years), length-for-age (0 to 2 years) and
+ * head circumference-for-age (0 to 5 years)
+ * https://www.who.int/tools/child-growth-standards/standards
+ * Checked against the files downloaded from who.int on 2026-12-22.
+ * who-growth-standards.test.ts compares every value with the official ones.
  *
  * LMS Parameters:
  * L = Power in the Box-Cox transformation
@@ -10,6 +14,21 @@
  */
 
 import type { WHODataPoint } from "@/types/growth-chart";
+import {
+  HEAD_BOYS_DAILY,
+  HEAD_GIRLS_DAILY,
+  HEIGHT_BOYS_DAILY,
+  HEIGHT_GIRLS_DAILY,
+  WEIGHT_BOYS_DAILY,
+  WEIGHT_GIRLS_DAILY,
+  type WHODailyRow,
+} from "./who-growth-standards-daily";
+
+/** Average days in a month, as WHO uses to turn months into days */
+export const DAYS_PER_MONTH = 30.4375;
+
+/** The data is daily before this age (13 weeks) and monthly from it on */
+export const DAILY_DATA_END_MONTHS = 3;
 
 /**
  * Weight-for-age LMS data for boys (0-24 months)
@@ -71,8 +90,8 @@ export const WEIGHT_GIRLS: WHODataPoint[] = [
   { ageMonths: 20, L: -0.2762, M: 10.6464, S: 0.12323 },
   { ageMonths: 21, L: -0.2815, M: 10.8534, S: 0.12335 },
   { ageMonths: 22, L: -0.2862, M: 11.0608, S: 0.1235 },
-  { ageMonths: 23, L: -0.2903, M: 11.2688, S: 0.1237 },
-  { ageMonths: 24, L: -0.2941, M: 11.4775, S: 0.12393 },
+  { ageMonths: 23, L: -0.2903, M: 11.2688, S: 0.12369 },
+  { ageMonths: 24, L: -0.2941, M: 11.4775, S: 0.1239 },
 ];
 
 /**
@@ -119,24 +138,24 @@ export const HEIGHT_GIRLS: WHODataPoint[] = [
   { ageMonths: 4, L: 1, M: 62.0899, S: 0.03486 },
   { ageMonths: 5, L: 1, M: 64.0301, S: 0.03463 },
   { ageMonths: 6, L: 1, M: 65.7311, S: 0.03448 },
-  { ageMonths: 7, L: 1, M: 67.2873, S: 0.0344 },
-  { ageMonths: 8, L: 1, M: 68.7498, S: 0.03437 },
-  { ageMonths: 9, L: 1, M: 70.1435, S: 0.03439 },
-  { ageMonths: 10, L: 1, M: 71.4818, S: 0.03445 },
-  { ageMonths: 11, L: 1, M: 72.771, S: 0.03455 },
-  { ageMonths: 12, L: 1, M: 74.015, S: 0.03467 },
-  { ageMonths: 13, L: 1, M: 75.2176, S: 0.03483 },
-  { ageMonths: 14, L: 1, M: 76.3817, S: 0.03501 },
-  { ageMonths: 15, L: 1, M: 77.5099, S: 0.03522 },
-  { ageMonths: 16, L: 1, M: 78.6055, S: 0.03544 },
-  { ageMonths: 17, L: 1, M: 79.671, S: 0.03569 },
-  { ageMonths: 18, L: 1, M: 80.7079, S: 0.03595 },
-  { ageMonths: 19, L: 1, M: 81.7182, S: 0.03622 },
-  { ageMonths: 20, L: 1, M: 82.7036, S: 0.03652 },
-  { ageMonths: 21, L: 1, M: 83.6654, S: 0.03682 },
-  { ageMonths: 22, L: 1, M: 84.604, S: 0.03713 },
-  { ageMonths: 23, L: 1, M: 85.5202, S: 0.03745 },
-  { ageMonths: 24, L: 1, M: 86.4153, S: 0.03778 },
+  { ageMonths: 7, L: 1, M: 67.2873, S: 0.03441 },
+  { ageMonths: 8, L: 1, M: 68.7498, S: 0.0344 },
+  { ageMonths: 9, L: 1, M: 70.1435, S: 0.03444 },
+  { ageMonths: 10, L: 1, M: 71.4818, S: 0.03452 },
+  { ageMonths: 11, L: 1, M: 72.771, S: 0.03464 },
+  { ageMonths: 12, L: 1, M: 74.015, S: 0.03479 },
+  { ageMonths: 13, L: 1, M: 75.2176, S: 0.03496 },
+  { ageMonths: 14, L: 1, M: 76.3817, S: 0.03514 },
+  { ageMonths: 15, L: 1, M: 77.5099, S: 0.03534 },
+  { ageMonths: 16, L: 1, M: 78.6055, S: 0.03555 },
+  { ageMonths: 17, L: 1, M: 79.671, S: 0.03576 },
+  { ageMonths: 18, L: 1, M: 80.7079, S: 0.03598 },
+  { ageMonths: 19, L: 1, M: 81.7182, S: 0.0362 },
+  { ageMonths: 20, L: 1, M: 82.7036, S: 0.03643 },
+  { ageMonths: 21, L: 1, M: 83.6654, S: 0.03666 },
+  { ageMonths: 22, L: 1, M: 84.604, S: 0.03688 },
+  { ageMonths: 23, L: 1, M: 85.5202, S: 0.03711 },
+  { ageMonths: 24, L: 1, M: 86.4153, S: 0.03734 },
 ];
 
 /**
@@ -151,24 +170,24 @@ export const HEAD_BOYS: WHODataPoint[] = [
   { ageMonths: 4, L: 1, M: 41.6317, S: 0.02868 },
   { ageMonths: 5, L: 1, M: 42.5576, S: 0.02837 },
   { ageMonths: 6, L: 1, M: 43.3306, S: 0.02817 },
-  { ageMonths: 7, L: 1, M: 44.0065, S: 0.02804 },
-  { ageMonths: 8, L: 1, M: 44.6045, S: 0.02796 },
-  { ageMonths: 9, L: 1, M: 45.1345, S: 0.02792 },
-  { ageMonths: 10, L: 1, M: 45.6094, S: 0.0279 },
-  { ageMonths: 11, L: 1, M: 46.0398, S: 0.0279 },
-  { ageMonths: 12, L: 1, M: 46.4355, S: 0.02791 },
-  { ageMonths: 13, L: 1, M: 46.8035, S: 0.02793 },
-  { ageMonths: 14, L: 1, M: 47.1487, S: 0.02796 },
-  { ageMonths: 15, L: 1, M: 47.4756, S: 0.02799 },
-  { ageMonths: 16, L: 1, M: 47.7872, S: 0.02803 },
-  { ageMonths: 17, L: 1, M: 48.0853, S: 0.02807 },
-  { ageMonths: 18, L: 1, M: 48.372, S: 0.02812 },
-  { ageMonths: 19, L: 1, M: 48.6479, S: 0.02817 },
-  { ageMonths: 20, L: 1, M: 48.914, S: 0.02823 },
-  { ageMonths: 21, L: 1, M: 49.1708, S: 0.02828 },
-  { ageMonths: 22, L: 1, M: 49.4186, S: 0.02835 },
-  { ageMonths: 23, L: 1, M: 49.6578, S: 0.02841 },
-  { ageMonths: 24, L: 1, M: 49.8888, S: 0.02847 },
+  { ageMonths: 7, L: 1, M: 43.9803, S: 0.02804 },
+  { ageMonths: 8, L: 1, M: 44.53, S: 0.02796 },
+  { ageMonths: 9, L: 1, M: 44.9998, S: 0.02792 },
+  { ageMonths: 10, L: 1, M: 45.4051, S: 0.0279 },
+  { ageMonths: 11, L: 1, M: 45.7573, S: 0.02789 },
+  { ageMonths: 12, L: 1, M: 46.0661, S: 0.02789 },
+  { ageMonths: 13, L: 1, M: 46.3395, S: 0.02789 },
+  { ageMonths: 14, L: 1, M: 46.5844, S: 0.02791 },
+  { ageMonths: 15, L: 1, M: 46.806, S: 0.02792 },
+  { ageMonths: 16, L: 1, M: 47.0088, S: 0.02795 },
+  { ageMonths: 17, L: 1, M: 47.1962, S: 0.02797 },
+  { ageMonths: 18, L: 1, M: 47.3711, S: 0.028 },
+  { ageMonths: 19, L: 1, M: 47.5357, S: 0.02803 },
+  { ageMonths: 20, L: 1, M: 47.6919, S: 0.02806 },
+  { ageMonths: 21, L: 1, M: 47.8408, S: 0.0281 },
+  { ageMonths: 22, L: 1, M: 47.9833, S: 0.02813 },
+  { ageMonths: 23, L: 1, M: 48.1201, S: 0.02817 },
+  { ageMonths: 24, L: 1, M: 48.2515, S: 0.02821 },
 ];
 
 /**
@@ -179,43 +198,66 @@ export const HEAD_GIRLS: WHODataPoint[] = [
   { ageMonths: 0, L: 1, M: 33.8787, S: 0.03496 },
   { ageMonths: 1, L: 1, M: 36.5463, S: 0.0321 },
   { ageMonths: 2, L: 1, M: 38.2521, S: 0.03168 },
-  { ageMonths: 3, L: 1, M: 39.5328, S: 0.03111 },
-  { ageMonths: 4, L: 1, M: 40.5817, S: 0.03067 },
-  { ageMonths: 5, L: 1, M: 41.459, S: 0.03032 },
-  { ageMonths: 6, L: 1, M: 42.1995, S: 0.03004 },
-  { ageMonths: 7, L: 1, M: 42.829, S: 0.02983 },
-  { ageMonths: 8, L: 1, M: 43.3671, S: 0.02966 },
-  { ageMonths: 9, L: 1, M: 43.83, S: 0.02953 },
-  { ageMonths: 10, L: 1, M: 44.2319, S: 0.02942 },
-  { ageMonths: 11, L: 1, M: 44.5844, S: 0.02933 },
-  { ageMonths: 12, L: 1, M: 44.8965, S: 0.02926 },
-  { ageMonths: 13, L: 1, M: 45.1752, S: 0.0292 },
-  { ageMonths: 14, L: 1, M: 45.4265, S: 0.02914 },
-  { ageMonths: 15, L: 1, M: 45.6551, S: 0.0291 },
-  { ageMonths: 16, L: 1, M: 45.865, S: 0.02906 },
-  { ageMonths: 17, L: 1, M: 46.0598, S: 0.02903 },
-  { ageMonths: 18, L: 1, M: 46.2424, S: 0.029 },
-  { ageMonths: 19, L: 1, M: 46.4152, S: 0.02897 },
-  { ageMonths: 20, L: 1, M: 46.5801, S: 0.02895 },
-  { ageMonths: 21, L: 1, M: 46.7384, S: 0.02893 },
-  { ageMonths: 22, L: 1, M: 46.8913, S: 0.02891 },
-  { ageMonths: 23, L: 1, M: 47.0391, S: 0.0289 },
-  { ageMonths: 24, L: 1, M: 47.1822, S: 0.02888 },
+  { ageMonths: 3, L: 1, M: 39.5328, S: 0.0314 },
+  { ageMonths: 4, L: 1, M: 40.5817, S: 0.03119 },
+  { ageMonths: 5, L: 1, M: 41.459, S: 0.03102 },
+  { ageMonths: 6, L: 1, M: 42.1995, S: 0.03087 },
+  { ageMonths: 7, L: 1, M: 42.829, S: 0.03075 },
+  { ageMonths: 8, L: 1, M: 43.3671, S: 0.03063 },
+  { ageMonths: 9, L: 1, M: 43.83, S: 0.03053 },
+  { ageMonths: 10, L: 1, M: 44.2319, S: 0.03044 },
+  { ageMonths: 11, L: 1, M: 44.5844, S: 0.03035 },
+  { ageMonths: 12, L: 1, M: 44.8965, S: 0.03027 },
+  { ageMonths: 13, L: 1, M: 45.1752, S: 0.03019 },
+  { ageMonths: 14, L: 1, M: 45.4265, S: 0.03012 },
+  { ageMonths: 15, L: 1, M: 45.6551, S: 0.03006 },
+  { ageMonths: 16, L: 1, M: 45.865, S: 0.02999 },
+  { ageMonths: 17, L: 1, M: 46.0598, S: 0.02993 },
+  { ageMonths: 18, L: 1, M: 46.2424, S: 0.02987 },
+  { ageMonths: 19, L: 1, M: 46.4152, S: 0.02982 },
+  { ageMonths: 20, L: 1, M: 46.5801, S: 0.02977 },
+  { ageMonths: 21, L: 1, M: 46.7384, S: 0.02972 },
+  { ageMonths: 22, L: 1, M: 46.8913, S: 0.02967 },
+  { ageMonths: 23, L: 1, M: 47.0391, S: 0.02962 },
+  { ageMonths: 24, L: 1, M: 47.1822, S: 0.02957 },
 ];
 
 /**
- * Get WHO data for a specific measurement type and gender
+ * Daily values for the first 13 weeks (day 91), then monthly values from
+ * month 3 (day 91.3), so the two tables meet without a jump
+ */
+function joinDailyAndMonthly(
+  daily: readonly WHODailyRow[],
+  monthly: WHODataPoint[]
+): WHODataPoint[] {
+  return [
+    ...daily.map(([L, M, S], day) => ({ ageMonths: day / DAYS_PER_MONTH, L, M, S })),
+    ...monthly.filter((point) => point.ageMonths >= DAILY_DATA_END_MONTHS),
+  ];
+}
+
+const WHO_DATA = {
+  weight: {
+    male: joinDailyAndMonthly(WEIGHT_BOYS_DAILY, WEIGHT_BOYS),
+    female: joinDailyAndMonthly(WEIGHT_GIRLS_DAILY, WEIGHT_GIRLS),
+  },
+  height: {
+    male: joinDailyAndMonthly(HEIGHT_BOYS_DAILY, HEIGHT_BOYS),
+    female: joinDailyAndMonthly(HEIGHT_GIRLS_DAILY, HEIGHT_GIRLS),
+  },
+  head: {
+    male: joinDailyAndMonthly(HEAD_BOYS_DAILY, HEAD_BOYS),
+    female: joinDailyAndMonthly(HEAD_GIRLS_DAILY, HEAD_GIRLS),
+  },
+};
+
+/**
+ * Get WHO data for a specific measurement type and gender, ordered by age.
+ * The points are not evenly spaced: daily up to 13 weeks, then monthly.
  */
 export function getWHOData(
   measurementType: "weight" | "height" | "head",
   gender: "male" | "female"
 ): WHODataPoint[] {
-  switch (measurementType) {
-    case "weight":
-      return gender === "male" ? WEIGHT_BOYS : WEIGHT_GIRLS;
-    case "height":
-      return gender === "male" ? HEIGHT_BOYS : HEIGHT_GIRLS;
-    case "head":
-      return gender === "male" ? HEAD_BOYS : HEAD_GIRLS;
-  }
+  return WHO_DATA[measurementType][gender];
 }

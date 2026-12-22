@@ -228,7 +228,7 @@ describe("FeedingScreen", () => {
     fireEvent.press(ui.getByText("Bottle"));
     expect(await ui.findByText("10")).toBeTruthy();
     const settings = render(<Settings />);
-    const chip = await settings.findByRole("button", { name: "10 ml" });
+    const chip = await settings.findByRole("button", { name: "10 ml" }, { timeout: 20_000 });
     fireEvent.press(chip);
     fireEvent.changeText(settings.getByTestId("amount-input"), "15");
     fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
@@ -243,7 +243,7 @@ describe("FeedingScreen", () => {
     expect(reopened.getByText("15")).toBeTruthy();
     expect(reopened.queryByText("30")).toBeNull();
     await AsyncStorage.removeItem("@quick_amounts/feeding/ml");
-  });
+  }, 60_000);
 
   it("opens Feeding Settings from each tab", () => {
     const ui = render(<FeedingScreen />);

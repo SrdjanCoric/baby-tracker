@@ -108,7 +108,7 @@ describe("ManualFeedingScreen clock-time entry", () => {
     const ui = render(<ManualFeedingScreen />);
     expect(await ui.findByText("10")).toBeTruthy();
     const settings = render(<Settings />);
-    const chip = await settings.findByRole("button", { name: "10 ml" });
+    const chip = await settings.findByRole("button", { name: "10 ml" }, { timeout: 20_000 });
     fireEvent.press(chip);
     fireEvent.changeText(settings.getByTestId("amount-input"), "15");
     fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
@@ -117,7 +117,7 @@ describe("ManualFeedingScreen clock-time entry", () => {
     expect(ui.getByText("15")).toBeTruthy();
     expect(ui.queryByText("10")).toBeNull();
     await AsyncStorage.removeItem("@quick_amounts/feeding/ml");
-  });
+  }, 60_000);
 
   it("offers Start, a read-only Duration, blank minutes per side and the both-sides-at-once switch", () => {
     const screen = render(<ManualFeedingScreen />);

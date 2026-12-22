@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { MAX_PUMPING_VOLUME_ML } from "@/validators/pumping";
 
 export type AmountActivity = "feeding" | "pumping";
 export type AmountUnit = "oz" | "ml";
@@ -13,9 +14,15 @@ export function resetQuickAmountsCache() {
   cache.clear();
 }
 
-export function isQuickAmount(value: number, unit: AmountUnit) {
-  if (unit === "ml") return Number.isInteger(value) && value >= 1 && value <= 500;
-  return Number.isInteger(value * 2) && value >= 0.5 && value <= 16;
+export const maxQuickAmounts = {
+  feeding: { ml: 500, oz: 16 },
+  pumping: { ml: MAX_PUMPING_VOLUME_ML, oz: 33 },
+};
+
+export function isQuickAmount(value: number, unit: AmountUnit, activity: AmountActivity) {
+  const max = maxQuickAmounts[activity][unit];
+  if (unit === "ml") return Number.isInteger(value) && value >= 1 && value <= max;
+  return Number.isInteger(value * 2) && value >= 0.5 && value <= max;
 }
 
 export function useQuickAmounts(activity: AmountActivity, unit: AmountUnit) {
@@ -39,7 +46,7 @@ export function useQuickAmounts(activity: AmountActivity, unit: AmountUnit) {
           Array.isArray(values) &&
           values.length === 6 &&
           new Set(values).size === 6 &&
-          values.every((value) => typeof value === "number" && isQuickAmount(value, unit))
+          values.every((value) => typeof value === "number" && isQuickAmount(value, unit, activity))
         ) {
           amounts = values.sort((a, b) => a - b);
         }
@@ -56,7 +63,7 @@ export function useQuickAmounts(activity: AmountActivity, unit: AmountUnit) {
       pendingRead = false;
       listeners.delete(receive);
     };
-  }, [key, unit]);
+  }, [key, unit, activity]);
 
   async function save(amounts: number[]) {
     await AsyncStorage.setItem(key, JSON.stringify(amounts));

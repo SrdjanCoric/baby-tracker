@@ -944,7 +944,7 @@ describe("EditFeedingScreen breast duration and minutes per side", () => {
 
     await waitFor(() => expect(mockUpdateFeeding).toHaveBeenCalledTimes(1));
     const input = mockUpdateFeeding.mock.calls[0][1];
-    expect(input).toEqual(expect.objectContaining({ side: "both", notes: "changed" }));
+    expect(input).toEqual({ notes: "changed" });
     expect(input).not.toHaveProperty("leftDurationSeconds");
     expect(input).not.toHaveProperty("rightDurationSeconds");
     expect(input).not.toHaveProperty("lastFinishedSide");

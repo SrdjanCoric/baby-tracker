@@ -31,11 +31,12 @@ export interface CreateGrowthInput {
 }
 
 export interface UpdateGrowthInput {
+  // For clearable fields, null empties the stored value and undefined keeps it.
   measuredAt?: Date;
-  weightKg?: number;
-  heightCm?: number;
-  headCircumferenceCm?: number;
-  notes?: string;
+  weightKg?: number | null;
+  heightCm?: number | null;
+  headCircumferenceCm?: number | null;
+  notes?: string | null;
 }
 
 function generateId(): string {
@@ -116,12 +117,12 @@ export const GrowthStorageService = {
         ...(input.measuredAt !== undefined && {
           measuredAt: input.measuredAt.toISOString(),
         }),
-        ...(input.weightKg !== undefined && { weightKg: input.weightKg }),
-        ...(input.heightCm !== undefined && { heightCm: input.heightCm }),
+        ...(input.weightKg !== undefined && { weightKg: input.weightKg ?? undefined }),
+        ...(input.heightCm !== undefined && { heightCm: input.heightCm ?? undefined }),
         ...(input.headCircumferenceCm !== undefined && {
-          headCircumferenceCm: input.headCircumferenceCm,
+          headCircumferenceCm: input.headCircumferenceCm ?? undefined,
         }),
-        ...(input.notes !== undefined && { notes: input.notes }),
+        ...(input.notes !== undefined && { notes: input.notes ?? undefined }),
         updatedAt: new Date().toISOString(),
       };
 

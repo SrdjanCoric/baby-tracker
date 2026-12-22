@@ -49,4 +49,42 @@ describe("findLastSleepForAwakeTime", () => {
 
     expect(findLastSleepForAwakeTime([doze], 19.5)).toBe(doze);
   });
+
+  it("counts from the end of the night, not from a sleep that lies inside it", () => {
+    const night = { id: "night", startedAt: at(1, 0), endedAt: at(8, 0) };
+    const inside = { id: "inside", startedAt: at(3, 0), endedAt: at(4, 0) };
+
+    expect(findLastSleepForAwakeTime([night, inside])).toBe(night);
+    expect(findLastSleepForAwakeTime([inside, night])).toBe(night);
+  });
+
+  it("ignores an inner sleep that ends together with the night", () => {
+    const night = { id: "night", startedAt: at(1, 0), endedAt: at(8, 0) };
+    const inside = { id: "inside", startedAt: at(6, 0), endedAt: at(8, 0) };
+
+    expect(findLastSleepForAwakeTime([night, inside])).toBe(night);
+  });
+
+  it("still counts from a later sleep that only partly overlaps", () => {
+    const night = { id: "night", startedAt: at(1, 0), endedAt: at(8, 0) };
+    const later = { id: "later", startedAt: at(7, 0), endedAt: at(9, 0) };
+
+    expect(findLastSleepForAwakeTime([night, later])).toBe(later);
+  });
+
+  it("returns a running sleep even when it starts inside a finished one", () => {
+    const nap = { id: "nap", startedAt: at(12, 0), endedAt: at(14, 0) };
+    const running = { id: "running", startedAt: at(13, 0) };
+    const nullEnd = { id: "null-end", startedAt: at(13, 0), endedAt: null };
+
+    expect(findLastSleepForAwakeTime([nap, running])).toBe(running);
+    expect(findLastSleepForAwakeTime([nap, nullEnd])).toBe(nullEnd);
+  });
+
+  it("does not let a running sleep hide a finished one that started after it", () => {
+    const running = { id: "running", startedAt: at(9, 0) };
+    const nap = { id: "nap", startedAt: at(12, 0), endedAt: at(13, 0) };
+
+    expect(findLastSleepForAwakeTime([running, nap])).toBe(nap);
+  });
 });

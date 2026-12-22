@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
 const mockPush = jest.fn();
 const mockDismissAll = jest.fn();
 let mockIsFocused = true;
+let mockTimeTick = 0;
 let mockRemoteLocks: Record<string, {
   startedAt: string;
   startedByName: string;
@@ -26,6 +27,7 @@ jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) => {
       if (key === "dashboard.nextFeedIn") return `Next feed in ${options?.time}`;
+      if (key === "dashboard.goalProgress") return `${options?.current}h / ${options?.goal}h`;
       if (key === "dashboard.feedingTimeNow") return "Feeding time!";
       if (key === "common.durationHM") return `${options?.h}h ${options?.m}m`;
       if (key === "common.durationH") return `${options?.h}h`;
@@ -296,7 +298,7 @@ jest.mock("@/constants/milestones", () => ({
 }));
 
 jest.mock("@/hooks", () => ({
-  useTimeRefresh: () => 0,
+  useTimeRefresh: () => mockTimeTick,
   useBirthdayCelebration: () => ({
     showCelebration: false,
     milestoneAge: null,
@@ -897,6 +899,28 @@ describe("HomeScreen", () => {
       });
       render(<HomeScreen />);
       expect(screen.getByTestId("progress-sleep")).toBeTruthy();
+    });
+
+    it("updates today's sleep as time passes, without a new sleep entry", () => {
+      let minutes = 420;
+      const sleepContext = {
+        ...mockUseSleep(),
+        getTodaysTotalSleepMinutes: () => minutes,
+        getDailyProgress: () => Math.floor((minutes / 840) * 100),
+      };
+      mockUseSleep.mockReturnValue(sleepContext);
+      const view = render(<HomeScreen />);
+      expect(screen.getByTestId("time-since-sleep")).toHaveTextContent("7h / 14h");
+      expect(screen.getByTestId("progress-sleep")).toHaveTextContent("50%");
+
+      minutes = 0; // The day start passed.
+      mockTimeTick += 60_000;
+      view.rerender(<HomeScreen />);
+
+      mockTimeTick = 0;
+
+      expect(screen.getByTestId("progress-sleep")).toHaveTextContent("0%", { exact: true });
+      expect(screen.getByTestId("time-since-sleep")).toHaveTextContent("0h / 14h");
     });
 
     it("displays tummy time progress", () => {

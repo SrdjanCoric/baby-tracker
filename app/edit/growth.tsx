@@ -1,3 +1,5 @@
+import { useOpenedEntry } from "@/hooks/useOpenedEntry";
+import { editedField } from "@/utils/entry-edit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useGrowth } from "@/contexts/growth-context";
 import { useBaby, useTimeFormat, useUnits } from "@/contexts";
 import { formatDate, formatTime } from "@/utils/time";
+import { parseDecimalInput } from "@/utils/decimal-input";
 import { kgToLbs, lbsToKg, cmToInches, inchesToCm } from "@/utils/growth";
 import { exitModal } from "@/navigation";
 
@@ -23,9 +26,7 @@ export default function EditGrowthScreen() {
   const { weightUnit, heightUnit } = useUnits();
   const { measurements, updateMeasurement, deleteMeasurement } = useGrowth();
 
-  const measurement = useMemo(() => {
-    return measurements.find((m) => m.id === id) ?? null;
-  }, [measurements, id]);
+  const measurement = useOpenedEntry(measurements, id);
 
   const [weightKg, setWeightKg] = useState("");
   const [heightCm, setHeightCm] = useState("");
@@ -50,18 +51,18 @@ export default function EditGrowthScreen() {
     }
   }, [measurement, isInitialized, weightUnit, heightUnit]);
 
+  const originalWeight = measurement?.weightKg
+    ? String(weightUnit === "lbs" ? kgToLbs(measurement.weightKg) : measurement.weightKg)
+    : "";
+  const originalHeight = measurement?.heightCm
+    ? String(heightUnit === "in" ? cmToInches(measurement.heightCm) : measurement.heightCm)
+    : "";
+  const originalHead = measurement?.headCircumferenceCm
+    ? String(heightUnit === "in" ? cmToInches(measurement.headCircumferenceCm) : measurement.headCircumferenceCm)
+    : "";
   const hasChanges = useMemo(() => {
     if (!measurement || !isInitialized) return false;
 
-    const originalWeight = measurement.weightKg
-      ? String(weightUnit === "lbs" ? kgToLbs(measurement.weightKg) : measurement.weightKg)
-      : "";
-    const originalHeight = measurement.heightCm
-      ? String(heightUnit === "in" ? cmToInches(measurement.heightCm) : measurement.heightCm)
-      : "";
-    const originalHead = measurement.headCircumferenceCm
-      ? String(heightUnit === "in" ? cmToInches(measurement.headCircumferenceCm) : measurement.headCircumferenceCm)
-      : "";
     const originalNotes = measurement.notes ?? "";
 
     return (
@@ -70,7 +71,7 @@ export default function EditGrowthScreen() {
       headCircumferenceCm !== originalHead ||
       notes !== originalNotes
     );
-  }, [measurement, isInitialized, weightKg, heightCm, headCircumferenceCm, notes, weightUnit, heightUnit]);
+  }, [measurement, isInitialized, weightKg, heightCm, headCircumferenceCm, notes, originalWeight, originalHeight, originalHead]);
 
   usePreventRemove(hasChanges, ({ data }) => {
     Alert.alert(
@@ -87,37 +88,36 @@ export default function EditGrowthScreen() {
     );
   });
 
-  const parseDecimal = (value: string): number | undefined => {
-    if (!value) return undefined;
-    const normalized = value.replace(",", ".");
-    const parsed = parseFloat(normalized);
-    return isNaN(parsed) ? undefined : parsed;
-  };
-
   const handleSave = useCallback(async () => {
     if (!selectedBaby || !measurement) return;
 
+    // Scales show grams, so three decimals are normal here.
+    const weightRaw = parseDecimalInput(weightKg, { threeDecimals: "accept" });
+    const heightRaw = parseDecimalInput(heightCm, { threeDecimals: "accept" });
+    const headRaw = parseDecimalInput(headCircumferenceCm, { threeDecimals: "accept" });
+    if (weightRaw === null || heightRaw === null || headRaw === null) {
+      Alert.alert(t("growth.title"), t("validation.invalidAmount"));
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const weightRaw = parseDecimal(weightKg);
-      const heightRaw = parseDecimal(heightCm);
-      const headRaw = parseDecimal(headCircumferenceCm);
-
       const weight = weightRaw !== undefined
         ? (weightUnit === "lbs" ? lbsToKg(weightRaw) : weightRaw)
-        : undefined;
+        : null;
       const height = heightRaw !== undefined
         ? (heightUnit === "in" ? inchesToCm(heightRaw) : heightRaw)
-        : undefined;
+        : null;
       const head = headRaw !== undefined
         ? (heightUnit === "in" ? inchesToCm(headRaw) : headRaw)
-        : undefined;
+        : null;
 
       await updateMeasurement(measurement.id, {
-        weightKg: weight,
-        heightCm: height,
-        headCircumferenceCm: head,
-        notes: notes || undefined,
+        // Untouched numbers are left out: converting them to pounds or inches and back would round them.
+        weightKg: weightKg === originalWeight ? undefined : weight,
+        heightCm: heightCm === originalHeight ? undefined : height,
+        headCircumferenceCm: headCircumferenceCm === originalHead ? undefined : head,
+        notes: editedField(measurement.notes, notes),
       });
       // Reset initialized state so hasChanges returns false and navigation can proceed
       setIsInitialized(false);
@@ -125,7 +125,7 @@ export default function EditGrowthScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [selectedBaby, measurement, weightKg, heightCm, headCircumferenceCm, notes, updateMeasurement, router, weightUnit, heightUnit]);
+  }, [selectedBaby, measurement, weightKg, heightCm, headCircumferenceCm, notes, updateMeasurement, router, weightUnit, heightUnit, originalWeight, originalHeight, originalHead, t]);
 
   const handleDelete = useCallback(() => {
     if (!measurement) return;

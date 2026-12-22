@@ -41,10 +41,11 @@ export interface CreateTummyTimeInput {
 }
 
 export interface UpdateTummyTimeInput {
+  // For clearable fields, null empties the stored value and undefined keeps it.
   startedAt?: Date;
   endedAt?: Date;
   durationSeconds?: number;
-  notes?: string;
+  notes?: string | null;
 }
 
 export interface ActiveTummyTimeTimerData extends Partial<TimerIdentity>, TimerLockReconciliationSnapshot {
@@ -174,7 +175,7 @@ export const TummyTimeStorageService = {
         ...(input.durationSeconds !== undefined && {
           durationSeconds: input.durationSeconds,
         }),
-        ...(input.notes !== undefined && { notes: input.notes }),
+        ...(input.notes !== undefined && { notes: input.notes ?? undefined }),
         updatedAt: new Date().toISOString(),
       };
 

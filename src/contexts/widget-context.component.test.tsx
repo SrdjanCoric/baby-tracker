@@ -46,6 +46,9 @@ let mockBaby: { id: string; name: string; birthDate?: string } = {
   name: "Sofi",
 };
 let mockWakeWindowConfig: Record<string, unknown> | null = null;
+let mockUser: { id: string; householdId?: string } = { id: "user-1" };
+let mockSleepLoading = false;
+const mockRpc = jest.fn().mockResolvedValue({ data: true, error: null });
 let mockLocks: Array<{
   babyId: string;
   activityType: string;
@@ -57,6 +60,10 @@ let mockLocks: Array<{
 
 jest.mock("@/hooks/useTimeRefresh", () => ({
   useTimeRefresh: (intervalMs: number | null) => mockUseTimeRefresh(intervalMs),
+}));
+
+jest.mock("@/services/supabase", () => ({
+  supabase: { rpc: (...args: unknown[]) => mockRpc(...args) },
 }));
 
 jest.mock("./baby-context", () => ({
@@ -82,6 +89,7 @@ jest.mock("./sleep-context", () => ({
     pendingMorningConfirmations: [],
     sleepPredictionModel: null,
     isComputingModel: false,
+    isLoading: mockSleepLoading,
     qualifyingDayCount: 0,
     predictionBannerDismissed: false,
     selectedNapCount: null,
@@ -119,7 +127,7 @@ jest.mock("./active-timers-context", () => ({
 }));
 
 jest.mock("./auth-context", () => ({
-  useAuth: () => ({ user: { id: "user-1" }, session: null }),
+  useAuth: () => ({ user: mockUser, session: null }),
 }));
 
 jest.mock("./time-format-context", () => ({
@@ -201,6 +209,46 @@ function activeTimers() {
     },
   };
 }
+
+describe("WidgetProvider saved sleep prediction", () => {
+  const show = async () => {
+    const view = render(<WidgetProvider><CaptureWidgetData /></WidgetProvider>);
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    view.unmount();
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockRpc.mockClear();
+    mockTimerState = makeTimerState(false);
+    mockLocks = [];
+    mockBaby = { id: "baby-1", name: "Sofi", birthDate: "2026-01-01" };
+    mockWakeWindowConfig = CONFIGURED_WAKE_WINDOWS;
+    mockUser = { id: "user-1", householdId: "household-1" };
+  });
+  afterEach(() => {
+    mockUser = { id: "user-1" };
+    mockSleepLoading = false;
+    jest.useRealTimers();
+  });
+
+  it("sends the card's result to the server for reminders", async () => {
+    await show();
+    expect(mockRpc).toHaveBeenCalledTimes(1);
+    expect(mockRpc).toHaveBeenCalledWith("save_sleep_prediction", expect.objectContaining({
+      p_baby_id: "baby-1", p_kind: null, p_predicted_at: null,
+    }));
+  });
+
+  it("sends nothing while sleeps load or without a household", async () => {
+    mockSleepLoading = true;
+    await show();
+    mockSleepLoading = false;
+    mockUser = { id: "user-1" };
+    await show();
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+});
 
 describe("WidgetProvider running timer payload", () => {
   beforeEach(() => {

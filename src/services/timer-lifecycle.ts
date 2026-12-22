@@ -43,6 +43,8 @@ import {
   readPendingTimerStop,
 } from "./timer-stop-coordinator";
 import { showTimerConflictNotice } from "./timer-conflict-notice";
+import { isLongTimerQuestionOpen } from "./long-timer-questions";
+import { mustAskBeforeSaving } from "@/utils/long-timer";
 import {
   calculateTimerDurationSeconds,
   excludesResumedPauses,
@@ -380,6 +382,9 @@ export async function syncObservedOwnedTimerLock<
   }
 
   if (observedTimerInstanceIdRef.current === activeTimer.timerInstanceId) {
+    // The widget removes the server timer when it stops one, so until the
+    // parent answers this phone has the only copy.
+    if (isLongTimerQuestionOpen(activeTimer.timerInstanceId)) return;
     observedTimerInstanceIdRef.current = null;
     await onVanished(activeTimer);
   }
@@ -881,7 +886,10 @@ export async function restoreTimerLifecycle<
           identity.timerInstanceId,
           new Date(activeTimer.startedAt)
         );
-        if (!sameServerTimer) {
+        if (
+          !sameServerTimer &&
+          !isLongTimerQuestionOpen(identity.timerInstanceId)
+        ) {
           await endAdapterLiveActivity(
             activeTimer.liveActivityId ?? liveActivityIdRef.current
           );
@@ -966,6 +974,28 @@ export async function restoreTimerLifecycle<
           await adapter.storage.clearActiveTimer(baby.id);
           await endAdapterLiveActivity(activeTimer.liveActivityId);
           showTimerConflictNotice(reconciliation.lockHolderName);
+          return;
+        }
+        if (
+          mustAskBeforeSaving(
+            adapter.activityType,
+            {
+              startTime: startedAt,
+              isPaused: payload.isPaused,
+              totalPausedMs: payload.totalPausedMs,
+            },
+            requestedStopTime
+          )
+        ) {
+          await endAdapterLiveActivity(activeTimer.liveActivityId);
+          adapter.dispatchRestoreTimer(
+            restoredTimer(
+              activeTimer.startedAt,
+              "conflicted",
+              identity,
+              payload
+            )
+          );
           return;
         }
         const completion = await acceptTimerCompletion(

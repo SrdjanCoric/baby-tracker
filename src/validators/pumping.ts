@@ -18,6 +18,8 @@ export interface PumpingValidationResult {
   errors: Record<string, string>;
 }
 
+export const MAX_PUMPING_VOLUME_ML = 1000;
+
 export function validatePumpingSide(side: string): side is BreastSide {
   return ["left", "right", "both"].includes(side);
 }
@@ -29,8 +31,8 @@ export function validatePumpingVolume(volumeMl: number | undefined): string | nu
   if (volumeMl <= 0) {
     return "validation.volumePositive";
   }
-  if (volumeMl > 500) {
-    return "validation.volumeTooLarge500ml";
+  if (volumeMl > MAX_PUMPING_VOLUME_ML) {
+    return "validation.volumeTooLarge1000ml";
   }
   return null;
 }
@@ -124,8 +126,8 @@ export function validateManualPumpingVolume(volumeMl: number | undefined): strin
   if (volumeMl <= 0) {
     return "validation.volumePositive";
   }
-  if (volumeMl > 500) {
-    return "validation.volumeTooLarge500ml";
+  if (volumeMl > MAX_PUMPING_VOLUME_ML) {
+    return "validation.volumeTooLarge1000ml";
   }
   return null;
 }

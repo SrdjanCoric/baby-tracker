@@ -226,7 +226,6 @@ describe("EditTummyTimeScreen start and duration editing", () => {
 
     await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
     expect(mockUpdateTummyTime.mock.calls[0][1]).toEqual({
-      notes: "legacy paused tummy time",
       startedAt: new Date("2026-08-07T09:58:00.000Z"),
       endedAt: new Date("2026-08-07T10:10:05.000Z"),
       durationSeconds: 605,
@@ -281,7 +280,6 @@ describe("EditTummyTimeScreen start and duration editing", () => {
 
     await waitFor(() => expect(mockUpdateTummyTime).toHaveBeenCalledTimes(1));
     expect(mockUpdateTummyTime.mock.calls[0][1]).toEqual({
-      notes: "legacy paused tummy time",
       startedAt: new Date("2026-08-07T09:00:00.000Z"),
       endedAt: new Date("2026-08-07T10:00:00.000Z"),
       durationSeconds: 3600,

@@ -19,6 +19,7 @@ import { getCrdtSync } from './crdt-sync-instance';
 import { compareClocks, type ClockedRecord, type FieldClocks } from './crdt';
 import { recordBreadcrumb, reportIssue } from "@/utils/observability-sink";
 import { fitStorableValues } from "./storable-values";
+import { renameLegacyColumns } from "./legacy-columns";
 
 /** A server write failure that keeps the Postgres error code for classification. */
 class SyncWriteError extends Error {
@@ -962,7 +963,12 @@ export class SyncEngine {
     // through to the hard-delete path below (today's behavior — never worse).
     if (isCrdtTable(table) && (type === 'CREATE' || type === 'UPDATE' || (type === 'DELETE' && data))) {
       if (!data) throw new Error(`${type} operation requires data`);
-      const { field_clocks, ...unchecked } = data;
+      const { field_clocks, ...queued } = data;
+      const { record: unchecked, clocks } = renameLegacyColumns(
+        table,
+        queued,
+        (field_clocks as FieldClocks | undefined) ?? {}
+      );
       const { record, cleared, trimmed } = fitStorableValues(table, unchecked);
       if (cleared.length > 0) {
         reportIssue({
@@ -988,7 +994,7 @@ export class SyncEngine {
         {
           p_table: table,
           p_record: { id: entityId, ...record },
-          p_field_clocks: (field_clocks as FieldClocks | undefined) ?? {},
+          p_field_clocks: clocks,
           p_operation_id: operation.id,
           p_expected_user_id: authRun.context.userId,
           ...(completion

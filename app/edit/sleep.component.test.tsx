@@ -256,7 +256,6 @@ describe("EditSleepScreen clock-time editing", () => {
     await waitFor(() => expect(mockUpdateSleep).toHaveBeenCalledTimes(1));
     expect(mockUpdateSleep).toHaveBeenCalledWith("sleep-1", {
       type: "nap",
-      notes: "legacy paused sleep",
       startedAt: new Date("2026-08-06T08:00:00.000Z"),
       endedAt: editedEnd,
       durationSeconds: 5400,

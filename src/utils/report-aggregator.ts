@@ -3,6 +3,7 @@
  * Aggregates statistics for PDF report sections
  */
 
+import { visibleStoolColor } from "./stool-color";
 import type { StoredFeedingEntry } from "@/services/feeding-storage";
 import type { StoredSleepEntry } from "@/services/sleep-storage";
 import type { StoredDiaperEntry } from "@/services/diaper-storage";
@@ -305,8 +306,9 @@ export function aggregateDiapers(
 
   const stoolColors: Record<string, number> = {};
   filtered.forEach((d) => {
-    if (d.stoolColor) {
-      stoolColors[d.stoolColor] = (stoolColors[d.stoolColor] || 0) + 1;
+    const stoolColor = visibleStoolColor(d);
+    if (stoolColor) {
+      stoolColors[stoolColor] = (stoolColors[stoolColor] || 0) + 1;
     }
   });
 
@@ -406,40 +408,40 @@ export function aggregateGrowth(
 
     if (g.weightKg != null) {
       point.weight = g.weightKg;
-      if (babyGender && ageMonths >= 0 && ageMonths <= 24) {
+      if (babyGender) {
         const result = calculatePercentileFromMeasurement(
           babyGender,
           ageMonths,
           g.weightKg,
           "weight"
         );
-        point.weightPercentile = Math.round(result.percentile);
+        if (result) point.weightPercentile = Math.round(result.percentile);
       }
     }
 
     if (g.heightCm != null) {
       point.height = g.heightCm;
-      if (babyGender && ageMonths >= 0 && ageMonths <= 24) {
+      if (babyGender) {
         const result = calculatePercentileFromMeasurement(
           babyGender,
           ageMonths,
           g.heightCm,
           "height"
         );
-        point.heightPercentile = Math.round(result.percentile);
+        if (result) point.heightPercentile = Math.round(result.percentile);
       }
     }
 
     if (g.headCircumferenceCm != null) {
       point.headCircumference = g.headCircumferenceCm;
-      if (babyGender && ageMonths >= 0 && ageMonths <= 24) {
+      if (babyGender) {
         const result = calculatePercentileFromMeasurement(
           babyGender,
           ageMonths,
           g.headCircumferenceCm,
           "head"
         );
-        point.headPercentile = Math.round(result.percentile);
+        if (result) point.headPercentile = Math.round(result.percentile);
       }
     }
 

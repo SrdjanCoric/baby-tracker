@@ -2856,7 +2856,7 @@ struct PumpingVolumeEntryView: View {
                 .buttonStyle(.plain)
 
                 Button {
-                    volumeDouble = min(500, volumeDouble + 10)
+                    volumeDouble = min(1000, volumeDouble + 10)
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 14))
@@ -2884,7 +2884,7 @@ struct PumpingVolumeEntryView: View {
             .tint(WatchActivityType.pumping.primaryColor)
         }
         .focusable()
-        .digitalCrownRotation($volumeDouble, from: 0, through: 500, by: 5)
+        .digitalCrownRotation($volumeDouble, from: 0, through: 1000, by: 5)
         .navigationTitle(L.volume)
     }
 }

@@ -48,6 +48,7 @@ const APP_STORAGE_PREFIXES = [
   "@sleep_custom_goal:",
   "@sleep_milestone_check:",
   "@sleep_dismissed_milestones:",
+  "@saved_sleep_prediction:",
   "@diapers:",
   "@pumpings:",
   "@active_pumping_timer:",

@@ -437,6 +437,8 @@ describe("aggregateDiapers", () => {
       createMockDiaper({ type: "dirty", stoolColor: "yellow" }),
       createMockDiaper({ id: "d2", type: "dirty", stoolColor: "yellow" }),
       createMockDiaper({ id: "d3", type: "dirty", stoolColor: "brown" }),
+      createMockDiaper({ id: "d4", type: "wet", stoolColor: "green" }),
+      createMockDiaper({ id: "d5", type: "dry", stoolColor: "green" }),
     ];
 
     const stats = aggregateDiapers(
@@ -445,8 +447,7 @@ describe("aggregateDiapers", () => {
       new Date("2024-01-31T23:59:59Z")
     );
 
-    expect(stats.stoolColors.yellow).toBe(2);
-    expect(stats.stoolColors.brown).toBe(1);
+    expect(stats.stoolColors).toEqual({ yellow: 2, brown: 1 });
   });
 
   it("calculates average per day", () => {
@@ -569,6 +570,34 @@ describe("aggregateGrowth", () => {
     expect(stats.measurements[0].weightPercentile).toBeDefined();
     expect(stats.measurements[0].heightPercentile).toBeDefined();
     expect(stats.measurements[0].headPercentile).toBeDefined();
+  });
+
+  it.each([
+    { day: 730, shown: true },
+    { day: 731, shown: false },
+    { day: 913, shown: false },
+  ])("percentile at day $day of life is shown: $shown", ({ day, shown }) => {
+    const birthDate = new Date("2022-01-15T00:00:00Z");
+    const measuredAt = new Date(birthDate.getTime() + day * 86_400_000 + 3_600_000);
+    const stats = aggregateGrowth(
+      [
+        createMockGrowth({
+          measuredAt: measuredAt.toISOString(),
+          weightKg: 12.5,
+          heightCm: 88,
+          headCircumferenceCm: 48,
+        }),
+      ],
+      birthDate,
+      new Date("2026-01-01T00:00:00Z"),
+      birthDate,
+      "male"
+    );
+
+    expect(stats.latestWeight?.value).toBe(12.5);
+    expect(stats.latestWeight?.percentile !== undefined).toBe(shown);
+    expect(stats.latestHeight?.percentile !== undefined).toBe(shown);
+    expect(stats.latestHeadCircumference?.percentile !== undefined).toBe(shown);
   });
 
   it("calculates weight and height gain", () => {

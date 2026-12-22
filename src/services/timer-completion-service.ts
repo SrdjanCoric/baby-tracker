@@ -113,6 +113,40 @@ export async function acceptTimerCompletion(
   return record;
 }
 
+/**
+ * Accepts a completion with the end the parent confirmed. Unlike a repeated
+ * stop, it replaces the end of an earlier stop that never got saved.
+ */
+export async function acceptConfirmedTimerCompletion(
+  babyId: string,
+  activityType: TimerActivityType,
+  startedAt: string,
+  identity: TimerIdentity,
+  confirmedStopTime: Date
+): Promise<TimerCompletionRecord> {
+  const completion = await acceptTimerCompletion(
+    babyId,
+    activityType,
+    startedAt,
+    identity,
+    confirmedStopTime
+  );
+  const stoppedAt = confirmedStopTime.toISOString();
+  if (completion.status !== "pending" || completion.stoppedAt === stoppedAt) {
+    return completion;
+  }
+  const confirmed: TimerCompletionRecord = { ...completion, stoppedAt };
+  const records = await getCompletionRecords(babyId, activityType);
+  await saveCompletionRecords(
+    babyId,
+    activityType,
+    records.map(record =>
+      record.timerInstanceId === completion.timerInstanceId ? confirmed : record
+    )
+  );
+  return confirmed;
+}
+
 export async function markTimerCompletionDurable(
   completion: TimerCompletionRecord
 ): Promise<TimerCompletionRecord> {

@@ -55,6 +55,7 @@ jest.mock("react-i18next", () => ({
         "common.durationH": `${options?.h || 0}h`,
         "common.durationM": `${options?.m || 0}m`,
         "dashboard.driftBedtimeTitle": "Bedtime seems earlier",
+        "dashboard.driftBedtimeLaterTitle": "Bedtime seems later",
         "dashboard.driftBedtimeBody": `Over the last 5 days, bedtime has been around ${options?.time || ""}`,
         "dashboard.driftBedtimeUpdate": `Update to ${options?.time || ""}`,
         "dashboard.driftBedtimeKeep": `Keep ${options?.time || ""}`,
@@ -607,7 +608,8 @@ describe("SleepPredictionCard", () => {
         sleepPredictionModel: makeModel(),
         driftDetection: {
           type: "bedtime",
-          suggestedHour: 18.5,
+          suggestedHour: 18,
+          exactHour: 18.25,
           currentHour: 19,
         },
       };
@@ -623,6 +625,22 @@ describe("SleepPredictionCard", () => {
       render(<SleepPredictionCard babyName="Sofija" />);
       await act(async () => {});
       expect(screen.getByText("Bedtime seems earlier")).toBeTruthy();
+    });
+
+    it("says bedtime seems later when the suggested hour is later", async () => {
+      mockUseSleepReturn = {
+        ...mockUseSleepReturn,
+        driftDetection: {
+          type: "bedtime",
+          suggestedHour: 21,
+          exactHour: 20.75,
+          currentHour: 19,
+        },
+      };
+      render(<SleepPredictionCard babyName="Sofija" />);
+      await act(async () => {});
+      expect(screen.getByText("Bedtime seems later")).toBeTruthy();
+      expect(screen.queryByText("Bedtime seems earlier")).toBeNull();
     });
 
     it("shows update and keep buttons", async () => {
@@ -656,6 +674,7 @@ describe("SleepPredictionCard", () => {
         driftDetection: {
           type: "morning",
           suggestedHour: 6,
+          exactHour: 6,
           currentHour: 7,
         },
       };

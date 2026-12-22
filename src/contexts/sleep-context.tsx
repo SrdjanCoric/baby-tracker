@@ -1,4 +1,5 @@
 import { findLastSleepForAwakeTime } from "@/utils/sleep-intervals";
+import { calculateTodaysSleepMinutes } from "@/utils/todays-sleep";
 import { useTimerMutationAccessError } from "@/hooks/useTimerMutationAccessError";
 import { TimerNoteStorage } from "@/services/timer-note-storage";
 import React, {
@@ -70,6 +71,7 @@ import {
   getAgeFallbackModel,
   getQualifyingDayCount,
   detectBedtimeDrift,
+  isDriftDismissed,
   detectMorningDrift,
   resolveMorningSleep,
   BEDTIME_ZONE_MINUTES,
@@ -88,6 +90,8 @@ import {
   useBabyProviderBinding,
 } from "@/hooks/useBabyProviderBinding";
 import { useBabySwitch } from "@/hooks/useBabySwitch";
+import { useLongTimerStop } from "@/hooks/useLongTimerStop";
+import type { TimerKept } from "@/services/long-timer-questions";
 import { useActivityRangeLoader } from "@/hooks/useActivityRangeLoader";
 import type {
   ActivityRangeLoadOptions,
@@ -464,9 +468,9 @@ interface SleepContextValue extends SleepState {
     customStartTime?: Date,
     requestedIdentity?: TimerIdentity
   ) => Promise<TimerLockResult>;
-  stopSleep: (requestedEndTime?: Date) => Promise<StoredSleepEntry | null>;
+  stopSleep: (requestedEndTime?: Date) => Promise<StoredSleepEntry | null | TimerKept>;
   discardSleep: () => Promise<boolean>;
-  stopRemoteSleep: (requestedEndTime?: Date) => Promise<StoredSleepEntry | null>;
+  stopRemoteSleep: (requestedEndTime?: Date) => Promise<StoredSleepEntry | null | TimerKept>;
   editSleepStartTime: (startedAt: Date) => Promise<void>;
   changeSleepType: (sleepType: SleepType) => void;
   pauseSleep: (requestedPauseTime?: Date) => Promise<void>;
@@ -1272,14 +1276,8 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
               )
             : null);
 
-        if (drift && driftDismissedRef.current) {
-          const dismissed = driftDismissedRef.current;
-          if (
-            dismissed.type === drift.type &&
-            Math.abs(dismissed.suggestedHour - drift.suggestedHour) < 0.5
-          ) {
-            drift = null;
-          }
+        if (drift && isDriftDismissed(drift, driftDismissedRef.current)) {
+          drift = null;
         }
       }
 
@@ -1498,19 +1496,20 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
   const completeSleepTimer = useCallback(
     async (
       requestedEndTime?: Date,
-      discard = false
+      discard = false,
+      askedTimer?: ActiveSleepTimer
     ): Promise<StoredSleepEntry | null | true> => {
-      if (!selectedBaby || !state.activeTimer) return null;
-      if (discard) {
+      const activeTimer = askedTimer ?? state.activeTimer;
+      if (!selectedBaby || !activeTimer) return null;
+      if (discard && !askedTimer) {
         const lock = getLockForActivity(selectedBaby.id, "sleep");
-        if (!isTimerStarter(lock, state.activeTimer.lockState, user?.id)) return null;
+        if (!isTimerStarter(lock, activeTimer.lockState, user?.id)) return null;
       }
       if (isStoppingRef.current) return null;
       isStoppingRef.current = true;
       stoppingBabyIdRef.current = selectedBaby.id;
       setIsStopping(true);
 
-      const activeTimer = state.activeTimer;
       // After a switch to another baby the ref belongs to that baby; this
       // stop ends only the Live Activity it had when it began.
       const stopLiveActivityId = liveActivityIdRef.current;
@@ -1703,23 +1702,16 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  const stopSleep = useCallback(
-    async (requestedEndTime?: Date): Promise<StoredSleepEntry | null> => {
-      const result = await completeSleepTimer(requestedEndTime);
-      return result === true ? null : result;
-    },
-    [completeSleepTimer]
-  );
   const discardSleep = useCallback(
     async (): Promise<boolean> =>
       (await completeSleepTimer(undefined, true)) === true,
     [completeSleepTimer]
   );
 
-  const stopRemoteSleep = useCallback(
-    async (requestedEndTime?: Date): Promise<StoredSleepEntry | null> => {
+  const completeRemoteTimer = useCallback(
+    async (requestedEndTime?: Date, askedLock?: ServerActiveTimerLock): Promise<StoredSleepEntry | null> => {
       if (!selectedBaby || !user?.id || !user.householdId) return null;
-      const lock = getLockForActivity(selectedBaby.id, "sleep");
+      const lock = askedLock ?? getLockForActivity(selectedBaby.id, "sleep");
       if (!lock || lock.startedBy === user.id || isStoppingRef.current) return null;
       isStoppingRef.current = true;
       stoppingBabyIdRef.current = selectedBaby.id;
@@ -1784,6 +1776,18 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
       user?.id,
     ]
   );
+
+  const { stop: stopSleep, stopRemote: stopRemoteSleep } = useLongTimerStop({
+    activityType: "sleep",
+    babyId: selectedBaby?.id,
+    userId: user?.id,
+    timer: selectedBabyActiveTimer,
+    records: state.sleeps,
+    getLockForActivity,
+    refreshLocks,
+    complete: completeSleepTimer,
+    completeRemote: completeRemoteTimer,
+  });
 
   const changeSleepType = useCallback(
     (sleepType: SleepType) => {
@@ -2261,33 +2265,17 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     state.wakeWindowConfig?.dayEndHour,
   ]);
 
-  const getTodaysTotalSleepMinutes = useCallback((): number => {
-    const now = new Date();
-    const dayStart = state.wakeWindowConfig?.dayStartHour ?? 6;
-    const windowStart = new Date(now);
-    windowStart.setHours(dayStart, 0, 0, 0);
-    if (now.getHours() < dayStart) {
-      windowStart.setDate(windowStart.getDate() - 1);
-    }
-    const windowEnd = new Date(windowStart);
-    windowEnd.setDate(windowEnd.getDate() + 1);
-
-    let totalSeconds = 0;
-    for (const s of state.sleeps) {
-      const start = new Date(s.startedAt);
-      const end = s.endedAt ? new Date(s.endedAt) : now;
-
-      if (end <= windowStart || start >= windowEnd) continue;
-
-      const clampedStart = start < windowStart ? windowStart : start;
-      const clampedEnd = end > windowEnd ? windowEnd : end;
-      totalSeconds += Math.floor(
-        (clampedEnd.getTime() - clampedStart.getTime()) / 1000
-      );
-    }
-
-    return Math.floor(totalSeconds / 60);
-  }, [state.sleeps, state.wakeWindowConfig?.dayStartHour]);
+  const getTodaysTotalSleepMinutes = useCallback(
+    (): number =>
+      calculateTodaysSleepMinutes({
+        sleeps: state.sleeps,
+        timer: selectedBabyActiveTimer,
+        babyId: selectedBaby?.id,
+        wakeWindowConfig: state.wakeWindowConfig,
+        now: new Date(),
+      }),
+    [state.sleeps, selectedBabyActiveTimer, selectedBaby?.id, state.wakeWindowConfig]
+  );
 
   const getWakeWindowProgress = useCallback((): number | undefined => {
     const lastSleep = getLastSleep();
@@ -2605,8 +2593,10 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
 
   const dismissDrift = useCallback(async (): Promise<void> => {
     if (!selectedBaby || !state.driftDetection) return;
-    const { type, suggestedHour } = state.driftDetection;
-    const dismissed = { type, suggestedHour };
+    // The unrounded time, so a usual bedtime that moves a few minutes across the
+    // half hour does not bring the same suggestion back.
+    const { type, exactHour } = state.driftDetection;
+    const dismissed = { type, suggestedHour: exactHour };
     driftDismissedRef.current = dismissed;
     dispatch({ type: "SET_DRIFT_DETECTION", payload: null });
     await SleepStorageService.setDriftDismissed(selectedBaby.id, dismissed);

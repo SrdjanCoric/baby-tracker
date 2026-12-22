@@ -218,14 +218,32 @@ describe("PercentileCalculator", () => {
       expect(result.ageMonths).toBe(0);
     });
 
-    it("should clamp age above 24 to 24", () => {
+    // WHO's table for children under 2 ends at 730 completed days
+    it.each([
+      { label: "24 months", ageMonths: 24 },
+      { label: "day 730", ageMonths: 730 / 30.4375 },
+      { label: "the evening of day 730", ageMonths: 730.9 / 30.4375 },
+    ])("should still give a percentile at $label", ({ ageMonths }) => {
       const result = calculatePercentileFromMeasurement(
         "male",
-        30,
-        12.0,
+        ageMonths,
+        12.1515,
         "weight"
       );
-      expect(result.ageMonths).toBe(24);
+      expect(result?.percentile).toBeCloseTo(50, 0);
+      expect(result?.ageMonths).toBeLessThanOrEqual(24);
+    });
+
+    it.each([
+      { label: "day 731", ageMonths: 731 / 30.4375 },
+      { label: "25 months", ageMonths: 25 },
+      { label: "30 months", ageMonths: 30 },
+    ])("should not give a percentile at $label", ({ ageMonths }) => {
+      for (const type of ["weight", "height", "head"] as const) {
+        expect(
+          calculatePercentileFromMeasurement("male", ageMonths, 50, type)
+        ).toBeNull();
+      }
     });
   });
 

@@ -16,6 +16,7 @@ import { SleepMilestoneSuggestionModal, NoBabyScreen } from "@/components";
 import { MorningSleepConfirmation } from "@/components/MorningSleepConfirmation";
 import { ModalCloseButton } from "@/components/ModalCloseButton";
 import { exitModal } from "@/navigation";
+import { TIMER_KEPT } from "@/services/long-timer-questions";
 import { useColorScheme } from "nativewind";
 import { NewOwnerOnboardingStorageService } from "@/services/new-owner-onboarding-storage";
 import { RunningTimerStartEditor } from "@/components/RunningTimerStartEditor";
@@ -142,7 +143,7 @@ export default function SleepScreen() {
     try {
       napAlert.resetAlert();
       nightSleepAlert.resetAlert();
-      await stopSleep();
+      if ((await stopSleep()) === TIMER_KEPT) return;
       exitModal(router);
     } finally {
       isStoppingRef.current = false;

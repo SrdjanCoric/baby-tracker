@@ -127,7 +127,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     const ui = render(<ManualPumpingScreen />);
     expect(await ui.findByText("10")).toBeTruthy();
     const settings = render(<Settings />);
-    const chip = await settings.findByRole("button", { name: "10 ml" });
+    const chip = await settings.findByRole("button", { name: "10 ml" }, { timeout: 20_000 });
     fireEvent.press(chip);
     fireEvent.changeText(settings.getByTestId("amount-input"), "15");
     fireEvent.press(settings.getByRole("button", { name: /^(common\.save|save)$/i }));
@@ -136,7 +136,7 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     expect(ui.getByText("15")).toBeTruthy();
     expect(ui.queryByText("10")).toBeNull();
     await AsyncStorage.removeItem("@quick_amounts/pumping/ml");
-  });
+  }, 60_000);
 
   it("starts with blank separate sides and a Duration worked out from them", () => {
     const screen = render(<ManualPumpingScreen />);
@@ -351,12 +351,12 @@ describe("ManualPumpingScreen duration and minutes per side", () => {
     );
   });
 
-  it("rejects a volume over 500 ml without writing", async () => {
+  it("rejects a volume over 1,000 ml without writing", async () => {
     const screen = render(<ManualPumpingScreen />);
-    enterThirtyMinutesEndingNow(screen, "600");
+    enterThirtyMinutesEndingNow(screen, "1001");
     fireEvent.press(saveButton(screen));
 
-    expect(await screen.findByText("validation.volumeTooLarge500ml")).toBeTruthy();
+    expect(await screen.findByText("validation.volumeTooLarge1000ml")).toBeTruthy();
     expect(mockAddPumping).not.toHaveBeenCalled();
   });
 

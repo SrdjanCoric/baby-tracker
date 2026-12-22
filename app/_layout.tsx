@@ -16,6 +16,7 @@ import * as SplashScreen from "expo-splash-screen";
 import * as Linking from "expo-linking";
 import { AuthProvider, BabyProvider, FeedingProvider, SleepProvider, DiaperProvider, PumpingProvider, GrowthProvider, TummyTimeProvider, MilestonesProvider, ThemeProvider, UnitProvider, TimeFormatProvider, DashboardConfigProvider, HouseholdProvider, SyncProvider, NotificationProvider, LanguageProvider, ActiveTimersProvider, WidgetProvider, HealthProvider, useTheme, useAuth, useNotifications, useWidget } from "@/contexts";
 import { AchievementProvider } from "@/contexts/achievement-context";
+import { LongTimerQuestion } from "@/components/LongTimerQuestion";
 import { SyncAuthGate } from "@/components/SyncAuthGate";
 import { ObservabilityScope } from "@/components/ObservabilityScope";
 import { ReturningUserProfileFallback } from "@/components/ReturningUserProfileFallback";
@@ -416,6 +417,7 @@ function RootLayout() {
                                         <GlobalTimerAlertWatcher>
                                         <StoreReviewHandler>
                                           <AppContent />
+                                          <LongTimerQuestion />
                                         </StoreReviewHandler>
                                         </GlobalTimerAlertWatcher>
                                         </WatchMessageHandler>
