@@ -102,6 +102,36 @@
         "@types/jsdom",
         "jsdom"
       ]
+    },
+    {
+      "advisory": "GHSA-42h4-gpjh-8xhf",
+      "package": "domutils",
+      "dependencyPaths": [
+        "node_modules/domutils"
+      ],
+      "exposure": "domutils 3 reaches the project only through css-select, which react-native-svg loads in its separate css entry point for SVG files with style sheets. The app's own code never imports that entry point. The advisory needs a very large or deeply nested document; the app passes no such input to it. The impact would be limited to a slow or crashed app on one phone.",
+      "reason": "The fix is only in domutils 4.1.0, a major release outside the range css-select 5 accepts. Owner approved temporary risk acceptance on 2026-12-23; remove this entry once react-native-svg or css-select accepts a patched domutils.",
+      "upstream": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-01-31",
+      "allowedDependents": [
+        "css-select"
+      ]
+    },
+    {
+      "advisory": "GHSA-67qx-9g9r-35qr",
+      "package": "domutils",
+      "dependencyPaths": [
+        "node_modules/domutils"
+      ],
+      "exposure": "domutils 3 reaches the project only through css-select, which react-native-svg loads in its separate css entry point for SVG files with style sheets. The app's own code never imports that entry point. The advisory needs a crafted RSS or Atom feed; the app passes no such input to it. The impact would be limited to a slow or crashed app on one phone.",
+      "reason": "The fix is only in domutils 4.1.0, a major release outside the range css-select 5 accepts. Owner approved temporary risk acceptance on 2026-12-23; remove this entry once react-native-svg or css-select accepts a patched domutils.",
+      "upstream": "https://github.com/advisories/GHSA-67qx-9g9r-35qr",
+      "owner": "Srdjan Coric",
+      "expiresOn": "2027-01-31",
+      "allowedDependents": [
+        "css-select"
+      ]
     }
   ]
 }
