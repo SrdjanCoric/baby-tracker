@@ -65,6 +65,7 @@ export default function SignInScreen() {
   const [resumeAttempt, setResumeAttempt] = useState(0);
   const hasResumedOnboardingRef = useRef(false);
   const postAuthPromiseRef = useRef<Promise<void> | null>(null);
+  const lastLinkEmailRef = useRef<string | null>(null);
   const hasOnboardingIntent = Boolean(onboardingIntent || resumeOnboarding === "true");
   const isAccountCreationIntent = onboardingIntent === "create-account";
   const isReturningUserIntent = onboardingIntent === "returning-user";
@@ -236,14 +237,19 @@ export default function SignInScreen() {
     setIsMagicLinkLoading(true);
 
     try {
+      const linkEmail = validation.normalizedEmail!;
       const { error: magicLinkError } = await signInWithMagicLink(
-        validation.normalizedEmail!,
+        linkEmail,
         { createAccount: onboardingIntent !== "sign-in" && onboardingIntent !== "returning-user" }
       );
 
-      if (magicLinkError) {
+      // A repeat request is refused for a minute; the link already sent still works.
+      const linkAlreadySent = lastLinkEmailRef.current === linkEmail &&
+        magicLinkError?.code === "over_email_send_rate_limit";
+      if (magicLinkError && !linkAlreadySent) {
         Alert.alert(t("common.error"), t("auth.magicLinkError"));
       } else {
+        lastLinkEmailRef.current = linkEmail;
         Alert.alert(
           t("auth.magicLinkSentTitle"),
           t("auth.magicLinkSentMessage"),

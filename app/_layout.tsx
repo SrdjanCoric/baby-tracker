@@ -7,7 +7,8 @@ import {
 } from "@/services/observability";
 import { readWhenStorageReadable } from "@/utils/storage-readable";
 import { useEffect, useState, useRef } from "react";
-import { View, ActivityIndicator, Platform } from "react-native";
+import { ActivityIndicator, Alert, Platform, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -210,11 +211,22 @@ export function WatchMessageHandler({ children }: { children: React.ReactNode })
   return <>{children}</>;
 }
 
-function DeepLinkHandler({ children }: { children: React.ReactNode }) {
+export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const hasHandledInitialUrl = useRef(false);
 
   useEffect(() => {
-    const handleDeepLink = async (url: string) => {
+    const hasSession = async () => {
+      const result = await supabase.auth.getSession();
+      return Boolean(result?.data?.session);
+    };
+
+    /** Resolves to false only when a sign-in link did not sign the person in. */
+    const handleDeepLink = async (url: string): Promise<boolean> => {
       const widgetActivities = ["feeding", "sleep", "diaper", "pumping", "growth", "tummyTime"];
       for (const activity of widgetActivities) {
         if (!url.includes(`sofibaby://${activity}`)) continue;
@@ -224,7 +236,7 @@ function DeepLinkHandler({ children }: { children: React.ReactNode }) {
           new Date().toISOString()
         );
         if (command) await appendExternalTimerCommand(command);
-        return;
+        return true;
       }
 
       if (url.includes("login-callback") || url.includes("auth/callback")) {
@@ -257,7 +269,7 @@ function DeepLinkHandler({ children }: { children: React.ReactNode }) {
           if (code) {
             const { error } = await supabase.auth.exchangeCodeForSession(code);
             if (error) console.error("[DeepLink] Authentication failed");
-            return;
+            return !error || (await hasSession());
           }
 
           // Implicit flow: set session directly
@@ -267,7 +279,7 @@ function DeepLinkHandler({ children }: { children: React.ReactNode }) {
               refresh_token: refreshToken,
             });
             if (error) console.error("[DeepLink] Authentication failed");
-            return;
+            return !error || (await hasSession());
           }
 
           // OTP verification
@@ -277,18 +289,24 @@ function DeepLinkHandler({ children }: { children: React.ReactNode }) {
               type: type as 'email' | 'magiclink',
             });
             if (error) console.error("[DeepLink] Authentication failed");
-            return;
+            return !error || (await hasSession());
           }
 
-          await supabase.auth.getSession();
+          return await hasSession();
         } catch {
           console.error("[DeepLink] Authentication failed");
+          return false;
         }
       }
+      return true;
     };
 
     const subscription = Linking.addEventListener("url", async ({ url }) => {
-      await handleDeepLink(url);
+      const handled = await handleDeepLink(url);
+      // iOS opens no callback screen for a running app, so report failure here.
+      if (!handled && Platform.OS === "ios") {
+        Alert.alert(tRef.current("common.error"), tRef.current("auth.oauthError"));
+      }
     });
 
     if (!hasHandledInitialUrl.current) {

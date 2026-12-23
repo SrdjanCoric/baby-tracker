@@ -10,6 +10,7 @@ const mockBack = jest.fn();
 const mockRefreshUserProfile = jest.fn();
 const mockSignIn = jest.fn();
 const mockSignInWithGoogle = jest.fn();
+const mockSignInWithMagicLink = jest.fn();
 let mockIsAuthenticated = true;
 let mockUser: { id: string; householdId: string | null; displayName: string | null } | null = {
   id: "user-1",
@@ -32,7 +33,7 @@ jest.mock("@/contexts", () => ({
     isAuthenticated: mockIsAuthenticated,
     signIn: mockSignIn,
     signUp: jest.fn(),
-    signInWithMagicLink: jest.fn(),
+    signInWithMagicLink: mockSignInWithMagicLink,
     signInWithGoogle: mockSignInWithGoogle,
     signInWithApple: jest.fn(),
     isAppleSignInAvailable: false,
@@ -93,6 +94,32 @@ describe("SignInScreen onboarding return", () => {
       expect(NewOwnerOnboardingStorageService.cancelAuthentication).toHaveBeenCalledTimes(1);
       expect(mockBack).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("points to the email already sent when a repeat request is refused", async () => {
+    mockSearchParams = { onboardingIntent: "create-account" };
+    mockIsAuthenticated = false;
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    const refused = { error: { code: "over_email_send_rate_limit" } };
+    mockSignInWithMagicLink
+      .mockResolvedValueOnce({ error: null })
+      .mockResolvedValueOnce(refused)
+      .mockResolvedValueOnce(refused);
+
+    const view = render(<SignInScreen />);
+    const submit = async (email: string, calls: number) => {
+      fireEvent.changeText(view.getByTestId("email-input"), email);
+      fireEvent(view.getByTestId("email-input"), "submitEditing");
+      await waitFor(() => expect(alert).toHaveBeenCalledTimes(calls));
+    };
+
+    await submit("parent@example.com", 1);
+    await submit("parent@example.com", 2);
+    expect(alert.mock.calls[1][0]).toBe("auth.magicLinkSentTitle");
+
+    await submit("other@example.com", 3);
+    expect(alert.mock.calls[2][1]).toBe("auth.magicLinkError");
+    alert.mockRestore();
   });
 
   it("submits development credentials from the password keyboard", async () => {

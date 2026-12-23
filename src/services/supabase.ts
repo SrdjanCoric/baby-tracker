@@ -36,6 +36,10 @@ const { storage, lock } = sharedBridge
     })
   : { storage: AsyncStorage, lock: undefined };
 
+export const authStorage = storage;
+/** Where the auth library keeps the one-time key a sign-in email link needs. */
+export const authCodeVerifierKey = `${sessionStorageKey}-code-verifier`;
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage,

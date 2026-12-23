@@ -21,7 +21,8 @@ try {
 
 // Required for web browser auth session to work properly
 WebBrowser.maybeCompleteAuthSession();
-import { supabase } from "@/services/supabase";
+import { authCodeVerifierKey, authStorage, supabase } from "@/services/supabase";
+import { requestEmailSignInLink } from "@/services/email-sign-in-link";
 import { setStorageUserId } from "@/services/storage-prefix";
 import { clearSyncData } from "@/contexts/sync-context";
 import { clearWidgetData, purgeLegacyAppGroupAccessToken, purgeStaleSharedSessionOnFirstLaunch } from "@/services/widget-data-service";
@@ -394,15 +395,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     options?: { createAccount?: boolean }
   ) => {
-    const { error } = await supabase.auth.signInWithOtp({
+    return requestEmailSignInLink(supabase.auth, authStorage, authCodeVerifierKey, {
       email,
       options: {
         emailRedirectTo: AUTH_CONFIG.OAUTH_REDIRECT_URI,
         shouldCreateUser: options?.createAccount ?? true,
       },
     });
-
-    return { error };
   }, []);
 
   const signInWithGoogle = useCallback(async (): Promise<SocialAuthResult> => {

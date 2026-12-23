@@ -1,10 +1,11 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   View,
   Text,
   TextInput,
   Pressable,
-  Modal,
+  BackHandler,
+  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
@@ -18,6 +19,13 @@ interface DisplayNamePromptProps {
   onComplete: () => void;
 }
 
+/**
+ * Asks for a name after sign-in, drawn inside the sign-in screen.
+ *
+ * This is deliberately not a native Modal: iOS silently drops a Modal opened
+ * while the sign-in sheet is still animating, which left people who opened an
+ * email link signed in but looking at the sign-in form.
+ */
 export function DisplayNamePrompt({ visible, onComplete }: DisplayNamePromptProps) {
   const { t } = useTranslation();
   const { isDark } = useTheme();
@@ -56,13 +64,16 @@ export function DisplayNamePrompt({ visible, onComplete }: DisplayNamePromptProp
     }
   }, [name, updateDisplayName, onComplete, t]);
 
+  useEffect(() => {
+    if (!visible) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => true);
+    return () => subscription.remove();
+  }, [visible]);
+
+  if (!visible) return null;
+
   return (
-    <Modal
-      visible={visible}
-      animationType="fade"
-      transparent
-      statusBarTranslucent
-    >
+    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal testID="display-name-prompt">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
@@ -166,6 +177,6 @@ export function DisplayNamePrompt({ visible, onComplete }: DisplayNamePromptProp
           </View>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </View>
   );
 }
