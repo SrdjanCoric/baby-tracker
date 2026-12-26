@@ -45,8 +45,8 @@ describe("holiday decorations", () => {
     }
   });
 
-  it("disappears by itself when 1 January ends", () => {
-    jest.setSystemTime(new Date(2027, 0, 1, 23, 59, 30));
+  it("disappears by itself when 2 January ends", () => {
+    jest.setSystemTime(new Date(2027, 0, 2, 23, 59, 30));
     renderDecorations();
     expect(screen.getByTestId("santa-hat", HIDDEN)).toBeTruthy();
     act(() => jest.advanceTimersByTime(60000));

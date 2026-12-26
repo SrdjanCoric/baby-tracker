@@ -73,7 +73,7 @@ describe("useDailySnowfall", () => {
     jest.setSystemTime(new Date(2026, 11, 26, 3));
     expect((await start()).result.current.isSnowing).toBe(false);
 
-    jest.setSystemTime(new Date(2027, 0, 2, 12));
+    jest.setSystemTime(new Date(2027, 0, 3, 12));
     expect((await start()).result.current.isSnowing).toBe(false);
 
     jest.setSystemTime(new Date(2026, 11, 26, 12));

@@ -1,11 +1,11 @@
 /**
- * Holiday decorations run from 24 December to the end of 1 January, every year,
+ * Holiday decorations run from 24 December to the end of 2 January, every year,
  * by the phone's own date.
  */
 export function isHolidaySeason(date: Date): boolean {
   const month = date.getMonth();
   const day = date.getDate();
-  return (month === 11 && day >= 24) || (month === 0 && day === 1);
+  return (month === 11 && day >= 24) || (month === 0 && day <= 2);
 }
 
 const SNOWFALL_START_HOUR = 7;
@@ -136,12 +136,12 @@ export function isSnowSeason(
 const NEW_YEAR_GREETING_START_HOUR = 8;
 const NEW_YEAR_GREETING_END_HOUR = 20;
 
-/** The New Year message shows on 1 January from 08:00 up to 20:00, phone time. */
+/** The New Year message shows on 1 and 2 January from 08:00 up to 20:00, phone time. */
 export function isNewYearGreetingTime(date: Date): boolean {
   const hour = date.getHours();
   return (
     date.getMonth() === 0 &&
-    date.getDate() === 1 &&
+    date.getDate() <= 2 &&
     hour >= NEW_YEAR_GREETING_START_HOUR &&
     hour < NEW_YEAR_GREETING_END_HOUR
   );

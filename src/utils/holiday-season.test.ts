@@ -14,7 +14,8 @@ describe("isHolidaySeason", () => {
     [new Date(2026, 11, 31, 23, 59, 59), true],
     [new Date(2027, 0, 1, 0, 0, 0), true],
     [new Date(2027, 0, 1, 23, 59, 59), true],
-    [new Date(2027, 0, 2, 0, 0, 0), false],
+    [new Date(2027, 0, 2, 23, 59, 59), true],
+    [new Date(2027, 0, 3, 0, 0, 0), false],
     [new Date(2027, 5, 24, 12), false],
     [new Date(2027, 11, 24, 0, 0, 0), true],
   ])("%s is %s", (date, expected) => {
@@ -55,7 +56,7 @@ describe("isSnowSeason", () => {
   });
 
   it("does not snow outside the season", () => {
-    expect(isSnowSeason(new Date(2027, 0, 2, 12), "Europe/Belgrade")).toBe(false);
+    expect(isSnowSeason(new Date(2027, 0, 3, 12), "Europe/Belgrade")).toBe(false);
   });
 
   it("treats an unknown time zone as northern", () => {
@@ -71,7 +72,11 @@ describe("isNewYearGreetingTime", () => {
     [new Date(2027, 0, 1, 19, 59), true],
     [new Date(2027, 0, 1, 20, 0), false],
     [new Date(2026, 11, 31, 12), false],
-    [new Date(2027, 0, 2, 12), false],
+    [new Date(2027, 0, 2, 7, 59), false],
+    [new Date(2027, 0, 2, 8, 0), true],
+    [new Date(2027, 0, 2, 19, 59), true],
+    [new Date(2027, 0, 2, 20, 0), false],
+    [new Date(2027, 0, 3, 12), false],
     [new Date(2028, 0, 1, 12), true],
   ])("%s is %s", (date, expected) => {
     expect(isNewYearGreetingTime(date)).toBe(expected);

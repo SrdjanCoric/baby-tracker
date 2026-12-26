@@ -55,6 +55,25 @@ describe("useNewYearGreeting", () => {
     expect(result.current).toMatchObject({ isVisible: true, year: 2028 });
   });
 
+  it("shows on 2 January to a parent who did not open the app on the 1st", async () => {
+    jest.setSystemTime(new Date(2027, 0, 2, 9));
+    expect((await open()).result.current).toMatchObject({ isVisible: true, year: 2027 });
+  });
+
+  it("does not show on 2 January again after 1 January, but does the next year", async () => {
+    const first = await open();
+    expect(first.result.current.isVisible).toBe(true);
+    first.unmount();
+
+    jest.setSystemTime(new Date(2027, 0, 2, 9));
+    const second = await open();
+    expect(second.result.current.isVisible).toBe(false);
+    second.unmount();
+
+    jest.setSystemTime(new Date(2028, 0, 2, 9));
+    expect((await open()).result.current).toMatchObject({ isVisible: true, year: 2028 });
+  });
+
   it("does not repeat after the app is closed without dismissing it", async () => {
     const first = await open();
     expect(first.result.current.isVisible).toBe(true);
@@ -66,7 +85,7 @@ describe("useNewYearGreeting", () => {
     ["before 08:00", new Date(2027, 0, 1, 7, 30)],
     ["from 20:00", new Date(2027, 0, 1, 20)],
     ["on 31 December", new Date(2026, 11, 31, 12)],
-    ["on 2 January", new Date(2027, 0, 2, 12)],
+    ["on 3 January", new Date(2027, 0, 3, 12)],
   ])("stays away %s", async (_label, date) => {
     jest.setSystemTime(date);
     const { result } = await open();
