@@ -2065,6 +2065,11 @@
     "year_few": "godine",
     "year_other": "godina"
   },
+  "newYear": {
+    "title": "Srećna Nova godina!",
+    "message": "Vama i vašoj porodici želim puno sreće ❤️",
+    "role": "Sofijin tata"
+  },
   "achievements": {
     "unlocked": "Dostignuće Otključano",
     "allMilestonesComplete": "Sve razvojne prekretnice završene",

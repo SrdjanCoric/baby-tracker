@@ -297,14 +297,36 @@ jest.mock("@/constants/milestones", () => ({
   AGE_GROUPS: [{ key: "0-3m", label: "0-3 months" }],
 }));
 
+let mockShowCelebration = false;
 jest.mock("@/hooks", () => ({
   useTimeRefresh: () => mockTimeTick,
   useBirthdayCelebration: () => ({
-    showCelebration: false,
+    showCelebration: mockShowCelebration,
     milestoneAge: null,
     dismiss: jest.fn(),
   }),
 }));
+
+const mockUseDailySnowfall = jest.fn((_canPlay: boolean) => ({
+  isSnowing: false,
+  endSnowfall: jest.fn(),
+}));
+jest.mock("@/hooks/useDailySnowfall", () => ({
+  useDailySnowfall: (canPlay: boolean) => mockUseDailySnowfall(canPlay),
+}));
+
+let mockIsGreetingPending = false;
+const mockUseNewYearGreeting = jest.fn((_options: { canShow: boolean; isPreempted: boolean }) => ({
+  year: 2027,
+  isVisible: false,
+  isPending: mockIsGreetingPending,
+  dismiss: jest.fn(),
+}));
+jest.mock("@/hooks/useNewYearGreeting", () => ({
+  useNewYearGreeting: (options: { canShow: boolean; isPreempted: boolean }) =>
+    mockUseNewYearGreeting(options),
+}));
+jest.mock("@/components/holiday/NewYearModal", () => ({ NewYearModal: () => null }));
 
 let mockIsSwitchingBaby = false;
 jest.mock("@/hooks/useBabyDataReady", () => ({
@@ -316,6 +338,8 @@ import HomeScreen from "./index";
 describe("HomeScreen", () => {
   beforeEach(() => {
     mockIsSwitchingBaby = false;
+    mockShowCelebration = false;
+    mockIsGreetingPending = false;
     mockFeedingReminders = { enabled: false, intervalHours: 3 };
     jest.clearAllMocks();
     mockRemoteLocks = {};
@@ -388,6 +412,60 @@ describe("HomeScreen", () => {
       stopRemoteTummyTime: mockStopRemoteTummyTime,
       pauseTummyTime: jest.fn(),
       resumeTummyTime: jest.fn(),
+    });
+  });
+
+  describe("falling snow", () => {
+    it("may play when Home is open and nothing else is going on", () => {
+      render(<HomeScreen />);
+      expect(mockUseDailySnowfall).toHaveBeenLastCalledWith(true);
+    });
+
+    it("waits while another caregiver's timer runs", () => {
+      mockRemoteLocks = {
+        sleep: { startedAt: new Date().toISOString(), startedByName: "Ana" },
+      };
+      render(<HomeScreen />);
+      expect(mockUseDailySnowfall).toHaveBeenLastCalledWith(false);
+    });
+
+    it("waits while a birthday message is open", () => {
+      mockShowCelebration = true;
+      render(<HomeScreen />);
+      expect(mockUseDailySnowfall).toHaveBeenLastCalledWith(false);
+    });
+
+    it("waits for the New Year message", () => {
+      mockIsGreetingPending = true;
+      render(<HomeScreen />);
+      expect(mockUseDailySnowfall).toHaveBeenLastCalledWith(false);
+    });
+
+    it("waits while Home is not in front", () => {
+      mockIsFocused = false;
+      render(<HomeScreen />);
+      expect(mockUseDailySnowfall).toHaveBeenLastCalledWith(false);
+    });
+  });
+
+  describe("New Year message", () => {
+    it("may show when Home is free", () => {
+      render(<HomeScreen />);
+      expect(mockUseNewYearGreeting).toHaveBeenLastCalledWith({ canShow: true, isPreempted: false });
+    });
+
+    it("never covers a running timer", () => {
+      mockRemoteLocks = {
+        feeding: { startedAt: new Date().toISOString(), startedByName: "Ana" },
+      };
+      render(<HomeScreen />);
+      expect(mockUseNewYearGreeting).toHaveBeenLastCalledWith({ canShow: false, isPreempted: false });
+    });
+
+    it("gives way to a birthday message", () => {
+      mockShowCelebration = true;
+      render(<HomeScreen />);
+      expect(mockUseNewYearGreeting).toHaveBeenLastCalledWith({ canShow: true, isPreempted: true });
     });
   });
 

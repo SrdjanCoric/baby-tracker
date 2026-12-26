@@ -1972,6 +1972,11 @@
     "year_one": "År",
     "year_other": "År"
   },
+  "newYear": {
+    "title": "Godt nytt år!",
+    "message": "Jeg ønsker deg og familien din et år fylt med glede ❤️",
+    "role": "Pappaen til Sofi"
+  },
   "achievements": {
     "unlocked": "Prestasjon låst opp",
     "allMilestonesComplete": "Alle milepæler er nådd",

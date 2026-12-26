@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBaby } from "@/contexts";
+import { SantaHat } from "./holiday/SantaHat";
 
 function useTranslatedBabyAge() {
   const { t } = useTranslation();
@@ -138,6 +139,7 @@ function BabySelector({ onAddBaby }: BabySelectorProps) {
           `}
         >
           <Text className="text-xl">👶</Text>
+          <SantaHat />
         </View>
         <View className="ml-3 flex-1">
           <Text

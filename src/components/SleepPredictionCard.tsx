@@ -1,5 +1,6 @@
 import { Animated, Easing, Image, type ImageSourcePropType, Platform, Pressable, Text, View, useColorScheme } from "react-native";
 import { SleepPredictionInfoModal } from "./SleepPredictionInfoModal";
+import { SnowCap } from "./holiday/SnowCap";
 import { useTimeRefresh } from "@/hooks/useTimeRefresh";
 import { memo, useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -825,6 +826,7 @@ const SleepPredictionCardInner = ({
           )}
         </View>
       </View>
+      <SnowCap borderTopWidth={2} borderSideWidth={1} />
       <SleepPredictionInfoModal
         visible={showInfoModal}
         onClose={() => setShowInfoModal(false)}

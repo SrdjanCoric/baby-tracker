@@ -1972,6 +1972,11 @@
     "year_one": "Jahr",
     "year_other": "Jahre"
   },
+  "newYear": {
+    "title": "Frohes neues Jahr!",
+    "message": "Ich wünsche dir und deiner Familie ganz viel Glück ❤️",
+    "role": "Sofis Papa"
+  },
   "achievements": {
     "unlocked": "Erfolg freigeschaltet",
     "allMilestonesComplete": "Alle Meilensteine abgeschlossen",

@@ -1972,6 +1972,11 @@
     "year_one": "an",
     "year_other": "ans"
   },
+  "newYear": {
+    "title": "Bonne année !",
+    "message": "Tout le bonheur du monde à vous et à votre famille ❤️",
+    "role": "Papa de Sofi"
+  },
   "achievements": {
     "unlocked": "Succès déverrouillé",
     "allMilestonesComplete": "Toutes les étapes terminées",

@@ -1974,6 +1974,11 @@
     "year_one": "Ano",
     "year_other": "Anos"
   },
+  "newYear": {
+    "title": "Feliz Ano Novo!",
+    "message": "Muita felicidade para si e para toda a sua família ❤️",
+    "role": "Pai da Sofi"
+  },
   "achievements": {
     "unlocked": "Conquista Desbloqueada",
     "allMilestonesComplete": "Todos os Marcos Completos",

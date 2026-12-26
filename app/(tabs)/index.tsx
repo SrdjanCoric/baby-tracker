@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { AppState, RefreshControl, ScrollView, View, Platform } from "react-native";
+import { AppState, RefreshControl, ScrollView, View, Platform, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
@@ -8,6 +8,8 @@ import { useColorScheme } from "nativewind";
 import { getActionColor } from "@/constants/design-tokens";
 import { useTimeRefresh, useBirthdayCelebration } from "@/hooks";
 import { useIsSwitchingBaby } from "@/hooks/useBabyDataReady";
+import { useDailySnowfall } from "@/hooks/useDailySnowfall";
+import { useNewYearGreeting } from "@/hooks/useNewYearGreeting";
 
 const isAndroid = Platform.OS === "android";
 
@@ -26,6 +28,9 @@ import { MilestoneCelebrationModal } from "@/components/MilestoneCelebrationModa
 import { MilestoneToast } from "@/components/MilestoneToast";
 import { useAchievements } from "@/contexts/achievement-context";
 import { TipCarousel } from "@/components/TipCarousel";
+import { NewYearModal } from "@/components/holiday/NewYearModal";
+import { Snowfall } from "@/components/holiday/Snowfall";
+import { SNOW_CAP_RISE } from "@/components/holiday/SnowCap";
 import { useFeeding, useSleep, useDiaper, usePumping, useGrowth, useTummyTime, useMilestones, useHealth, useActiveTimers, useBaby, useAuth, useUnits, useDashboardConfig, useNotifications } from "@/contexts";
 import { getDashboardLayout } from "@/utils/dashboard-layout";
 import { Alert } from "react-native";
@@ -70,6 +75,7 @@ export default function HomeScreen() {
   const tFn = t as TranslateFn;
   const router = useRouter();
   const isFocused = useIsFocused();
+  const { height: windowHeight } = useWindowDimensions();
   const timeTick = useTimeRefresh(60000);
 
   // A dashboard tap starts a navigation that takes a few frames to commit. A second
@@ -115,12 +121,12 @@ export default function HomeScreen() {
   }, [isFocused, releaseNavigationLock, router]);
 
   const { config: dashboardConfig } = useDashboardConfig();
-  const { activeTimer: feedingActiveTimer, isStopping: isStoppingFeeding, getLastFeeding, suggestedSide, refreshFeedings, stopBreastfeeding, stopRemoteBreastfeeding, pauseBreastfeeding, resumeBreastfeeding } = useFeeding();
-  const { activeTimer: sleepActiveTimer, isStopping: isStoppingSleep, getLastSleep, getTodaysTotalSleepMinutes, dailyGoalMinutes, getDailyProgress: getSleepDailyProgress, refreshSleeps, stopSleep, stopRemoteSleep, pauseSleep, resumeSleep, wakeWindowConfig, getCurrentNapSlot } = useSleep();
+  const { activeTimer: feedingActiveTimer, isStopping: isStoppingFeeding, getLastFeeding, suggestedSide, refreshFeedings, stopBreastfeeding, stopRemoteBreastfeeding, pauseBreastfeeding, resumeBreastfeeding, isLoading: isFeedingLoading } = useFeeding();
+  const { activeTimer: sleepActiveTimer, isStopping: isStoppingSleep, getLastSleep, getTodaysTotalSleepMinutes, dailyGoalMinutes, getDailyProgress: getSleepDailyProgress, refreshSleeps, stopSleep, stopRemoteSleep, pauseSleep, resumeSleep, wakeWindowConfig, getCurrentNapSlot, isLoading: isSleepLoading } = useSleep();
   const { diapers, getTodaysCounts, refreshDiapers } = useDiaper();
-  const { activeTimer: pumpingActiveTimer, isStopping: isStoppingPumping, getLastPumping, getTodaysTotalVolume, getLastSide, refreshPumpings, stopRemotePumping, pausePumping, resumePumping } = usePumping();
+  const { activeTimer: pumpingActiveTimer, isStopping: isStoppingPumping, getLastPumping, getTodaysTotalVolume, getLastSide, refreshPumpings, stopRemotePumping, pausePumping, resumePumping, isLoading: isPumpingLoading } = usePumping();
   const { getMeasurementHistory, getWeightChange, refreshMeasurements } = useGrowth();
-  const { activeTimer: tummyTimeActiveTimer, isStopping: isStoppingTummyTime, getDailyProgress: getTummyTimeDailyProgress, getTodaysTotalSeconds, getTodaysSessionCount, dailyGoalSeconds, refreshTummyTimes, stopTummyTime, stopRemoteTummyTime, pauseTummyTime, resumeTummyTime } = useTummyTime();
+  const { activeTimer: tummyTimeActiveTimer, isStopping: isStoppingTummyTime, getDailyProgress: getTummyTimeDailyProgress, getTodaysTotalSeconds, getTodaysSessionCount, dailyGoalSeconds, refreshTummyTimes, stopTummyTime, stopRemoteTummyTime, pauseTummyTime, resumeTummyTime, isLoading: isTummyTimeLoading } = useTummyTime();
   const { getYesCountForAge, getNotSureCountForAge, getTotalCountForAge, isAgeCompleted, getStarsEarned, getCurrentAgeGroup, refreshResponses: refreshMilestones } = useMilestones();
   const { getLastHealth, refreshHealth } = useHealth();
   const { temperatureUnit, volumeUnit } = useUnits();
@@ -132,7 +138,7 @@ export default function HomeScreen() {
   // so the cards and sleep prediction never show the previous baby's data.
   const isSwitchingBaby = useIsSwitchingBaby();
   const { session, user } = useAuth();
-  const { isLockedByOther, getLockedByName, getLockForActivity, refreshLocks } = useActiveTimers();
+  const { isLockedByOther, getLockedByName, getLockForActivity, refreshLocks, isLoading: areLocksLoading } = useActiveTimers();
   const isAuthenticated = !!session?.access_token;
 
   const { showCelebration, milestoneAge, dismiss: dismissCelebration } = useBirthdayCelebration(selectedBaby);
@@ -1030,6 +1036,22 @@ export default function HomeScreen() {
     [dashboardConfig.cards]
   );
 
+  // Cards locked by another caregiver's timer are see-through, so snow would show behind the time.
+  const hasRunningTimer = Object.values(cardPropsMap).some(
+    (card) => card.isActive || card.isLockedByOther
+  );
+  const isHomeFree = isFocused && !!selectedBaby && !isSwitchingBaby && !hasRunningTimer;
+  const hasCelebration = showCelebration || !!pendingCelebration;
+  const areTimersLoading =
+    isFeedingLoading || isSleepLoading || isPumpingLoading || isTummyTimeLoading || areLocksLoading;
+  const newYearGreeting = useNewYearGreeting({
+    canShow: isHomeFree && !areTimersLoading,
+    isPreempted: hasCelebration,
+  });
+  const { isSnowing, endSnowfall } = useDailySnowfall(
+    isHomeFree && !hasCelebration && !newYearGreeting.isPending
+  );
+
   return (
     <SafeAreaView className="flex-1 bg-surface dark:bg-surface-dark" edges={["top"]} testID="home-screen">
       <BabyHeader
@@ -1040,11 +1062,22 @@ export default function HomeScreen() {
         onTipToggle={selectedBaby ? handleToggleTips : undefined}
       />
 
+      {isSnowing && (
+        <View style={{ height: 0, zIndex: -1 }}>
+          <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: windowHeight }}>
+            <Snowfall onEnd={endSnowfall} />
+          </View>
+        </View>
+      )}
+
       <ScrollView
         className="flex-1"
+        // iOS has no space above the first card, so borrow it from the header's own
+        // padding. Without it the scroll view would cut off snow resting on the card.
+        style={isAndroid ? undefined : { marginTop: -SNOW_CAP_RISE }}
         contentContainerStyle={{
           paddingHorizontal: isAndroid ? 12 : 16,
-          paddingTop: isAndroid ? 8 : 0,
+          paddingTop: isAndroid ? 8 : SNOW_CAP_RISE,
           paddingBottom: isAndroid ? 16 : 24,
         }}
         showsVerticalScrollIndicator={false}
@@ -1120,6 +1153,12 @@ export default function HomeScreen() {
           </>
         )}
       </ScrollView>
+
+      <NewYearModal
+        visible={newYearGreeting.isVisible}
+        year={newYearGreeting.year}
+        onClose={newYearGreeting.dismiss}
+      />
 
       {selectedBaby && (
         <BirthdayCelebrationModal

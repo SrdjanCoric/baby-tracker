@@ -1976,6 +1976,11 @@
     "year_one": "año",
     "year_other": "años"
   },
+  "newYear": {
+    "title": "¡Feliz Año Nuevo!",
+    "message": "Que este año os traiga mucha felicidad a ti y a tu familia ❤️",
+    "role": "Papá de Sofi"
+  },
   "achievements": {
     "unlocked": "Logro desbloqueado",
     "allMilestonesComplete": "Todos los hitos completados",

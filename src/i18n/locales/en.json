@@ -1972,6 +1972,11 @@
     "year_one": "Year",
     "year_other": "Years"
   },
+  "newYear": {
+    "title": "Happy New Year!",
+    "message": "Wishing your family so much happiness ❤️",
+    "role": "Sofi’s dad"
+  },
   "achievements": {
     "unlocked": "Achievement Unlocked",
     "allMilestonesComplete": "All Milestones Complete",
