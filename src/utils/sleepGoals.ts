@@ -121,20 +121,29 @@ export const SLEEP_AGE_GROUPS: SleepAgeGroup[] = [
   },
 ];
 
+/**
+ * Whole calendar days from the birth date to today on this phone.
+ *
+ * The phone that added the baby keeps a time of day with the birth date, while every other
+ * phone gets only the UTC date the server stored. Counting from that date alone makes all
+ * phones of a family reach an age at the same moment.
+ */
+function getAgeInCalendarDays(birthDate: string): number {
+  const birth = new Date(birthDate);
+  const today = new Date();
+  const birthDay = Date.UTC(birth.getUTCFullYear(), birth.getUTCMonth(), birth.getUTCDate());
+  const currentDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((currentDay - birthDay) / (1000 * 60 * 60 * 24));
+}
+
 export function isUnderTwoMonths(birthDate: string | undefined): boolean {
   if (!birthDate) return false;
-  const birth = new Date(birthDate);
-  const now = new Date();
-  const ageDays = Math.floor((now.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24));
-  return ageDays < 61;
+  return getAgeInCalendarDays(birthDate) < 61;
 }
 
 export function isUnderThreeMonths(birthDate: string | undefined): boolean {
   if (!birthDate) return false;
-  const birth = new Date(birthDate);
-  const now = new Date();
-  const ageDays = Math.floor((now.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24));
-  return ageDays < 84;
+  return getAgeInCalendarDays(birthDate) < 84;
 }
 
 /** The last group whose starting age, in calendar months, the baby has reached. */

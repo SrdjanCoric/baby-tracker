@@ -37,7 +37,8 @@ export type SleepWidgetPrediction =
 interface DeriveSleepPredictionPresentationInput {
   hasSelectedBaby: boolean;
   birthDate?: string | null;
-  predictionBannerDismissed: boolean;
+  /** Null until the saved choice has been read. */
+  predictionBannerDismissed: boolean | null;
   wakeWindowConfig: WakeWindowConfig | null;
   isComputingModel: boolean;
   activeSleepType: SleepType | null;
@@ -212,7 +213,7 @@ export function deriveSleepPredictionPresentation(
   } else if (!birthDate) {
     cardState = "no_birthdate";
   } else if (isUnderTwoMonths(birthDate)) {
-    cardState = predictionBannerDismissed ? null : "under_two_months";
+    cardState = predictionBannerDismissed === false ? "under_two_months" : null;
   } else if (wakeWindowConfig?.dayBoundariesConfigured !== true) {
     cardState = wakeWindowConfig === null ? "loading" : "setup_required";
   } else if (isComputingModel) {

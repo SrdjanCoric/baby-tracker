@@ -84,6 +84,10 @@ jest.mock("@/contexts", () => ({
   useBaby: () => mockUseBabyReturn,
 }));
 
+jest.mock("@/hooks/usePredictionCardPlaceholder", () => ({
+  usePredictionCardPlaceholder: () => true,
+}));
+
 jest.mock("@/utils/sleepGoals", () => ({
   isUnderTwoMonths: () => mockIsUnderTwoMonths,
 }));

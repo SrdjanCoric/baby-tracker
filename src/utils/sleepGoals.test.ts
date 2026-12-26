@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   getSleepAgeGroupForBaby,
   getDefaultSleepGoalForAge,
@@ -6,6 +6,8 @@ import {
   getNapsForAge,
   getSleepGoalInfo,
   checkSleepMilestoneCrossing,
+  isUnderThreeMonths,
+  isUnderTwoMonths,
   SLEEP_AGE_GROUPS,
 } from "./sleepGoals";
 
@@ -315,5 +317,62 @@ describe("SLEEP_AGE_GROUPS constant", () => {
     for (let i = 1; i < avgNaps.length; i++) {
       expect(avgNaps[i]).toBeLessThanOrEqual(avgNaps[i - 1]);
     }
+  });
+});
+
+describe("newborn age limits", () => {
+  // The phone that added the baby keeps the time of day; every other phone gets the date alone.
+  const creatorPhone = "2026-10-26T18:20:00.000Z";
+  const partnerPhone = "2026-10-26";
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function setLocalTime(month: number, day: number, hour: number, minute = 0, year = 2026) {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(year, month - 1, day, hour, minute));
+  }
+
+  it.each([creatorPhone, partnerPhone, "2026-10-26T00:00:00+00:00"])(
+    "ends the under-2-months stage at midnight on day 61 for %s",
+    (birthDate) => {
+      setLocalTime(12, 25, 23, 59);
+      expect(isUnderTwoMonths(birthDate)).toBe(true);
+      setLocalTime(12, 26, 0, 0);
+      expect(isUnderTwoMonths(birthDate)).toBe(false);
+      setLocalTime(12, 26, 14, 47);
+      expect(isUnderTwoMonths(birthDate)).toBe(false);
+    }
+  );
+
+  it.each([creatorPhone, partnerPhone])(
+    "ends the under-3-months stage at midnight on day 84 for %s",
+    (birthDate) => {
+      setLocalTime(1, 17, 23, 59, 2027);
+      expect(isUnderThreeMonths(birthDate)).toBe(true);
+      setLocalTime(1, 18, 0, 0, 2027);
+      expect(isUnderThreeMonths(birthDate)).toBe(false);
+    }
+  );
+
+  it("agrees on both phones at every hour of the switch days", () => {
+    for (let hour = 0; hour < 96; hour += 1) {
+      setLocalTime(12, 24, hour);
+      expect(isUnderTwoMonths(creatorPhone)).toBe(isUnderTwoMonths(partnerPhone));
+    }
+  });
+
+  it("counts whole days when the clocks change in between", () => {
+    setLocalTime(5, 1, 0, 0);
+    expect(isUnderTwoMonths("2026-03-01")).toBe(false);
+    setLocalTime(4, 30, 23, 59);
+    expect(isUnderTwoMonths("2026-03-01")).toBe(true);
+  });
+
+  it("treats a missing or unreadable birth date as not a newborn", () => {
+    expect(isUnderTwoMonths(undefined)).toBe(false);
+    expect(isUnderTwoMonths("not a date")).toBe(false);
+    expect(isUnderThreeMonths(undefined)).toBe(false);
   });
 });

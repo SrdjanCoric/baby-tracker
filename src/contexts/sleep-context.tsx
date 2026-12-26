@@ -149,7 +149,8 @@ export interface SleepState {
   sleepPredictionModel: SleepPredictionModel | null;
   isComputingModel: boolean;
   qualifyingDayCount: number;
-  predictionBannerDismissed: boolean;
+  /** Null until the saved choice has been read. */
+  predictionBannerDismissed: boolean | null;
   selectedNapCount: number | null;
   selectedNapCountLoaded: boolean;
   driftDetection: DriftDetectionResult | null;
@@ -226,7 +227,7 @@ export const initialSleepState: SleepState = {
   sleepPredictionModel: null,
   isComputingModel: false,
   qualifyingDayCount: 0,
-  predictionBannerDismissed: false,
+  predictionBannerDismissed: null,
   selectedNapCount: null,
   selectedNapCountLoaded: false,
   driftDetection: null,
@@ -858,6 +859,23 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: "SET_SELECTED_NAP_COUNT_LOADED", payload: false });
 
     try {
+      // Read before anything that waits for the server, so a card the parent hid never appears.
+      let bannerDismissed = false;
+      try {
+        bannerDismissed =
+          await SleepStorageService.getPredictionBannerDismissed(selectedBaby.id);
+      } catch (error) {
+        console.error(
+          "[SleepContext] Failed to load the hidden prediction card choice:",
+          error
+        );
+      }
+      if (!isCurrentBinding()) return;
+      dispatch({
+        type: "SET_PREDICTION_BANNER_DISMISSED",
+        payload: bannerDismissed,
+      });
+
       try {
         const selectedNapCount = await SleepStorageService.getSelectedNapCount(
           selectedBaby.id
@@ -1043,14 +1061,6 @@ export function SleepProvider({ children }: { children: React.ReactNode }) {
           payload: cachedModel as unknown as SleepPredictionModel,
         });
       }
-
-      const bannerDismissed =
-        await SleepStorageService.getPredictionBannerDismissed(selectedBaby.id);
-      if (!isCurrentBinding()) return;
-      dispatch({
-        type: "SET_PREDICTION_BANNER_DISMISSED",
-        payload: bannerDismissed,
-      });
 
       if (wakeConfig?.driftDismissed) {
         driftDismissedRef.current = wakeConfig.driftDismissed;

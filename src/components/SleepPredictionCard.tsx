@@ -1,6 +1,7 @@
 import { Animated, Easing, Image, type ImageSourcePropType, Platform, Pressable, Text, View, useColorScheme } from "react-native";
 import { SleepPredictionInfoModal } from "./SleepPredictionInfoModal";
 import { SnowCap } from "./holiday/SnowCap";
+import { usePredictionCardPlaceholder } from "@/hooks/usePredictionCardPlaceholder";
 import { useTimeRefresh } from "@/hooks/useTimeRefresh";
 import { memo, useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +34,7 @@ const SleepPredictionCardInner = ({
 
   const { selectedBaby } = useBaby();
   const { timeFormat } = useTimeFormat();
+  const canShowPlaceholder = usePredictionCardPlaceholder();
   const {
     sleepPredictionModel: model,
     isComputingModel,
@@ -793,6 +795,8 @@ const SleepPredictionCardInner = ({
   const overdueBg = isDark ? "#2D2723" : "#F7F1EC";
   const overdueBorder = "rgba(220,160,110,0.2)";
   const overdueTopBorder = isDark ? "rgba(220,160,110,0.4)" : "rgba(220,160,110,0.35)";
+
+  if (!selectedBaby && !canShowPlaceholder) return null;
 
   const content = renderContent();
   const isOver2Months = !isUnderTwoMonths(birthDate);
